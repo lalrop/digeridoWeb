@@ -1,0 +1,59 @@
+---
+/**
+ * Una analogía de cocina. Primero la explicación literal, después la analogía;
+ * nunca la reemplaza. Si se rompe en un punto que importa, se dice.
+ */
+import { platoDe } from './contexto';
+
+interface Props {
+  /** Posición en `analogias` del frontmatter. */
+  indice: number;
+}
+
+const { digestion } = platoDe(Astro.locals, 'Analogia');
+const a = digestion.data.analogias[Astro.props.indice];
+if (!a) throw new Error(`no hay analogía ${Astro.props.indice} en el frontmatter`);
+---
+
+<aside class="analogia" aria-label={`Analogía: ${a.termino}`}>
+  <p class="analogia__literal"><strong>{a.termino}:</strong> {a.explicacion}</p>
+  <p class="analogia__cocina">
+    <span class="analogia__icono">En la cocina</span>
+    <span>Es como {a.cocina.charAt(0).toLowerCase() + a.cocina.slice(1)}</span>
+  </p>
+  {a.seRompe && <p class="analogia__rompe">Ojo: {a.seRompe.charAt(0).toLowerCase() + a.seRompe.slice(1)}</p>}
+</aside>
+
+<style>
+  .analogia {
+    margin-block: var(--espacio-lg);
+    padding: var(--espacio-md) var(--espacio-md) var(--espacio-md) var(--espacio-lg);
+    border-inline-start: 4px solid var(--color-pulpa);
+    background: var(--color-papel-alto);
+    font-size: var(--tipo-sm);
+    line-height: var(--interlinea-corta);
+    display: grid;
+    gap: var(--espacio-xs);
+  }
+
+  .analogia__icono {
+    font-family: var(--fuente-utilidad);
+    font-size: var(--tipo-3xs);
+    letter-spacing: var(--tracking-versalita);
+    text-transform: uppercase;
+    color: var(--color-pulpa);
+  }
+
+  .analogia__cocina {
+    display: grid;
+    gap: var(--espacio-3xs);
+    font-family: var(--fuente-display);
+    font-size: var(--tipo-base);
+  }
+
+  .analogia__rompe {
+    font-family: var(--fuente-utilidad);
+    font-size: var(--tipo-2xs);
+    color: var(--color-sello);
+  }
+</style>

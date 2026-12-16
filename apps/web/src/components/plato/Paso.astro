@@ -1,0 +1,43 @@
+---
+/**
+ * Un paso dentro de Picar o Cocinar.
+ *
+ * Con `titulo`, el paso abre con su respuesta parcial (regla de redacción 2) y,
+ * si trae `termino`, muestra la palabra difícil tachada que se convierte en el
+ * título simple. El slot `visual` es lo que se ve en el panel pegado mientras
+ * el paso está activo; sin movimiento, aparece justo encima de su texto.
+ */
+interface Props {
+  titulo?: string;
+  /** La jerga que este paso explica. */
+  termino?: string;
+}
+
+const { titulo, termino } = Astro.props;
+---
+
+<div class="paso">
+  {
+    Astro.slots.has('visual') && (
+      <figure class="paso__visual">
+        <slot name="visual" />
+      </figure>
+    )
+  }
+  <div class="paso__texto">
+    {
+      titulo && (
+        <h2 class="paso__titulo">
+          {termino && (
+            <span class="paso__termino">
+              <s>{termino}</s>
+              <span class="sr-only">, en simple:</span>
+            </span>
+          )}
+          <span class="paso__simple">{titulo}</span>
+        </h2>
+      )
+    }
+    <slot />
+  </div>
+</div>

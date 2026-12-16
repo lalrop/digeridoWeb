@@ -1,14 +1,19 @@
 /**
- * Scaffolding de una digestión nueva (§10).  `pnpm nueva-digestion "Presupuesto 2027"`
+ * Andamio de un artículo nuevo, en el formato "del crudo al plato".
  *
- * "El escalamiento del portal depende de que el costo marginal de una pieza sea
- * bajo." Este script es el que baja ese costo: crea el MDX con el frontmatter
- * completo, el componente base del gráfico, los cuatro scripts del pipeline y su
- * justfile — todo con los comentarios que recuerdan las reglas editoriales.
+ *     pnpm nueva-digestion "Informe de Percepciones de Negocios, febrero 2027"
  *
- * Lo que NO hace: crear la rama git. El plan lo menciona, pero un script que
- * cambia de rama sin avisar sorprende en el peor momento; imprime el comando al
- * final para que sea una decisión de quien escribe.
+ * El argumento es el título del DOCUMENTO, no del artículo: el artículo se
+ * titula con su pregunta, que se escribe después de leer el crudo.
+ *
+ * Crea:
+ *   apps/web/src/content/digestiones/<slug>/   index.mdx con las seis etapas y
+ *                                              un visual de ejemplo en visuales/
+ *   pipelines/<slug>/                          registrar → extraer → validar →
+ *                                              publicar, con su justfile y tests
+ *
+ * No crea la rama git: un script que cambia de rama sin avisar sorprende en el
+ * peor momento. Imprime el comando al final.
  */
 import { existsSync } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -20,7 +25,7 @@ const RAIZ = resolve(import.meta.dirname, '..');
 function aSlug(titulo: string): string {
   return titulo
     .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '') // quita diacríticos
+    .replace(/[̀-ͯ]/g, '')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
@@ -30,10 +35,10 @@ const titulo = process.argv.slice(2).join(' ').trim();
 
 if (!titulo) {
   console.error(`
-Uso: pnpm nueva-digestion "Título de la digestión"
+Uso: pnpm nueva-digestion "Título del documento original"
 
 Crea:
-  apps/web/src/content/digestiones/<slug>/   MDX, meta.json y componentes
+  apps/web/src/content/digestiones/<slug>/   index.mdx y visuales/
   pipelines/<slug>/                          los cuatro pasos y su justfile
 `);
   process.exit(1);
@@ -50,258 +55,225 @@ const dirPipeline = join(RAIZ, 'pipelines', slug);
 
 for (const d of [dirContenido, dirPipeline]) {
   if (existsSync(d)) {
-    console.error(`Ya existe ${d.replace(RAIZ + '/', '')}. Elegí otro título o borralo.`);
+    console.error(`Ya existe ${d.replace(RAIZ + '/', '')}. Elige otro título o bórralo.`);
     process.exit(1);
   }
 }
 
 const hoy = new Date().toISOString().slice(0, 10);
-const claseComponente = slug
-  .split('-')
-  .map((p) => p.charAt(0).toUpperCase() + p.slice(1))
-  .join('');
+const yaml = (s: string) => `'${s.replace(/'/g, "''")}'`;
 
 // ─────────────────────────── contenido ───────────────────────────
 
 const mdx = `---
-titulo: '${titulo.replace(/'/g, "''")}'
-# Máximo 220 caracteres. Lo que se lee bajo el título y en los metadatos.
-bajada: ''
-# LA FRASE ÚNICA. Una sola oración, sin jerga. Si no existe, no se publica (§2).
-# El esquema rechaza más de un punto final y más de 180 caracteres.
-hallazgo: ''
+# UNA pregunta, la que tendría una persona cualquiera. Entre signos ¿?, máximo
+# 90 caracteres. Es el título del artículo.
+pregunta: '¿TODO: la pregunta que responde este artículo?'
+# La respuesta, en UNA frase y sin jerga. Va al final del recorrido (Emplatar),
+# en el RSS y en la tarjeta para compartir. Sin ella no hay artículo.
+respuesta: 'TODO: la respuesta, en una sola frase y sin siglas.'
 fecha: ${hoy}
 autores: ['digerido']
-# presupuesto · economia · salud · educacion · medioambiente · legislativo ·
-# compras-publicas · territorio
-temas: []
-# 1 = legible, 5 = ilegible. Alimenta la etiqueta nutricional.
-dificultadOriginal: 3
-# Minutos. El esquema exige que el digerido sea MENOR que el original.
-tiempoLectura:
-  original: 0
-  digerido: 0
-# Las escribe el pipeline (30_publicar.py) y se copian de pipelines/${slug}/…/meta.json.
-# No las estimes a mano: es así como se cuela un error factual (§13).
-etiqueta:
-  palabrasOriginal: 0
-  siglasSinDefinir: 0
-  legibilidadOriginal: 0
-  legibilidadDigerido: 0
-  graficos: 0
-# Sin fuente verificable el build falla. El sha256 lo registra 00_descargar.py.
-fuentes:
-  - titulo: ''
-    organismo: ''
-    url: ''
-    fechaPublicacion: ${hoy}
-    fechaDescarga: ${hoy}
-    sha256: ''
-    formato: 'pdf'
-# Publicados en /datos/ con licencia. Los produce 30_publicar.py.
+# TODO: presupuesto · economia · salud · educacion · medioambiente ·
+# legislativo · compras-publicas · territorio
+temas: ['economia']
+fuente:
+  titulo: ${yaml(titulo)}
+  organismo: 'TODO'
+  # TODO: la URL DIRECTA del PDF: los enlaces (p. N) abren esa página.
+  url: 'https://example.org/TODO.pdf'
+  fechaPublicacion: ${hoy}
+  fechaDescarga: ${hoy}
+  # TODO: lo calcula 00_registrar.py; cópialo acá. Si no coincide, el
+  # pipeline para.
+  sha256: '${'0'.repeat(64)}'
+  paginas: 1
+  formato: 'pdf'
+  # Página del PDF = página impresa + desfase (portadas sin numerar).
+  desfasePaginas: 0
+# Etapa 2 · El crudo: la página real, con hasta seis términos subrayados.
+# Cada término se escribe EXACTO como aparece en el PDF: el pipeline busca su
+# caja y el build falla si no la encuentra.
+crudo:
+  pagina: 1
+  terminos:
+    - 'TODO término tal cual'
+# Etapa 3 · Picar: los párrafos que importan (máximo seis), por las primeras y
+# las últimas palabras de cada uno, y los ingredientes que caen en la tabla.
+picar:
+  parrafos:
+    - pagina: 1
+      inicio: 'TODO primeras palabras'
+      fin: 'TODO últimas palabras'
+  ingredientes:
+    - 'TODO'
+# Entre dos y cuatro. Primero la explicación literal, después la cocina chilena,
+# y siempre dónde se rompe la analogía.
+analogias:
+  - termino: 'TODO'
+    explicacion: 'TODO: qué es, en literal.'
+    cocina: 'TODO: es como…'
+    seRompe: 'TODO: dónde deja de servir la comparación.'
+  - termino: 'TODO'
+    explicacion: 'TODO'
+    cocina: 'TODO'
+# Los publica 30_publicar.py en public/data/${slug}/.
 datasets: []
 destacada: false
-# 'borrador' hasta que pase el checklist de §10. 'publicada' exige etiqueta
-# completa y al menos una limitación declarada.
+# 'borrador' hasta revisar el checklist (pipelines/${slug}/CHECKLIST.md).
 estado: 'borrador'
-# Qué NO dice esta digestión. Obligatorio antes de publicar (§10).
+# Qué NO dice este artículo. Obligatorio para publicar.
 limitaciones: []
-# Log de correcciones público, con fecha (§13). No se edita en silencio.
 correcciones: []
 ---
 
-import ${claseComponente} from './components/${claseComponente}.svelte';
-// import datos from '../../../../public/data/${slug}/datos.json';
+import { Analogia, Cocinar, Crudo, Emplatar, Pag, Paso, Picar, Pregunta } from '../../../components/plato';
+import Ejemplo from './visuales/Ejemplo.astro';
 
 {/*
-  ESTRUCTURA NARRATIVA ESTÁNDAR (§10) — adaptable, no rígida.
-  Borrá estos comentarios a medida que escribas.
+  REGLAS (guía del nuevo Digerido). Borra este comentario cuando termines.
 
-  1. EL PLATO DE ENTRADA — la cifra o contradicción que obliga a seguir leyendo.
-  2. LA MATERIA PRIMA — cómo se ve el documento tal cual. Mostrarlo feo es
-     parte del argumento.
-  3. EL PLATO DE FONDO — el gráfico principal, con scrollytelling si aporta.
-  4. LOS APERITIVOS — el momento en que el lector busca lo suyo: su comuna,
-     su sector, su año.
-  5. EL POSTRE — qué significa, qué no se sabe, qué habría que preguntar.
-
-  El paso 6 (método y fuentes) lo pone el layout. No lo escribas acá.
-
-  ALCANCE FIJADO ANTES DE EMPEZAR (§13): 1 hallazgo, 1 gráfico principal,
-  máximo 3 de apoyo. Es la única defensa contra que la pieza se vuelva un
-  proyecto de tres meses.
+  - Primero el sentido, después la estructura. Cada sección abre con su
+    respuesta parcial.
+  - Una idea por párrafo: máximo tres frases, cada una de menos de 25 palabras.
+  - Cifras a escala humana. Sin siglas. Tuteo, español de Chile.
+  - Toda cifra lleva su página: <Pag n={7} /> o <Pag n={[6, 7]} />.
+  - Cocinar tiene máximo seis pasos.
+  - La etiqueta (etapa 6) la pone el layout. No la escribas acá.
 */}
 
-## El plato de entrada
+<Pregunta>
+  TODO: la promesa. Quién publica el documento, cada cuánto y qué vas a sacar de él.
+</Pregunta>
 
-## La materia prima
+<Crudo>
+  TODO: así llega el original. Cuántas páginas, cuánto toma leerlo y qué jerga usa.
+</Crudo>
 
-## El plato de fondo
+<Picar>
+  <Paso>
+    TODO: qué trozos del documento sirven para la pregunta.
+  </Paso>
+  <Paso>
+    TODO: qué queda fuera, y con cuántos ingredientes te quedas.
+  </Paso>
+</Picar>
 
-{/* El gráfico principal va a ancho de figura, no de texto. */}
-<div class="carril-ancho">
-  {/* <${claseComponente} datos={datos.filas} unidad="" client:visible /> */}
-</div>
+<Cocinar>
+  <Paso titulo="TODO: la idea del paso" termino="TODO término">
+    <Fragment slot="visual">
+      <Ejemplo />
+    </Fragment>
 
-## Los aperitivos
+    TODO: la explicación, con su cifra y su página <Pag n={1} />.
 
-## El postre
+    <Analogia indice={0} />
+  </Paso>
+</Cocinar>
+
+<Emplatar>
+  <Fragment slot="visual">
+    <Ejemplo />
+  </Fragment>
+
+  TODO: qué significa para ti, con un caso concreto.
+</Emplatar>
 `;
 
-// ─────────────────────────── componente ───────────────────────────
+const visual = `---
+/**
+ * Visual de ejemplo. Cada paso de Cocinar trae el suyo: un SVG simple, con los
+ * datos de ../medicion.json (que escribe el pipeline), nunca cifras a mano.
+ *
+ * - En modo quieto (sin movimiento) se ve el estado final: usa
+ *   var(--progreso, 1) para lo que avanza con el scroll.
+ * - El estado activo se escribe con
+ *   :global(.plato[data-modo='vivo'] .paso__visual:not(.activo)) .x { … }
+ */
+---
 
-const componente = `<!--
-  ${claseComponente}.svelte — gráfico principal de la digestión "${titulo}".
+<svg viewBox="0 0 400 200" role="img" aria-label="TODO: lo que muestra, como frase">
+  <rect x="20" y="40" width={360 * 0.6} height="40" fill="var(--viz-destacado)" class="barra" />
+  <text x="20" y="120" class="rotulo">TODO</text>
+</svg>
 
-  Patrón canónico: D3 CALCULA, SVELTE RENDERIZA.
-  Sin select, sin append, sin enter/exit. Svelte es dueño del DOM; D3 aporta
-  escalas, formas y geografías. Importá SOLO los módulos que uses
-  (d3-scale, d3-shape, d3-array, d3-geo), nunca \`d3\` completo.
-
-  <Figura> exige título, unidades, fuente y descripción del HALLAZGO, y avisa en
-  desarrollo si falta la tabla equivalente. Eso convierte el checklist de §10 en
-  algo estructural en vez de una lista que hay que recordar.
--->
-<script lang="ts">
-  import { max } from 'd3-array';
-  import { scaleBand, scaleLinear } from 'd3-scale';
-
-  import Eje from '@digerido/kit/charts/Eje.svelte';
-  import Figura from '@digerido/kit/charts/Figura.svelte';
-  import TablaEquivalente from '@digerido/kit/charts/TablaEquivalente.svelte';
-  import { escalaDestacado, numero } from '@digerido/kit/utils';
-
-  interface Fila {
-    categoria: string;
-    valor: number;
+<style>
+  svg {
+    width: 100%;
+    max-width: 36rem;
+    height: auto;
   }
 
-  let { datos, unidad }: { datos: Fila[]; unidad: string } = $props();
+  .barra {
+    transform-box: fill-box;
+    transform-origin: left;
+    scale: var(--progreso, 1) 1;
+  }
 
-  const ANCHO = 720;
-  const ALTO = 420;
-  const margen = { top: 24, right: 24, bottom: 44, left: 132 };
-
-  // ── D3 calcula ──────────────────────────────────────────────────────────
-  const x = $derived(
-    scaleLinear()
-      .domain([0, max(datos, (d) => d.valor) ?? 0])
-      .nice()
-      .range([margen.left, ANCHO - margen.right]),
-  );
-
-  const y = $derived(
-    scaleBand()
-      .domain(datos.map((d) => d.categoria))
-      .range([margen.top, ALTO - margen.bottom])
-      .padding(0.24),
-  );
-
-  // Un destacado y el resto en gris: más legible que N colores, y sin tope.
-  // Si de verdad necesitás series de color, usá escalaCategorica(n) — lanza
-  // sobre 5, que es donde los colores dejan de distinguirse bajo dicromacia.
-  const colores = $derived(escalaDestacado(datos, (_, i) => i === 0));
-</script>
-
-<Figura
-  id="${slug}"
-  titulo="TODO: el título afirma algo, no nombra el tipo de gráfico"
-  descripcion="TODO: el HALLAZGO. Mal: 'gráfico de barras de X'. Bien: 'Salud concentra el 31 % del aumento'."
-  unidades={unidad}
-  fuente="TODO: organismo y documento"
->
-  <svg viewBox="0 0 {ANCHO} {ALTO}" role="img" aria-label="TODO: el hallazgo">
-    <Eje
-      escala={x}
-      lado="abajo"
-      ancho={ANCHO}
-      alto={ALTO}
-      {margen}
-      grilla
-      formato={(v) => numero(v as number)}
-    />
-    <Eje escala={y} lado="izquierda" ancho={ANCHO} alto={ALTO} {margen} />
-
-    {#each datos as d, i (d.categoria)}
-      <rect
-        x={margen.left}
-        y={y(d.categoria)}
-        width={Math.max(0, x(d.valor) - margen.left)}
-        height={y.bandwidth()}
-        fill={colores[i]}
-      />
-    {/each}
-  </svg>
-
-  {#snippet tabla()}
-    <TablaEquivalente
-      {datos}
-      resumen="TODO: el mismo hallazgo, en una frase"
-      columnas={[
-        { llave: 'categoria', titulo: 'Categoría' },
-        {
-          llave: 'valor',
-          titulo: \`Valor (\${unidad})\`,
-          numerica: true,
-          formato: (v) => numero(v as number),
-        },
-      ]}
-    />
-  {/snippet}
-</Figura>
+  .rotulo {
+    font-family: var(--fuente-utilidad);
+    font-size: 16px;
+  }
+</style>
 `;
 
 // ─────────────────────────── pipeline ───────────────────────────
 
-const paso00 = `#!/usr/bin/env python3
-"""Paso 00 — descargar (§7).
+const config = `"""Rutas y constantes del pipeline de esta digestión."""
 
-Idempotente y con caché: repetir no vuelve a golpear al organismo emisor.
-La salida cruda va a 'raw/', que está gitignored.
+from pathlib import Path
+
+AQUI = Path(__file__).resolve().parent
+CRUDO = AQUI / "raw"
+INTERMEDIO = AQUI / "interim"
+# TODO: el nombre del PDF que dejas en raw/.
+PDF = CRUDO / "documento.pdf"
+SLUG = "${slug}"
+`;
+
+const paso00 = `#!/usr/bin/env python3
+"""Paso 00 — registrar el PDF.
+
+El PDF se deja a mano en raw/ (muchos organismos bloquean las descargas
+automáticas). Este paso calcula su hash y lo compara con el del frontmatter: si
+el organismo reemplaza el documento, el pipeline se detiene antes de medir un
+documento distinto al citado.
 """
 
 from __future__ import annotations
 
-import argparse
 import json
-from pathlib import Path
-from urllib.parse import urlsplit
+from datetime import date
 
-from pipelines._common.descarga import descargar, verificar_hash
+from pipelines._common.descarga import sha256_de
+from pipelines._common.frontmatter import leer_frontmatter
 from pipelines._common.log import log
 
-AQUI = Path(__file__).resolve().parent
-CRUDO = AQUI / "raw"
-SLUG = "${slug}"
-
-# TODO: la URL del documento original.
-URL = ""
+from .config import CRUDO, PDF, SLUG
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--forzar", action="store_true", help="ignora el caché")
-    args = parser.parse_args()
-
-    if not URL:
-        log.error("definí URL en este script antes de correrlo")
+    if not PDF.exists():
+        log.error("falta %s: déjalo en raw/", PDF)
         return 1
 
-    # \`URL.rsplit("/", 1)[-1]\` se queda con el query string (?sfvrsn=...) pegado
-    # al nombre: Windows rechaza el "?" en un nombre de archivo. urlsplit().path
-    # descarta query y fragment antes de tomar el último segmento.
-    destino = CRUDO / urlsplit(URL).path.rsplit("/", 1)[-1]
-    reg = descargar(URL, destino, forzar=args.forzar)
-
-    # Avisa si el organismo reemplazó el documento sin cambiar la URL (§13).
-    meta = AQUI.parent.parent / "apps/web/src/content/digestiones" / SLUG / "meta.json"
-    if not verificar_hash(meta, URL, reg.sha256):
+    sha = sha256_de(PDF)
+    esperado = leer_frontmatter(SLUG)["fuente"]["sha256"]
+    if sha != esperado:
+        log.error("sha256 del PDF: %s; el frontmatter dice %s", sha, esperado)
+        log.error("si es el documento correcto, copia el hash al frontmatter")
         return 1
 
+    registro = {
+        "ruta": PDF.name,
+        "sha256": sha,
+        "bytes": PDF.stat().st_size,
+        "fechaRegistro": date.today().isoformat(),
+    }
     (CRUDO / "registro.json").write_text(
-        json.dumps(reg.como_dict(), ensure_ascii=False, indent=2) + "\\n", encoding="utf-8"
+        json.dumps(registro, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8"
     )
-    log.info("sha256 %s", reg.sha256)
+    log.info("PDF registrado, sha256 %s", sha)
     return 0
 
 
@@ -310,78 +282,92 @@ if __name__ == "__main__":
 `;
 
 const paso10 = `#!/usr/bin/env python3
-"""Paso 10 — extraer (§7).
+"""Paso 10 — extraer.
 
-Extrae y NO corrige: limpiar es el paso 20. Mezclar los dos hace imposible saber
-si un número raro venía del documento o lo produjo el script.
+Saca del PDF lo que el artículo necesita, sin corregir nada:
 
-Mide también el documento original para la Etiqueta Nutricional.
+* las mediciones de los cuatro sellos (interim/sellos.json);
+* las cajas de los términos de El crudo y los párrafos de Picar
+  (interim/cajas.json);
+* los datos de los gráficos (interim/graficos.json: nombre → filas).
 """
 
 from __future__ import annotations
 
 import json
-from pathlib import Path
+from datetime import date
+from typing import Any
 
-from pipelines._common.legibilidad import detectar_siglas, legibilidad, tiempo_lectura
+import pdfplumber
+
+from pipelines._common.frontmatter import leer_frontmatter
 from pipelines._common.log import log
+from pipelines._common.pdf import caja_de_parrafo, cajas_de_frase, texto_completo, texto_filtrado
+from pipelines._common.sellos import medir_sellos
 
-AQUI = Path(__file__).resolve().parent
-CRUDO = AQUI / "raw"
-INTERMEDIO = AQUI / "interim"
+from .config import INTERMEDIO, PDF, SLUG
+
+# Páginas del PDF que son el documento (índice 0). Fuera portada e índice.
+PRIMERA_PAGINA = 0
 
 
-def extraer_texto() -> str:
-    """TODO: con pdfplumber, 'pip install '.[pdf]''.
+def es_cuerpo(c: dict[str, Any]) -> bool:
+    """TODO: qué caracteres son prosa del cuerpo.
 
-    import pdfplumber
-    with pdfplumber.open(CRUDO / "documento.pdf") as pdf:
-        return "\\n".join(p.extract_text() or "" for p in pdf.pages)
+    La legibilidad se mide solo sobre el cuerpo: sin títulos, notas al pie ni
+    rótulos de gráficos. Mira las fuentes con
+    \`\`{(c["fontname"], round(c["size"], 1)) for c in pagina.chars}\`\` y filtra
+    por nombre, tamaño o color.
     """
-    raise NotImplementedError("implementá la extracción de texto")
+    return True
 
 
-def extraer_tablas() -> list[dict]:
-    """TODO: pdfplumber.extract_tables() o camelot para tablas con líneas."""
-    raise NotImplementedError("implementá la extracción de tablas")
+def cajas(pdf: pdfplumber.PDF, fm: dict[str, Any]) -> dict[str, Any]:
+    desfase = fm["fuente"]["desfasePaginas"]
+    crudo = fm["crudo"]
+    p = pdf.pages[crudo["pagina"] + desfase - 1]
+    terminos = [{"texto": t, "cajas": cajas_de_frase(p, t)} for t in crudo["terminos"]]
+    parrafos = []
+    for par in fm["picar"]["parrafos"]:
+        pagina = pdf.pages[par["pagina"] + desfase - 1]
+        caja = caja_de_parrafo(pagina, par["inicio"], par["fin"])
+        parrafos.append({"pagina": par["pagina"], "caja": caja})
+    return {"crudo": {"pagina": crudo["pagina"], "terminos": terminos}, "picar": parrafos}
+
+
+def graficos(pdf: pdfplumber.PDF) -> dict[str, list[dict[str, Any]]]:
+    """TODO: los datos de cada gráfico, mejor desde la planilla del organismo.
+
+    Si no la hay, pdfplumber da los vectores (page.rects, page.curves,
+    page.lines) con coordenadas exactas; los rótulos de los ejes dan la escala.
+    """
+    return {}
 
 
 def main() -> int:
     INTERMEDIO.mkdir(parents=True, exist_ok=True)
+    fm = leer_frontmatter(SLUG)
 
-    filas = extraer_tablas()
-    (INTERMEDIO / "tabla-cruda.json").write_text(
-        json.dumps(filas, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8"
-    )
-
-    texto = extraer_texto()
-    leg = legibilidad(texto)
-    siglas = detectar_siglas(texto)
-
-    (INTERMEDIO / "metricas-original.json").write_text(
-        json.dumps(
-            {
-                "palabrasOriginal": leg.palabras,
-                "siglasSinDefinir": siglas.sin_definir,
-                "legibilidadOriginal": leg.indice,
-                "nivelOriginal": leg.nivel,
-                "tiempoLecturaOriginal": tiempo_lectura(leg.palabras),
-                "detalle": leg.como_dict(),
-            },
-            ensure_ascii=False,
-            indent=2,
+    with pdfplumber.open(PDF) as pdf:
+        paginas = range(PRIMERA_PAGINA, len(pdf.pages))
+        medicion = medir_sellos(
+            texto_completo=texto_completo(pdf),
+            texto_cuerpo=texto_filtrado(pdf, es_cuerpo, paginas),
         )
-        + "\\n",
-        encoding="utf-8",
-    )
+        medicion["paginasOriginal"] = len(pdf.pages)
+        medicion["medidoEl"] = date.today().isoformat()
+        salida = {
+            "sellos.json": medicion,
+            "cajas.json": cajas(pdf, fm),
+            "graficos.json": graficos(pdf),
+        }
 
-    log.info(
-        "legibilidad %d/100 (%s) · %d palabras · %d siglas sin definir",
-        leg.indice,
-        leg.nivel,
-        leg.palabras,
-        siglas.sin_definir,
-    )
+    for nombre, datos in salida.items():
+        (INTERMEDIO / nombre).write_text(
+            json.dumps(datos, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8"
+        )
+    for s in medicion["sellos"]:
+        log.info("%-20s %-28s %s", s["texto"], s["detalle"], "APARECE" if s["activo"] else "no")
     return 0
 
 
@@ -390,60 +376,48 @@ if __name__ == "__main__":
 `;
 
 const paso20 = `#!/usr/bin/env python3
-"""Paso 20 — limpiar y validar (§7).
+"""Paso 20 — validar.
 
-Todo redondeo ocurre acá, nunca en el front. Si las invariantes fallan, no se
-escribe nada: un dato que no pasa el test no llega al sitio.
+Cruza lo extraído contra el documento: rangos, duplicados y al menos una cifra
+que el texto del informe dice con todas sus letras. Si algo no cuadra, no se
+publica.
 """
 
 from __future__ import annotations
 
 import json
-from pathlib import Path
+from typing import Any
 
-from pipelines._common.invariantes import en_rango, sin_duplicados_en, sin_nulos_en
 from pipelines._common.log import log
 
-AQUI = Path(__file__).resolve().parent
-INTERMEDIO = AQUI / "interim"
+from .config import INTERMEDIO
+
+
+def cargar(nombre: str) -> Any:
+    return json.loads((INTERMEDIO / nombre).read_text(encoding="utf-8"))
+
+
+def problemas() -> list[str]:
+    p: list[str] = []
+    cajas = cargar("cajas.json")
+    todas = [c for t in cajas["crudo"]["terminos"] for c in t["cajas"]]
+    todas += [par["caja"] for par in cajas["picar"]]
+    for x, y, w, h in todas:
+        if not (min(x, y) >= 0 and x + w <= 1 and y + h <= 1 and w > 0 and h > 0):
+            p.append(f"caja fuera de la página: {[x, y, w, h]}")
+
+    # TODO: invariantes de los gráficos (pipelines/_common/invariantes.py) y un
+    # cruce con una cifra que el informe escribe en el texto.
+    return p
 
 
 def main() -> int:
-    cruda = INTERMEDIO / "tabla-cruda.json"
-    if not cruda.exists():
-        log.error("falta %s. Corré 10_extraer.py primero.", cruda.name)
+    encontrados = problemas()
+    for x in encontrados:
+        log.error(x)
+    if encontrados:
         return 1
-
-    filas = json.loads(cruda.read_text(encoding="utf-8"))
-
-    # TODO: normalizar nombres, códigos territoriales, unidades y año base.
-    limpias = [
-        {
-            "categoria": str(f["categoria"]).strip(),
-            "valor": round(float(f["valor"]), 1),
-        }
-        for f in filas
-    ]
-
-    # TODO: agregá las invariantes propias de este dataset.
-    #   total_cuadra(limpias, "valor", total_del_documento)
-    #   codigos_comuna_validos(limpias, "comuna")
-    #   fechas_en_ventana(limpias, "fecha", "2020-01-01", "2030-12-31")
-    problemas: list[str] = []
-    problemas += sin_nulos_en(limpias, ["categoria", "valor"])
-    problemas += sin_duplicados_en(limpias, ["categoria"])
-    problemas += en_rango(limpias, "valor", 0, float("inf"))
-
-    if problemas:
-        log.error("las invariantes fallaron; no se escribe nada:")
-        for p in problemas[:20]:
-            log.error("  %s", p)
-        return 1
-
-    (INTERMEDIO / "tabla-limpia.json").write_text(
-        json.dumps(limpias, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8"
-    )
-    log.info("%d filas limpias, invariantes en verde", len(limpias))
+    log.info("todo cuadra")
     return 0
 
 
@@ -452,67 +426,78 @@ if __name__ == "__main__":
 `;
 
 const paso30 = `#!/usr/bin/env python3
-"""Paso 30 — publicar (§7).
+"""Paso 30 — publicar.
 
-Único paso que escribe dentro de 'apps/web'. Los tamaños, hashes y conteos del
-meta.json los escribe este script: copiarlos a mano es cómo se cuela el error
-factual que §13 identifica como el riesgo más caro del proyecto.
+Único paso que escribe dentro de apps/web:
+
+* public/data/<slug>/crudo/p<N>.avif: las páginas que muestran La pregunta,
+  El crudo y Picar, renderizadas desde el PDF (en el navegador no se carga PDF);
+* public/data/<slug>/<grafico>.csv|json: los datos, para descargar;
+* src/content/digestiones/<slug>/medicion.json: sellos, páginas, cajas y series.
+  Lo lee el artículo; nadie lo edita a mano.
 """
 
 from __future__ import annotations
 
 import json
-from datetime import date
-from pathlib import Path
+from typing import Any
 
+from pipelines._common.frontmatter import leer_frontmatter
 from pipelines._common.log import log
-from pipelines._common.publicar import escribir_meta, publicar_csv, publicar_json
+from pipelines._common.pdf import renderizar_pagina
+from pipelines._common.publicar import DIR_DATOS, RAIZ, publicar_csv, publicar_json, redondear
 
-AQUI = Path(__file__).resolve().parent
-CRUDO = AQUI / "raw"
-INTERMEDIO = AQUI / "interim"
+from .config import INTERMEDIO, PDF, SLUG
 
-SLUG = "${slug}"
+
+def cargar(nombre: str) -> Any:
+    return json.loads((INTERMEDIO / nombre).read_text(encoding="utf-8"))
 
 
 def main() -> int:
-    limpia = INTERMEDIO / "tabla-limpia.json"
-    if not limpia.exists():
-        log.error("falta %s. Corré 20_limpiar.py primero.", limpia.name)
-        return 1
+    fm = leer_frontmatter(SLUG)
+    desfase = fm["fuente"]["desfasePaginas"]
+    sellos, cajas, graficos = cargar("sellos.json"), cargar("cajas.json"), cargar("graficos.json")
 
-    filas = json.loads(limpia.read_text(encoding="utf-8"))
-    metricas = json.loads((INTERMEDIO / "metricas-original.json").read_text(encoding="utf-8"))
-    registro = json.loads((CRUDO / "registro.json").read_text(encoding="utf-8"))
+    numeros = sorted({cajas["crudo"]["pagina"], *(p["pagina"] for p in cajas["picar"])})
+    paginas = {}
+    for n in numeros:
+        archivo = f"{SLUG}/crudo/p{n}.avif"
+        info = renderizar_pagina(PDF, n + desfase, DIR_DATOS / archivo)
+        paginas[str(n)] = {"src": f"/data/{archivo}", "ancho": info["ancho"], "alto": info["alto"]}
+        log.info("página %d → %s (%.0f KB)", n, archivo, info["bytes"] / 1024)
 
-    # TODO: declarar la unidad y el año base. Una cifra fiscal sin ellos no
-    # significa nada, y el gráfico los muestra en el figcaption.
-    datos = {"unidad": "TODO", "filas": filas}
+    for nombre, filas in graficos.items():
+        publicar_csv(filas, f"{SLUG}/{nombre}.csv")
+        publicar_json({"filas": filas}, f"{SLUG}/{nombre}.json")
 
-    artefactos = [
-        publicar_json(datos, f"{SLUG}/datos.json", filas=len(filas)),
-        publicar_csv(filas, f"{SLUG}/datos.csv"),
-    ]
-
-    escribir_meta(
-        SLUG,
-        {
-            "slug": SLUG,
-            "generado": date.today().isoformat(),
-            "fuente": registro,
-            "etiqueta": metricas,
-            "artefactos": [a.como_dict() for a in artefactos],
-        },
+    # El fondo de La pregunta: la página del crudo chica y ya desenfocada
+    # (~1 KB, 0,03 bits por píxel). Bajo 0,05 Chrome no la toma como LCP; la nítida llega en
+    # El crudo.
+    n = cajas["crudo"]["pagina"]
+    archivo = f"{SLUG}/crudo/p{n}-fondo.avif"
+    info = renderizar_pagina(
+        PDF, n + desfase, DIR_DATOS / archivo, ancho=500, calidad=25, desenfoque=5
     )
+    fondo = {"src": f"/data/{archivo}", "ancho": info["ancho"], "alto": info["alto"]}
+    log.info("fondo de la pregunta → %s (%.0f KB)", archivo, info["bytes"] / 1024)
 
-    log.info(
-        "listo. Copiá al frontmatter: palabrasOriginal=%s, legibilidadOriginal=%s, "
-        "siglasSinDefinir=%s, tiempoLectura.original=%s",
-        metricas["palabrasOriginal"],
-        metricas["legibilidadOriginal"],
-        metricas["siglasSinDefinir"],
-        metricas["tiempoLecturaOriginal"],
-    )
+    medicion = {
+        "generado": "pipelines/" + SLUG,
+        "sha256": fm["fuente"]["sha256"],
+        **{k: sellos[k] for k in (
+            "sellos", "paginasOriginal", "palabrasOriginal", "minutosOriginal",
+            "legibilidadOriginal", "legibilidad", "siglasSinDefinir", "remisiones", "medidoEl",
+        )},
+        "paginas": paginas,
+        "fondo": fondo,
+        "crudo": cajas["crudo"],
+        "picar": cajas["picar"],
+        "graficos": redondear(graficos),
+    }
+    destino = RAIZ / "apps/web/src/content/digestiones" / SLUG / "medicion.json"
+    destino.write_text(json.dumps(medicion, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    log.info("medicion.json escrito: %s", destino.relative_to(RAIZ))
     return 0
 
 
@@ -520,66 +505,30 @@ if __name__ == "__main__":
     raise SystemExit(main())
 `;
 
-const testsPipeline = `"""Invariantes del dataset de "${titulo}" (§7).
+const tests = `"""Bloquean la publicación: los chequeos de 20_validar.py, en pytest.
 
-"Un dato que no pasa el test no llega al sitio."
-
-Escribí acá lo que TIENE que ser cierto de estos datos, no lo que es cierto hoy.
-Un test que solo confirma el output actual no protege de nada; uno que codifica
-una regla del dominio atrapa el día que la fuente cambia de formato.
+Se saltan si el pipeline no corrió (interim/ no viaja en el repo).
 """
 
 from __future__ import annotations
 
-import json
-from pathlib import Path
+import importlib
 
 import pytest
 
-from pipelines._common.invariantes import (
-    en_rango,
-    reportar,
-    sin_duplicados_en,
-    sin_nulos_en,
+from pipelines._common.invariantes import reportar
+
+config = importlib.import_module("pipelines.${slug}.config")
+validar = importlib.import_module("pipelines.${slug}.20_validar")
+
+pytestmark = pytest.mark.skipif(
+    not (config.INTERMEDIO / "cajas.json").exists(),
+    reason="corre 10_extraer.py primero (interim/ no está en el repo)",
 )
 
-RAIZ = Path(__file__).resolve().parents[3]
-SLUG = "${slug}"
-ARTEFACTO = RAIZ / "apps" / "web" / "public" / "data" / SLUG / "datos.json"
 
-
-@pytest.fixture(scope="module")
-def datos() -> dict:
-    if not ARTEFACTO.exists():
-        pytest.skip(f"falta {ARTEFACTO}; corré el pipeline")
-    return json.loads(ARTEFACTO.read_text(encoding="utf-8"))
-
-
-def test_declara_unidad(datos: dict) -> None:
-    """Una cifra sin unidad ni año base no significa nada (§10)."""
-    assert datos["unidad"] and datos["unidad"] != "TODO"
-
-
-def test_llaves_completas(datos: dict) -> None:
-    reportar(sin_nulos_en(datos["filas"], ["categoria", "valor"]), "datos.json")
-
-
-def test_sin_duplicados(datos: dict) -> None:
-    reportar(sin_duplicados_en(datos["filas"], ["categoria"]), "datos.json")
-
-
-def test_valores_plausibles(datos: dict) -> None:
-    # TODO: acotá al rango que este dominio admite de verdad.
-    reportar(en_rango(datos["filas"], "valor", 0, float("inf")), "datos.json")
-
-
-# TODO: el test que importa.
-#
-#   def test_total_cuadra_con_el_documento(datos):
-#       reportar(total_cuadra(datos["filas"], "valor", TOTAL_DEL_DOCUMENTO))
-#
-# Es la comprobación que detecta una extracción mal alineada, y la que más veces
-# salva una digestión de publicar una cifra equivocada.
+def test_lo_extraido_cuadra() -> None:
+    reportar(validar.problemas(), "${slug}")
 `;
 
 const justfile = `# Pipeline de la digestión \`${slug}\`.
@@ -588,105 +537,84 @@ const justfile = `# Pipeline de la digestión \`${slug}\`.
 
 raiz := justfile_directory() / "../.."
 py := "python3"
+mod := "pipelines.${slug}"
 
 default:
     @just --list --unsorted -f "{{ justfile() }}"
 
-# Pipeline completo: descargar → extraer → limpiar → validar → publicar.
-todo: descargar extraer limpiar test publicar
-    @echo "listo. Actualizá el frontmatter con las métricas del meta.json."
-    @echo "próximo paso: just -f pipelines/${slug}/justfile redactar"
+# Pipeline completo: registrar → extraer → validar → publicar.
+todo: registrar extraer validar test publicar
 
-descargar *args:
-    cd "{{ raiz }}" && {{ py }} -m pipelines.${slug}.00_descargar {{ args }}
+# El PDF se deja a mano en raw/.
+registrar:
+    cd "{{ raiz }}" && {{ py }} -m {{ mod }}.00_registrar
 
 extraer:
-    cd "{{ raiz }}" && {{ py }} -m pipelines.${slug}.10_extraer
+    cd "{{ raiz }}" && {{ py }} -m {{ mod }}.10_extraer
 
-limpiar:
-    cd "{{ raiz }}" && {{ py }} -m pipelines.${slug}.20_limpiar
+validar:
+    cd "{{ raiz }}" && {{ py }} -m {{ mod }}.20_validar
 
 publicar:
-    cd "{{ raiz }}" && {{ py }} -m pipelines.${slug}.30_publicar
+    cd "{{ raiz }}" && {{ py }} -m {{ mod }}.30_publicar
 
-# Bloquean la publicación.
 test:
     cd "{{ raiz }}" && {{ py }} -m pytest pipelines/${slug}/tests -q
 
-# Revalida el hash de la fuente contra el registrado (§13).
-revalidar:
-    cd "{{ raiz }}" && {{ py }} -m pipelines.${slug}.00_descargar --forzar
-
-# Paso final (asistido) — propuesta de artículo con el agente redactor-digestion.
-# No es un script: el agente vive en .claude/agents/ y solo corre dentro de una
-# sesión de Claude Code (no tiene forma de invocarse desde una terminal sola).
-# Esta receta existe para que "el siguiente paso" quede documentado en el mismo
-# lugar que el resto del pipeline, en vez de solo en la cabeza de quien escribe.
+# Cómo pedirle al agente redactor-digestion una propuesta de artículo.
 redactar:
-    @echo "Este paso no corre solo: abrí una sesión de Claude Code en la raíz del repo y pedile"
-    @echo ""
-    @echo "  Usa el agente redactor-digestion para el slug ${slug}"
-    @echo ""
-    @echo "El agente lee pipelines/${slug}/raw/ e interim/, y te muestra 3 opciones de"
-    @echo "cada sección narrativa en pipelines/${slug}/PROPUESTA-ARTICULO.md para que"
-    @echo "elijas antes de que escriba el index.mdx definitivo."
+    @echo "En una sesión de Claude Code: «usa redactor-digestion para ${slug}»."
+    @echo "Escribe pipelines/${slug}/PROPUESTA-ARTICULO.md; tú decides qué pasa al MDX."
 
-# Borra intermedios, conserva las descargas crudas.
+# Borra intermedios, conserva el PDF.
 limpiar-cache:
     rm -rf "{{ justfile_directory() }}/interim"
 `;
 
-const checklist = `# Checklist de publicación — ${titulo}
+const checklist = `# Checklist — ${titulo}
 
-Bloquea el merge (§10). Marcá cada ítem cuando esté hecho de verdad.
+## Antes de escribir
 
-- [ ] \`hallazgo\` escrito en una frase, sin jerga.
-- [ ] Fuente con URL, fecha de descarga y hash registrados.
-- [ ] Datos verificados contra el documento original **por una segunda pasada**.
-- [ ] Tests del pipeline en verde (\`just -f pipelines/${slug}/justfile test\`).
-- [ ] Todo gráfico tiene título, unidades, fuente y anotación.
-- [ ] Tabla equivalente accesible presente en cada gráfico.
-- [ ] Todo gráfico tiene un nivel real de interacción (scroll o clic) — nunca
-      es una imagen estática (referencia: pudding.cool).
-- [ ] Si el hallazgo trata directamente de personas (no de instituciones ni
-      montos abstractos), se evaluó un \`Pictograma\` (dibujos de personas)
-      además de o en vez del gráfico de barras/líneas por defecto.
-- [ ] Probado en móvil real, no solo en el emulador.
-- [ ] Presupuesto de rendimiento respetado (\`pnpm build && pnpm presupuesto\`).
-- [ ] Datasets publicados en \`/datos/\` con licencia.
-- [ ] Errores conocidos y limitaciones declarados al final.
+- [ ] La pregunta es una sola, de una persona cualquiera, y cabe en 90 caracteres.
+- [ ] La respuesta cabe en una frase sin siglas.
 
-## Antes de empezar a escribir
+## El texto
 
-Alcance fijado (§13): **1 hallazgo, 1 gráfico principal, máximo 3 de apoyo.**
+- [ ] Cada sección abre con su respuesta parcial.
+- [ ] Párrafos de máximo tres frases; frases de menos de 25 palabras.
+- [ ] Cifras a escala humana. Cero siglas. Tuteo.
+- [ ] Toda cifra dura lleva su página con \`<Pag n={…} />\`.
+- [ ] Entre dos y cuatro analogías: literal primero, cocina chilena después, y
+      dónde se rompen.
+- [ ] Cocinar tiene seis pasos o menos.
 
-- Hallazgo en una frase: ______________________________________________
-- Gráfico principal (qué muestra): ____________________________________
-- Qué queda deliberadamente afuera: ___________________________________
+## Antes de publicar
 
-## Verificación manual
-
-- [ ] Con \`prefers-reduced-motion\`, el scrollytelling degrada a gráficos
-      apilados legibles — no a una pantalla en blanco.
-- [ ] Sin JavaScript, el texto y los gráficos siguen ahí.
-- [ ] Toda la página se recorre con teclado, con foco visible.
-- [ ] Ningún dato se comunica solo por color.
+- [ ] \`fuente.url\` apunta al PDF, no a la portada del organismo.
+- [ ] \`just -f pipelines/${slug}/justfile todo\` corre limpio.
+- [ ] La etiqueta del final no muestra sellos en la columna Digerido.
+- [ ] Con movimiento reducido, las etapas se leen apiladas y los sellos
+      aparecen tachados en la etiqueta.
+- [ ] En el celular, la escena ocupa el 55% superior y el texto pasa por debajo.
+- [ ] Hay al menos una limitación declarada.
 `;
 
 // ─────────────────────────── escritura ───────────────────────────
 
-await mkdir(join(dirContenido, 'components'), { recursive: true });
+await mkdir(join(dirContenido, 'visuales'), { recursive: true });
 await mkdir(join(dirPipeline, 'tests'), { recursive: true });
 
 const archivos: Array<[string, string]> = [
   [join(dirContenido, 'index.mdx'), mdx],
-  [join(dirContenido, 'components', `${claseComponente}.svelte`), componente],
+  [join(dirContenido, 'visuales', 'Ejemplo.astro'), visual],
   [join(dirPipeline, '__init__.py'), ''],
-  [join(dirPipeline, '00_descargar.py'), paso00],
+  [join(dirPipeline, 'config.py'), config],
+  [join(dirPipeline, '00_registrar.py'), paso00],
   [join(dirPipeline, '10_extraer.py'), paso10],
-  [join(dirPipeline, '20_limpiar.py'), paso20],
+  [join(dirPipeline, '20_validar.py'), paso20],
   [join(dirPipeline, '30_publicar.py'), paso30],
-  [join(dirPipeline, 'tests', 'test_invariantes.py'), testsPipeline],
+  [join(dirPipeline, 'tests', '__init__.py'), ''],
+  [join(dirPipeline, 'tests', 'test_invariantes.py'), tests],
   [join(dirPipeline, 'justfile'), justfile],
   [join(dirPipeline, 'CHECKLIST.md'), checklist],
 ];
@@ -696,7 +624,7 @@ for (const [ruta, contenido] of archivos) {
 }
 
 console.log(`
-Digestión "${titulo}" creada.
+Digestión "${titulo}" creada (estado: borrador).
 
   contenido   apps/web/src/content/digestiones/${slug}/
   pipeline    pipelines/${slug}/
@@ -704,14 +632,14 @@ Digestión "${titulo}" creada.
 
 Siguiente:
 
-  1. Poné la URL del documento en pipelines/${slug}/00_descargar.py
-  2. just -f pipelines/${slug}/justfile todo
-  3. Copiá las métricas del meta.json al frontmatter del MDX
-  4. just -f pipelines/${slug}/justfile redactar
-     (te dice cómo pedirle al agente redactor-digestion una propuesta de
-     artículo en pipelines/${slug}/PROPUESTA-ARTICULO.md)
-  5. Escribí el hallazgo ANTES del artículo. Si no sale en una frase,
-     todavía no hay pieza.
+  1. Deja el PDF en pipelines/${slug}/raw/ y pon su nombre en config.py.
+  2. just -f pipelines/${slug}/justfile registrar
+     (te da el sha256 para el frontmatter).
+  3. Lee el crudo. Escribe la pregunta y la respuesta ANTES que el artículo.
+  4. Elige la página de El crudo, sus términos y los párrafos de Picar.
+  5. just -f pipelines/${slug}/justfile todo
+     (escribe medicion.json: sellos, páginas y datos).
+  6. Escribe las etapas en index.mdx.
 
 Rama sugerida:
 

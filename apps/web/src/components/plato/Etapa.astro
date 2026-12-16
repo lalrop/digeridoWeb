@@ -1,0 +1,54 @@
+---
+/**
+ * Una etapa del recorrido: una escena pegada (sticky) y el texto que pasa al
+ * lado o por debajo.
+ *
+ * Sin JavaScript, o con movimiento reducido, la etapa es un bloque quieto: la
+ * escena arriba y el texto abajo, apilados. `recorrido.ts` la convierte en
+ * escena pegada solo si puede animarla (`.plato[data-modo="vivo"]`).
+ */
+import { NOMBRE_ETAPA, ETAPAS, type Etapa } from '../../lib/etapas';
+
+interface Props {
+  id: Etapa;
+  /** El texto ya viene partido en `<Paso>`. Si no, se envuelve en uno. */
+  conPasos?: boolean;
+  /** Escena a lo ancho, sin columna de texto al lado (La pregunta, Emplatar). */
+  centrada?: boolean;
+}
+
+const { id, conPasos = false, centrada = false } = Astro.props;
+const numero = ETAPAS.indexOf(id) + 1;
+---
+
+<section
+  class:list={['etapa', `etapa--${id}`, { 'etapa--centrada': centrada }]}
+  data-etapa-id={id}
+  data-paso="0"
+  aria-labelledby={`etapa-${id}`}
+>
+  <p class="etapa__rotulo" id={`etapa-${id}`}>
+    <span class="etapa__numero">{numero}</span>
+    {NOMBRE_ETAPA[id]}
+  </p>
+  {
+    Astro.slots.has('escena') && (
+      <div class="etapa__escena">
+        <slot name="escena" />
+      </div>
+    )
+  }
+  <div class="etapa__texto">
+    {
+      conPasos ? (
+        <slot />
+      ) : (
+        <div class="paso">
+          <div class="paso__texto">
+            <slot />
+          </div>
+        </div>
+      )
+    }
+  </div>
+</section>

@@ -1,0 +1,145 @@
+---
+/**
+ * Paso 5 · Gráfico 24 del informe con solo la mediana, y el último punto
+ * marcado. La olla sigue al fuego: la llama no baja.
+ */
+import { scaleLinear } from 'd3-scale';
+import { line } from 'd3-shape';
+
+import medicion from '../medicion.json';
+
+type Punto = { serie: string; periodo: string; valor: number };
+const datos = (medicion.graficos.expectativas as Punto[])
+  .filter((p) => p.serie === 'mediana')
+  .sort((a, b) => a.periodo.localeCompare(b.periodo));
+const ultimo = datos[datos.length - 1]!;
+
+const W = 640;
+const H = 300;
+const m = { arriba: 24, derecha: 90, abajo: 30, izquierda: 30 };
+const fecha = (p: string) => {
+  const [a, mes] = p.split('-').map(Number);
+  return (a ?? 0) + ((mes ?? 1) - 1) / 12;
+};
+const x = scaleLinear([2023, fecha(ultimo.periodo)], [m.izquierda, W - m.derecha]);
+const y = scaleLinear([0, 8], [H - m.abajo, m.arriba]);
+const d = line<Punto>()
+  .x((p) => x(fecha(p.periodo)))
+  .y((p) => y(p.valor))(datos) ?? '';
+const coma = (v: number) => v.toFixed(1).replace('.', ',');
+const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const [anioU, mesU] = ultimo.periodo.split('-').map(Number);
+---
+
+<div class="expe">
+  <p class="expe__titulo">Inflación que espera la empresa del medio para los próximos doce meses</p>
+  <svg viewBox={`0 0 ${W} ${H}`} role="img"
+    aria-label={`La mediana de las expectativas de inflación a doce meses bajó desde 7% a comienzos de 2023 y se mantiene en ${coma(ultimo.valor)}% en ${MESES[(mesU ?? 1) - 1]} de ${anioU}.`}>
+    {[0, 2, 4, 6, 8].map((t) => (
+      <g>
+        <line x1={m.izquierda} x2={W - m.derecha} y1={y(t)} y2={y(t)} class="expe__guia" />
+        <text x={m.izquierda - 6} y={y(t) + 4} text-anchor="end" class="expe__eje">{t}%</text>
+      </g>
+    ))}
+    {[2023, 2024, 2025, 2026].map((a) => (
+      <text x={x(a)} y={H - 8} text-anchor="middle" class="expe__eje">{a}</text>
+    ))}
+    <path d={d} pathLength="1" class="expe__linea" />
+    <circle cx={x(fecha(ultimo.periodo))} cy={y(ultimo.valor)} r="6" class="expe__punto" />
+    <text x={x(fecha(ultimo.periodo)) + 12} y={y(ultimo.valor) + 6} class="expe__valor">{coma(ultimo.valor)}%</text>
+  </svg>
+
+  <svg class="expe__olla" viewBox="0 0 120 110" role="img" aria-label="La olla sigue al fuego.">
+    <rect x="20" y="20" width="80" height="50" rx="6" fill="var(--color-tinta)" />
+    <rect x="12" y="14" width="96" height="9" rx="3" fill="var(--color-tinta)" />
+    <path class="expe__llama" d="M40 104c0-16 13-19 13-33 10 10 12 16 12 24 4-6 4-12 3-16 11 9 17 17 17 27 0 12-11 19-23 19h-1c-12 0-21-9-21-21z" fill="var(--color-bilis)" />
+  </svg>
+  <p class="expe__fuente">Mediana de la Encuesta de Determinantes y Expectativas de Precios. Gráfico 24 del informe (p. 22).</p>
+</div>
+
+<style>
+  .expe {
+    width: 100%;
+    max-width: 42rem;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--espacio-xs) var(--espacio-md);
+    align-items: end;
+  }
+
+  .expe__titulo,
+  .expe__fuente {
+    grid-column: 1 / -1;
+  }
+
+  .expe__titulo {
+    font-family: var(--fuente-display);
+    font-size: var(--tipo-sm);
+    font-weight: var(--peso-semi);
+  }
+
+  .expe__fuente {
+    font-family: var(--fuente-utilidad);
+    font-size: var(--tipo-3xs);
+    color: var(--color-sello);
+  }
+
+  svg {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .expe__olla {
+    width: 4.5rem;
+  }
+
+  .expe__eje {
+    font-family: var(--fuente-utilidad);
+    font-size: 12px;
+    fill: var(--color-sello);
+  }
+
+  .expe__guia {
+    stroke: var(--color-borde);
+  }
+
+  .expe__linea {
+    fill: none;
+    stroke: var(--viz-cat-1);
+    stroke-width: 3;
+    stroke-dasharray: 1;
+    stroke-dashoffset: calc(1 - clamp(0, var(--progreso, 1) * 2, 1));
+  }
+
+  .expe__punto {
+    fill: var(--viz-destacado);
+    opacity: clamp(0, var(--progreso, 1) * 2 - 0.9, 1);
+  }
+
+  .expe__valor {
+    font-family: var(--fuente-display);
+    font-size: 26px;
+    font-weight: 700;
+    fill: var(--color-tinta);
+    opacity: clamp(0, var(--progreso, 1) * 2 - 0.9, 1);
+  }
+
+  .expe__llama {
+    transform-box: fill-box;
+    transform-origin: bottom;
+    animation: titilar 1.4s ease-in-out infinite alternate;
+  }
+
+  @keyframes titilar {
+    to {
+      scale: 1.06 0.9;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .expe__llama {
+      animation: none;
+    }
+  }
+</style>

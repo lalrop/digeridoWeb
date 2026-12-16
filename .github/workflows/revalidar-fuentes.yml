@@ -74,8 +74,8 @@ jobs:
               '1. Descargar la versión nueva y comparar contra la registrada.',
               '2. Si las cifras de la digestión cambiaron, publicar una corrección',
               '   con fecha (§13) — no editar en silencio.',
-              '3. Si solo cambió el formato, actualizar el hash en `meta.json`',
-              '   y en `src/content/fuentes/`.',
+              '3. Si solo cambió el formato, actualizar `fuente.sha256` en el',
+              '   frontmatter del artículo y volver a correr su pipeline.',
             ].join('\n');
 
             if (abiertos.data.length > 0) {

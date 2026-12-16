@@ -1,0 +1,143 @@
+---
+/**
+ * Tarjeta de un artículo para la portada y el índice.
+ *
+ * Muestra la PREGUNTA, no la respuesta: la respuesta es lo que se gana leyendo.
+ * Debajo van los sellos que lleva el original, como en el envase de verdad.
+ */
+import { getEntry, type CollectionEntry } from 'astro:content';
+
+import { fechaISO, formatoFecha, numero } from '@digerido/kit/utils';
+
+interface Props {
+  digestion: CollectionEntry<'digestiones'>;
+  /** La destacada de la portada ocupa más ancho y sube la jerarquía tipográfica. */
+  destacada?: boolean;
+}
+
+const { digestion, destacada = false } = Astro.props;
+const d = digestion.data;
+const href = `/digestiones/${digestion.id}/`;
+const medicion = (await getEntry('mediciones', digestion.id))?.data;
+const sellos = medicion?.sellos.filter((s) => s.activo) ?? [];
+---
+
+<article class:list={['tarjeta', { 'tarjeta--destacada': destacada }]}>
+  <p class="versalita meta">
+    <span>{d.temas.join(' · ')}</span>
+    {d.estado === 'borrador' && <span class="marca">borrador</span>}
+  </p>
+
+  <h2>
+    {/* El enlace envuelve solo la pregunta; el ::after extiende el área clickeable. */}
+    <a {href}>{d.pregunta}</a>
+  </h2>
+
+  <p class="crudo utilidad">
+    Del crudo: {d.fuente.titulo}, {numero(d.fuente.paginas)} páginas
+    {medicion && <> · {numero(medicion.minutosOriginal)} minutos de lectura</>}
+  </p>
+
+  {
+    sellos.length > 0 && (
+      <ul class="sellos" aria-label="Sellos del original">
+        {sellos.map((s) => (
+          <li class="sello-mini">{s.texto}</li>
+        ))}
+      </ul>
+    )
+  }
+
+  <p class="utilidad fecha">
+    <time datetime={fechaISO(d.fecha)}>{formatoFecha(d.fecha)}</time>
+    <span aria-hidden="true"> · </span>
+    <span>{d.fuente.organismo}</span>
+  </p>
+</article>
+
+<style>
+  .tarjeta {
+    position: relative;
+    display: grid;
+    gap: var(--espacio-sm);
+    align-content: start;
+    padding: var(--espacio-lg);
+    background: var(--color-papel-alto);
+    border: 1px solid var(--color-borde);
+    transition: border-color var(--duracion-rapida) var(--curva-salida);
+  }
+
+  .tarjeta:hover,
+  .tarjeta:focus-within {
+    border-color: var(--color-tinta);
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espacio-xs);
+    color: var(--color-sello);
+  }
+
+  .marca {
+    background: var(--color-bilis);
+    color: var(--color-papel);
+    padding-inline: var(--espacio-2xs);
+  }
+
+  h2 {
+    font-size: var(--tipo-xl);
+    margin: 0;
+    max-width: 24ch;
+  }
+
+  .tarjeta--destacada h2 {
+    font-size: var(--tipo-3xl);
+  }
+
+  h2 a {
+    text-decoration: none;
+  }
+
+  h2 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  h2 a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--color-bilis);
+  }
+
+  .crudo,
+  .fecha {
+    color: var(--color-sello);
+  }
+
+  .sellos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espacio-xs);
+    list-style: none;
+    padding: 0;
+  }
+
+  /* El octógono negro en miniatura, como en el envase. */
+  .sello-mini {
+    display: grid;
+    place-items: center;
+    inline-size: 4.5rem;
+    aspect-ratio: 1;
+    padding: var(--espacio-2xs);
+    background: var(--color-tinta);
+    color: var(--color-papel);
+    clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%);
+    font-family: var(--fuente-utilidad);
+    font-size: 0.6rem;
+    font-weight: var(--peso-bold);
+    line-height: 1.1;
+    text-align: center;
+    text-transform: uppercase;
+  }
+</style>

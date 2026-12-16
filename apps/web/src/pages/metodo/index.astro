@@ -6,16 +6,14 @@
  * primera pieza vale más que explicarlo después." Por eso esta página existe en
  * la Fase 0, antes de que haya una sola digestión publicada.
  */
-import { getCollection } from 'astro:content';
-
 import { fechaISO, formatoFecha, hashCorto } from '@digerido/kit/utils';
 
 import Base from '../../layouts/Base.astro';
+import { digestionesPublicas } from '../../lib/digestiones';
 
-const fuentes = await getCollection('fuentes');
-const registro = fuentes.flatMap((f) =>
-  f.data.revisiones.map((r) => ({ ...r, organismo: f.data.organismo, titulo: f.data.titulo, url: f.data.url })),
-).sort((a, b) => b.fechaDescarga.getTime() - a.fechaDescarga.getTime());
+const registro = (await digestionesPublicas())
+  .map((d) => ({ ...d.data.fuente, cambio: undefined as string | undefined }))
+  .sort((a, b) => b.fechaDescarga.getTime() - a.fechaDescarga.getTime());
 ---
 
 <Base
@@ -30,16 +28,80 @@ const registro = fuentes.flatMap((f) =>
     </p>
 
     <section>
-      <h2>Qué es una digestión</h2>
+      <h2>Del crudo al plato</h2>
       <p>
-        Una digestión es un artículo sobre <strong>un</strong> documento o dataset público. Tiene un
-        ángulo, un hallazgo y un cierre. Si el contenido no puede resumirse en una frase que le
-        importe a alguien, no se publica.
+        Cada artículo toma <strong>un</strong> documento público y responde <strong>una</strong>
+        pregunta. La respuesta llega al final, en una sola frase. Si el documento no da para una
+        pregunta que le importe a alguien, no se publica.
+      </p>
+      <p>El recorrido tiene seis etapas, siempre las mismas:</p>
+      <ol class="proceso">
+        <li><strong>La pregunta.</strong> Lo que te vas a llevar, dicho antes de empezar.</li>
+        <li>
+          <strong>El crudo.</strong> La página real del documento, con la jerga subrayada. Acá caen
+          los sellos que lleva el original.
+        </li>
+        <li><strong>Picar.</strong> Los párrafos que importan, separados del resto.</li>
+        <li>
+          <strong>Cocinar.</strong> Un paso por idea, con a lo más seis pasos. Cada término difícil
+          se explica primero en literal y después con una analogía de cocina, diciendo dónde se
+          rompe la analogía.
+        </li>
+        <li><strong>Emplatar.</strong> La respuesta y lo que significa para ti.</li>
+        <li>
+          <strong>La etiqueta.</strong> El original contra el plato, medidos con los mismos
+          instrumentos, más el enlace al documento y los datos para descargar.
+        </li>
+      </ol>
+      <p>
+        Cada cifra del texto lleva el número de página donde está en el original, y el enlace abre
+        esa página.
+      </p>
+    </section>
+
+    <section>
+      <h2>Los sellos</h2>
+      <p>
+        Como los octógonos negros de los envases, un documento lleva un sello por cada exceso
+        medido. Los mide el pipeline sobre el PDF, no una persona, y cada sello muestra su cifra al
+        tocarlo.
+      </p>
+      <div class="marco-tabla">
+        <table>
+          <caption class="sr-only">Sellos y umbrales</caption>
+          <thead>
+            <tr><th scope="col">Sello</th><th scope="col">Aparece cuando</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Alto en siglas</th><td>10 o más siglas usadas sin definir</td></tr>
+            <tr><th scope="row">Alto en jerga</th><td>legibilidad Fernández-Huerta bajo 50</td></tr>
+            <tr><th scope="row">Alto en páginas</th><td>más de 45 minutos de lectura, a 200 palabras por minuto</td></tr>
+            <tr><th scope="row">Alto en remisiones</th><td>10 o más remisiones a otras normas (leyes, artículos, decretos)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Las siglas se cuentan aunque sean conocidas: IVA o PIB también se definen la primera vez.
+        Cuentan las palabras en mayúsculas de dos a seis letras que nunca aparecen junto a su
+        definición entre paréntesis.
+      </p>
+    </section>
+
+    <section>
+      <h2>Cómo se mide la legibilidad</h2>
+      <p>
+        Se usa el índice de Fernández-Huerta en su versión corregida, que pondera el largo de las
+        frases en palabras por frase:
+      </p>
+      <p class="formula">L = 206,84 − 60 × (sílabas por palabra) − 1,02 × (palabras por frase)</p>
+      <p>
+        La fórmula que circula con más frecuencia trae una errata: usa frases cada cien palabras, y
+        con eso premia las frases largas en vez de castigarlas. Sobre 60 se lee sin esfuerzo; bajo
+        50, cuesta.
       </p>
       <p>
-        Lo que <em>no</em> es: un dashboard, un repositorio de datos, ni una invitación a que el
-        lector explore por su cuenta y saque sus propias conclusiones. La pregunta que responde una
-        digestión es <em>«¿qué dice realmente este documento y por qué debería importarme?»</em>
+        En el original se mide solo la prosa del cuerpo, sin títulos de gráficos, notas al pie ni
+        fichas de las ilustraciones. En el plato se mide el texto que lees, sin los componentes.
       </p>
     </section>
 
@@ -70,9 +132,9 @@ const registro = fuentes.flatMap((f) =>
           extracción.
         </li>
         <li>
-          <strong>Publicar.</strong> Los datos procesados quedan en la
-          <a href="/datos/">Despensa</a> con licencia, para que cualquiera repita o refute el
-          análisis.
+          <strong>Publicar.</strong> Las páginas citadas se publican como imágenes, y los datos
+          procesados quedan en la <a href="/datos/">Despensa</a> con licencia, para que cualquiera
+          repita o refute el análisis.
         </li>
       </ol>
     </section>
@@ -110,13 +172,13 @@ const registro = fuentes.flatMap((f) =>
         ocurre. Por eso:
       </p>
       <ul>
-        <li>Cada digestión declara al final qué <em>no</em> se sabe y qué limitaciones tiene.</li>
+        <li>Cada artículo declara al final qué <em>no</em> se sabe y qué limitaciones tiene.</li>
         <li>
           Las correcciones se registran con fecha en la pieza corregida y quedan visibles. No se
           edita en silencio.
         </li>
         <li>
-          Si un error cambia el hallazgo, se dice en la apertura, no en una nota al pie.
+          Si un error cambia la respuesta, se dice en la apertura, no en una nota al pie.
         </li>
       </ul>
       <p class="utilidad">
@@ -171,7 +233,7 @@ const registro = fuentes.flatMap((f) =>
           </div>
         ) : (
           <p class="utilidad">
-            El registro de fuentes se llena con la primera digestión publicada.
+            El registro de fuentes se llena con el primer artículo publicado.
           </p>
         )
       }
@@ -187,7 +249,7 @@ const registro = fuentes.flatMap((f) =>
       <p>
         Los datos procesados en la <a href="/datos/">Despensa</a> declaran su licencia caso a caso.
         Los documentos originales pertenecen a sus organismos emisores y se enlazan, no se
-        rehospedan.
+        rehospedan: del original solo se muestran, como cita, las páginas que el artículo usa.
       </p>
     </section>
   </div>
@@ -255,6 +317,14 @@ const registro = fuentes.flatMap((f) =>
 
   /* La política incompleta se marca en amarillo de trámite: visible para
      cualquiera que lea la página, imposible de olvidar antes de publicar. */
+  .formula {
+    font-family: var(--fuente-utilidad);
+    font-size: var(--tipo-sm);
+    padding: var(--espacio-sm) var(--espacio-md);
+    background: var(--color-papel-bajo);
+    border-inline-start: 4px solid var(--color-tinta);
+  }
+
   .pendiente {
     padding: var(--espacio-md);
     background: var(--color-papel-bajo);

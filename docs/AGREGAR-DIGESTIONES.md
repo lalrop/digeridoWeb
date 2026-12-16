@@ -1,59 +1,36 @@
-# Cómo agregar una digestión nueva (y que aparezca en la Despensa)
+# Cómo agregar un artículo nuevo, del crudo al plato
 
-Guía paso a paso, sin dar por sabido nada. Al final vas a tener una pieza
-publicada en **https://digerido.cl** con sus datos descargables en
+Guía paso a paso, sin dar nada por sabido. Al final vas a tener un artículo
+publicado en **https://digerido.cl**, con sus datos descargables en
 **https://digerido.cl/datos/** (la Despensa).
 
-**Tiempo:** varía mucho según el documento (de un día a varias semanas si hay
-que extraer tablas de un PDF complicado). El propio checklist del proyecto fija
-el alcance para que no se vuelva un proyecto eterno: **1 hallazgo, 1 gráfico
-principal, máximo 3 de apoyo.**
-
----
-
-## Lo primero que hay que entender: la Despensa no se llena a mano
-
-No existe un botón ni un formulario para "agregar un dataset". La Despensa
-(`/datos/`) se arma **automáticamente** a partir del campo `datasets:` del
-frontmatter de cada digestión, leyendo solo las que están `estado: 'publicada'`
-(`apps/web/src/lib/digestiones.ts`, función `despensa()`). Así que:
-
-```
-No hay forma de que la Despensa y los artículos discrepen,
-porque la Despensa ES una vista de los artículos.
-```
-
-Para que algo aparezca ahí, tenés que publicar una digestión completa que
-declare ese dataset en su frontmatter. Esta guía cubre el camino entero.
+Cada artículo toma **un** documento público y responde **una** pregunta, en seis
+etapas de scroll: la pregunta, el crudo, picar, cocinar, emplatar y la etiqueta.
+La forma de cada etapa ya está hecha; lo que escribes es el texto, la elección
+de qué mostrar del original y los visuales de Cocinar.
 
 ---
 
 ## El camino completo, de un vistazo
 
 ```
-pnpm nueva-digestion "Título"    → crea el andamiaje (MDX + pipeline)
+pnpm nueva-digestion "Título del documento"   → MDX con las seis etapas + pipeline
         ↓
-completar pipelines/<slug>/*.py  → 00 descargar · 10 extraer · 20 limpiar · 30 publicar
+dejar el PDF en pipelines/<slug>/raw/          → just … registrar (da el sha256)
         ↓
-30_publicar.py escribe            apps/web/public/data/<slug>/*.json|csv
-                                   apps/web/src/content/digestiones/<slug>/meta.json
+leer el crudo; escribir pregunta y respuesta   (antes que cualquier otra cosa)
         ↓
-completar el frontmatter del MDX  (copiando del meta.json, nunca a mano)
+elegir la página del crudo, los términos y los párrafos de Picar (frontmatter)
         ↓
-just -f pipelines/<slug>/justfile redactar   → agente redactor-digestion propone
-                                                pipelines/<slug>/PROPUESTA-ARTICULO.md
-                                                (3 opciones por sección; solo corre
-                                                dentro de una sesión de Claude Code)
+just -f pipelines/<slug>/justfile todo         → 10 extraer · 20 validar · 30 publicar
         ↓
-elegir opciones y escribir el artículo   (el hallazgo, el gráfico, la exploración)
+30_publicar.py escribe   apps/web/public/data/<slug>/crudo/p<N>.avif   (páginas)
+                         apps/web/public/data/<slug>/*.csv|json        (datos)
+                         apps/web/src/content/digestiones/<slug>/medicion.json
         ↓
-verificar en local                pnpm dev · pnpm test · pnpm build · presupuesto
+escribir las etapas en index.mdx y los visuales de Cocinar
         ↓
-estado: 'publicada'  +  checklist cumplido
-        ↓
-git push a main                   → CI construye, testea, mide Lighthouse y despliega
-        ↓
-https://digerido.cl/datos/ tiene el dataset nuevo (~3 minutos después del push)
+verificar en local → estado: 'publicada' → push a main → CI despliega
 ```
 
 ---
@@ -122,7 +99,9 @@ cd "C:/Users/<vos>/Desarrollos/digerido"
 just instalar
 ```
 
-Esto corre `pnpm install` y `pip install -e '.[dev]'`.
+Esto corre `pnpm install` y `pip install -e '.[dev,pdf]'`. Para renderizar las
+páginas del PDF también hace falta `pdftoppm` (paquete `poppler-utils` en
+Linux, `brew install poppler` en Mac).
 
 Comprobá que el pipeline corre:
 
@@ -138,288 +117,229 @@ de seguir — son los mismos checks que corre GitHub Actions.
 ## Paso 2 · Crear el andamiaje
 
 ```bash
-pnpm nueva-digestion "Título de la digestión"
+pnpm nueva-digestion "Informe de Percepciones de Negocios, febrero 2027"
 ```
 
-El título es libre, en español, tal como va a aparecer publicado. El script
-deriva un `slug` (sin tildes, en minúsculas, con guiones) y crea:
+El argumento es el título del **documento**; el artículo se titula con su
+pregunta, que escribes después. Crea:
 
 ```
 apps/web/src/content/digestiones/<slug>/
-  index.mdx                  frontmatter completo + estructura narrativa
-  components/<Slug>.svelte   gráfico principal, patrón D3-calcula/Svelte-renderiza
-
+  index.mdx               frontmatter + las seis etapas con TODOs
+  visuales/Ejemplo.astro  un visual de muestra para Cocinar
 pipelines/<slug>/
-  00_descargar.py            baja el documento original, con caché y hash
-  10_extraer.py               texto y tablas crudas + métricas de legibilidad
-  20_limpiar.py                redondeo y validación; no escribe nada si falla
-  30_publicar.py                único paso que escribe dentro de apps/web
-  tests/test_invariantes.py    bloquea la publicación si los datos no cuadran
-  justfile                      just -f pipelines/<slug>/justfile todo
-  CHECKLIST.md                  el checklist de §10, con el slug ya puesto
+  config.py               ruta del PDF
+  00_registrar.py         hash del PDF contra el frontmatter
+  10_extraer.py           sellos, cajas de subrayado y datos de los gráficos
+  20_validar.py           lo extraído contra el documento
+  30_publicar.py          páginas en AVIF, datos y medicion.json
+  tests/                  los chequeos de 20 en pytest
+  justfile, CHECKLIST.md
 ```
 
-**Deberías ver** un mensaje con los próximos pasos y la rama sugerida. Creala
-si vas a trabajar más de una sesión:
-
-```bash
-git checkout -b digestion/<slug>
-```
+El borrador no rompe el build de producción: las páginas de los borradores no
+se construyen, aunque el esquema valida su frontmatter igual. En `pnpm dev` se ven todos, pero cada
+uno necesita su `medicion.json`: hasta que corras el pipeline, su página da un
+error que dice exactamente eso.
 
 ---
 
-## Paso 3 · Completar el pipeline
+## Paso 3 · Registrar el PDF
 
-Los cuatro pasos son plantillas con `TODO` explícitos. En orden:
+Muchos organismos bloquean las descargas automáticas, así que el PDF se baja a
+mano y se deja en `pipelines/<slug>/raw/` (carpeta ignorada por git). Pon su
+nombre en `config.py` y corre:
 
-### 00 — descargar
+```bash
+just -f pipelines/<slug>/justfile registrar
+```
 
-Abrí `pipelines/<slug>/00_descargar.py` y poné la `URL` del documento
-original. Es lo único obligatorio en este paso; el resto (caché, reintentos,
-hash) ya está resuelto por `pipelines/_common/descarga.py`.
+La primera vez falla a propósito y te muestra el sha256. Cópialo a
+`fuente.sha256` en el frontmatter, junto con la URL **directa** del PDF (no la
+portada del sitio: los enlaces «(p. 7)» abren esa página del PDF) y el
+`desfasePaginas` (página del PDF menos página impresa, por las portadas sin
+número).
 
-### 10 — extraer
+---
 
-Implementá `extraer_texto()` y `extraer_tablas()`. Para PDF, el comentario del
-archivo trae el ejemplo con `pdfplumber` (`pip install -e '.[pdf]'`); para
-tablas con líneas visibles, a veces `camelot` da mejor resultado que
-`pdfplumber.extract_tables()`. Este paso también mide la legibilidad del
-documento original — no hay que tocar esa parte.
+## Paso 4 · Pregunta y respuesta, antes que el artículo
 
-### 20 — limpiar
+Lee el documento y escribe en el frontmatter:
 
-Acá va la normalización real: nombres, códigos territoriales, unidades, año
-base. **Todo redondeo ocurre acá, nunca en el front.** Agregá las invariantes
-propias del dataset usando `pipelines/_common/invariantes.py`:
+```yaml
+pregunta: '¿Por qué todo sigue subiendo si las tiendas venden poco?'
+respuesta: 'Porque a las empresas les suben el combustible y los sueldos y te cobran solo una parte: el resto se lo comen ellas, y no esperan que esto cambie pronto.'
+```
 
-| Función | Para qué |
-|---|---|
-| `sin_nulos_en(filas, llaves)` | Ninguna llave clave puede venir vacía |
-| `sin_duplicados_en(filas, llaves)` | La llave compuesta debe ser única |
-| `total_cuadra(filas, campo, total)` | La suma de las partes contra el total declarado |
-| `en_rango(filas, campo, min, max)` | Valores dentro de un rango plausible |
-| `codigos_comuna_validos(filas, campo)` | Códigos de la división político-administrativa chilena |
-| `fechas_en_ventana(filas, campo, desde, hasta)` | Fechas dentro de un rango razonable |
+- La pregunta es **una**, la que tendría una persona cualquiera, entre ¿? y en
+  90 caracteres o menos. Es el título del artículo.
+- La respuesta es **una frase**, sin siglas ni jerga. Va al final del
+  recorrido, en el RSS y en la tarjeta para compartir.
 
-Si las invariantes fallan, el script **no escribe nada**: un dato que no pasa
-el test no llega al sitio.
+El build falla sin las dos. Si la respuesta no sale en una frase, todavía no hay
+artículo.
 
-### 30 — publicar
+---
 
-Declará la `unidad` y el año base de los datos. Este paso llama a
-`publicar_json()` / `publicar_csv()`, que escriben en
-`apps/web/public/data/<slug>/` y devuelven tamaño, filas y hash de cada
-archivo — y a `escribir_meta()`, que junta todo eso en el `meta.json` de la
-digestión. **No copies tamaños ni hashes a mano en ningún lado**: es
-exactamente así como se cuela un error factual (§13).
+## Paso 5 · Elegir qué mostrar del crudo
 
-### Correrlo
+Tres bloques del frontmatter le dicen al pipeline qué buscar en el PDF:
+
+```yaml
+crudo:
+  pagina: 7                 # página impresa, no del PDF
+  terminos:                 # hasta seis, EXACTOS como en el PDF
+    - 'absorción vía márgenes'
+picar:
+  parrafos:                 # hasta seis: primeras y últimas palabras
+    - pagina: 6
+      inicio: 'En la mayoría de las'
+      fin: 'de los alimentos.'
+  ingredientes:             # lo que cae en la tabla de picar (hasta ocho)
+    - 'combustibles'
+analogias:                  # entre dos y cuatro
+  - termino: 'margen'
+    explicacion: 'Lo que le queda a la empresa después de pagar lo que vende.'
+    cocina: 'Es como lo que te sobra de la plata de la feria…'
+    seRompe: 'Una empresa puede vivir un tiempo con margen negativo; tu bolsillo no.'
+```
+
+Las analogías van siempre en ese orden: primero lo literal, después la cocina
+chilena de todos los días, y dónde deja de servir la comparación.
+
+---
+
+## Paso 6 · Correr el pipeline
 
 ```bash
 just -f pipelines/<slug>/justfile todo
 ```
 
-Corre los cuatro pasos en orden y los tests. **Deberías ver** al final algo
-como:
+### 10 — extraer
 
-```
-listo. Copiá al frontmatter: palabrasOriginal=171605, legibilidadOriginal=37,
-siglasSinDefinir=4, tiempoLectura.original=858
-```
+Escribe en `interim/`:
 
-Guardá esos números — van al frontmatter en el paso siguiente.
+- **`sellos.json`**: las mediciones de los cuatro sellos (`pipelines/_common/sellos.py`).
+  Para que la legibilidad mida solo la prosa, completa `es_cuerpo()`: qué
+  caracteres son texto del cuerpo (por fuente, tamaño o color), sin títulos,
+  notas al pie ni rótulos de gráficos.
+- **`cajas.json`**: dónde está cada término y cada párrafo en la página, como
+  fracciones del ancho y el alto. Si un término no aparece tal cual, el build
+  falla: un subrayado que no cae sobre la palabra es peor que ninguno.
+- **`graficos.json`**: nombre → filas. Mejor desde la planilla del organismo; si
+  no la hay, pdfplumber da los vectores del PDF (`page.rects`, `page.curves`) y
+  los rótulos de los ejes dan la escala.
 
----
+| Sello | Aparece cuando | Cae en |
+|---|---|---|
+| ALTO EN SIGLAS | 10 o más siglas sin definir | Picar |
+| ALTO EN JERGA | Fernández-Huerta corregido bajo 50 | Cocinar |
+| ALTO EN PÁGINAS | más de 45 minutos a 200 palabras por minuto | La etiqueta |
+| ALTO EN REMISIONES | 10 o más remisiones a otras normas | Cocinar |
 
-## Paso 4 · Completar el frontmatter — esta es la parte que llena la Despensa
+### 20 — validar
 
-Abrí `apps/web/src/content/digestiones/<slug>/index.mdx` y completá cada
-campo. El esquema completo está en `apps/web/src/content.config.ts`; los
-puntos que importan:
+Rangos, duplicados, cajas dentro de la página y **al menos una cifra que el
+informe escribe en el texto**, cruzada con lo que se leyó del gráfico. Si algo
+no cuadra, se detiene.
 
-- **`hallazgo`**: UNA frase (el esquema rechaza más de un punto final), entre
-  20 y 180 caracteres. Si no sale en una frase, todavía no hay pieza.
-- **`etiqueta`**: los números que imprimió `just ... todo` en el paso
-  anterior. `legibilidadDigerido` tiene que ser mayor que
-  `legibilidadOriginal`, y `tiempoLectura.digerido` menor que `.original` — el
-  esquema lo exige.
-- **`fuentes`**: al menos una, con `sha256` de 64 caracteres hex (lo escribió
-  `00_descargar.py` en `pipelines/<slug>/raw/registro.json`).
+### 30 — publicar
 
-### El bloque que importa para esta guía: `datasets`
-
-Abrí `apps/web/src/content/digestiones/<slug>/meta.json` (lo escribió
-`30_publicar.py`) y mirá su array `artefactos`. Cada entrada trae `archivo`,
-`bytes`, `filas` y `sha256`. Por cada artefacto que quieras ofrecer para
-descarga en la Despensa, agregá una entrada en `datasets:` del frontmatter:
-
-```yaml
-datasets:
-  - nombre: 'Partidas de ejemplo'          # nombre legible, lo elegís vos
-    archivo: 'ejemplo/partidas.json'       # el mismo "archivo" del meta.json
-    licencia: 'CC BY 4.0'                  # default si no lo ponés
-    descripcion: 'Ocho partidas sintéticas con monto y variación anual.'
-    filas: 8                               # copiado del meta.json
-    bytes: 1134                            # copiado del meta.json
-```
-
-`nombre`, `licencia` y `descripcion` los escribís vos (son criterio editorial,
-no algo que el pipeline pueda inferir); `archivo`, `filas` y `bytes` se copian
-tal cual del `meta.json` — no se inventan ni se recalculan a mano. Un dataset
-que no está en este array **no aparece en la Despensa**, aunque el archivo
-exista en `public/data/`.
+Renderiza a AVIF las páginas que usa el artículo, publica los datos en
+`public/data/<slug>/` y escribe `medicion.json` junto al MDX. Ese archivo no se
+edita a mano: si el sha256 no coincide con el del frontmatter, el build falla.
 
 ---
 
-## Paso 5 · Escribir el artículo
+## Paso 7 · Escribir el artículo
 
-Antes de escribir a mano, podés pedirle una propuesta al agente
-`redactor-digestion` (`.claude/agents/redactor-digestion.md`):
+El cuerpo del MDX ya trae las etapas. Los componentes leen el frontmatter y la
+medición solos; tú escribes el texto:
 
-```bash
-just -f pipelines/<slug>/justfile redactar
+```mdx
+<Pregunta>La promesa: quién publica esto y qué vas a sacar.</Pregunta>
+
+<Crudo>Así llega el original…</Crudo>
+
+<Picar>
+  <Paso>Qué trozos sirven.</Paso>
+  <Paso>Qué queda fuera.</Paso>
+</Picar>
+
+<Cocinar>
+  <Paso titulo="Lo que les sube a las empresas" termino="combustibles">
+    <Fragment slot="visual"><Olla /></Fragment>
+
+    El texto del paso, con su página <Pag n={6} />.
+
+    <Analogia indice={0} />
+  </Paso>
+</Cocinar>
+
+<Emplatar>
+  <Fragment slot="visual"><Carros /></Fragment>
+  Qué significa para ti.
+</Emplatar>
 ```
 
-Esto solo imprime instrucciones — el agente vive en `.claude/agents/` y
-corre dentro de una sesión de Claude Code, no desde una terminal sola. Ahí
-adentro, pedile:
+La etiqueta (etapa 6) la pone el layout: así ningún artículo se publica sin su
+antes y después, su fuente y sus datos.
 
-```
-Usa el agente redactor-digestion para el slug <slug>
-```
+**Reglas de texto:**
 
-El agente lee el documento original en `raw/` y los datos ya limpios en
-`interim/`, y escribe `pipelines/<slug>/PROPUESTA-ARTICULO.md` con una
-propuesta de `hallazgo`, `bajada` y `limitaciones`, más **3 versiones
-distintas de cada una de las cinco secciones narrativas** para que elijas
-antes de que toque `index.mdx`. Nunca inventa cifras (todo número sale de
-`interim/` o de una cita textual del documento) y nunca marca la pieza como
-`estado: 'publicada'` — sigue siendo un borrador para revisión humana, igual
-que si lo hubieras escrito vos.
+- Cada sección abre con su respuesta parcial.
+- Una idea por párrafo: máximo tres frases, cada una de menos de 25 palabras.
+- Cifras a escala humana («7 de cada 10», no «71,8%» a secas).
+- Sin siglas. Tuteo, español de Chile.
+- Toda cifra dura lleva su página: `<Pag n={7} />` o `<Pag n={[6, 7]} />`.
+- Cocinar tiene **seis pasos o menos**.
 
-El MDX generado ya trae la estructura narrativa estándar como comentario:
+**Visuales de Cocinar.** Cada paso trae uno en `visuales/`: un componente
+Astro con SVG, que importa los datos de `../medicion.json`. Dos convenciones:
 
-1. **El plato de entrada** — la cifra o contradicción que obliga a seguir
-   leyendo.
-2. **La materia prima** — cómo se ve el documento tal cual (mostrarlo feo es
-   parte del argumento).
-3. **El plato de fondo** — el gráfico principal, con scrollytelling si aporta.
-4. **Los aperitivos** — el momento en que el lector busca lo suyo.
-5. **El postre** — qué significa, qué no se sabe, qué habría que preguntar.
+- Lo que avanza con el scroll usa `var(--progreso, 1)`. Sin movimiento, la
+  variable no existe y se ve el estado final.
+- El estado inactivo se escribe con
+  `:global(.plato[data-modo='vivo'] .paso__visual:not(.activo)) .x { … }`.
 
-El método y las fuentes los agrega el layout solo; no los escribas en el MDX.
-
-Reglas que el sistema impone (no hace falta memorizarlas, avisan si algo
-falta):
-
-- El componente `<Figura>` del kit exige título, unidades, fuente y una
-  descripción que comunique el **hallazgo**, no el tipo de gráfico (avisa en
-  desarrollo si el texto empieza con «gráfico de…»).
-- Todo gráfico necesita su tabla equivalente accesible (`<TablaEquivalente>`).
-- El scrollytelling **no se escribe en el MDX** — MDX es JSX y la sintaxis de
-  snippets de Svelte no es válida ahí. Vive en un `.svelte` propio de la pieza
-  (mirá `ejemplo-partidas/components/FlujoScrolly.svelte`) y el artículo lo
-  invoca con una sola etiqueta. Máximo 6 pasos; `<Scrolly>` avisa si te pasás.
-- Máximo 5 series categóricas en un gráfico (`escalaCategorica()` lanza sobre
-  5 — es donde los colores dejan de distinguirse bajo dicromacia).
-
-### El gráfico principal: siempre interactivo, nunca estático
-
-digerido.cl toma como referencia www.pudding.cool: ningún gráfico es una
-imagen quieta al lado del texto. El agente `disenador-visualizaciones`
-(`.claude/agents/disenador-visualizaciones.md`) diseña el componente
-Svelte/D3 de la pieza a partir del hallazgo que ya eligió `redactor-digestion`
-(lee `PROPUESTA-ARTICULO.md` o el `index.mdx`), con dos reglas que no se
-negocian:
-
-- **Interacción real**, por scrollytelling (`Scrolly`/`Paso` del kit) o por
-  hover/clic con tooltip accesible por teclado (mirá
-  `FlujoPartidas.svelte`) — nunca un SVG sin ningún `onfocus`/`onmouseenter`.
-- **Dibujos de personas cuando el hallazgo es sobre gente**:
-  `@digerido/kit/charts/Pictograma.svelte` dibuja una grilla de figuras
-  humanas (isotype), con un grupo destacado sobre el resto en gris, para
-  cifras como personas desempleadas, afiliadas o afectadas. No reemplaza
-  todo gráfico —para instituciones, montos o territorios seguí con
-  barras/líneas— pero es la primera opción a evaluar cuando la unidad del
-  hallazgo es la persona.
-
-Invocalo con:
-
-```
-Usa el agente disenador-visualizaciones para el slug <slug>
-```
+La columna «Digerido» de la etiqueta se mide sobre tu texto con las mismas
+reglas que el original. Si el artículo mereciera un sello, la etiqueta lo dice.
 
 ---
 
-## Paso 6 · Verificar en local antes de publicar
+## Paso 8 · Verificar en local
 
 ```bash
-pnpm dev
+pnpm dev                 # http://localhost:4321
+just verificar           # lo mismo que corre CI
 ```
 
-En desarrollo se muestra **todo**, incluidos borradores — así que podés
-revisar `/datos/` en `http://localhost:4321/datos/` y confirmar que tu dataset
-aparece, aunque la digestión siga en `estado: 'borrador'`. Es la forma más
-rápida de comprobar que el bloque `datasets:` quedó bien escrito, antes de
-tocar el estado de publicación.
+Revisa el recorrido en tres modos:
 
-Después, corré lo mismo que corre CI:
+- **Escritorio:** la escena a la derecha, pegada; el texto pasa a la izquierda.
+- **Celular:** la escena en el 55% superior; el texto pasa por debajo.
+- **Movimiento reducido** (`prefers-reduced-motion`): las etapas quedan
+  apiladas y quietas, y los sellos aparecen tachados en la etiqueta.
 
-```bash
-just verificar
-```
-
-(`lint`, `test` de JS y de pipelines, `typecheck`, `build`, `presupuesto`).
-
-> **Sin las fuentes de marca, `build` falla al generar `/og/portal.png`** —
-> es esperado, no un bug: las fuentes con licencia no viajan en el repo (ver
-> README). `lint`, `test` y `typecheck` sí corren completos sin ellas, que es
-> lo que de verdad hace falta para escribir contenido. El build real (con
-> fuentes) lo hace CI en cada push a `main`.
-
-Si querés medir el presupuesto de rendimiento con una isla hidratada de tu
-pieza nueva (las piezas en borrador no se incluyen en un build normal):
-
-```bash
-DIGERIDO_EJEMPLOS=1 pnpm build && pnpm presupuesto
-```
-
-Y lo que ninguna prueba automática reemplaza — está en el
-`CHECKLIST.md` que se generó junto con tu pipeline:
-
-- [ ] Datos verificados contra el documento original **por una segunda
-      pasada** (no la misma persona que extrajo).
-- [ ] `prefers-reduced-motion` activo: el scrollytelling se convierte en
-      gráficos apilados legibles, nunca en una pantalla en blanco.
-- [ ] Sin JavaScript, el texto y los gráficos siguen ahí.
-- [ ] Toda la página se recorre con teclado, con foco visible.
-- [ ] Probado en un teléfono real, no solo en el emulador.
-- [ ] Ningún dato se comunica solo por color.
+Y lo que ninguna prueba reemplaza, en el `CHECKLIST.md` del pipeline: las cifras
+verificadas contra el original por una segunda persona, y una prueba en un
+teléfono real.
 
 ---
 
-## Paso 7 · Marcar como publicada
-
-Cuando el checklist esté cumplido de verdad, en el frontmatter:
+## Paso 9 · Marcar como publicado
 
 ```yaml
 estado: 'publicada'
 ```
 
-El esquema exige, solo para este estado, que además tengas:
-
-- `etiqueta` completa (no puede faltar).
-- Al menos una entrada en `limitaciones` (si de verdad no hay ninguna, hay
-  que decirlo explícitamente ahí en vez de dejar la lista vacía).
-- `demo` en `false` (u omitido) — una pieza con datos sintéticos no puede
-  quedar publicada, el esquema la rechaza.
-
-Si algo falta, `pnpm build` (o el CI) va a fallar señalando exactamente qué
-campo es.
+El esquema exige además al menos una entrada en `limitaciones`. Los
+`datasets:` que declares aparecen en la Despensa (`/datos/`), con sus filas y su
+peso leídos del archivo publicado.
 
 ---
 
-## Paso 8 · Publicar
+## Paso 10 · Publicar
 
 ```bash
 git add apps/web/src/content/digestiones/<slug> \
@@ -445,7 +365,7 @@ anterior intacta hasta que se corrija y se vuelva a pushear.
 
 ---
 
-## Paso 9 · Confirmar en producción
+## Paso 11 · Confirmar en producción
 
 ```bash
 curl -s https://digerido.cl/datos/ | grep -o '<h2>Datasets</h2>'
@@ -463,17 +383,14 @@ ssh root@<IP> "cd /opt/digerido && sudo ./infra/verificar-vps.sh digerido.cl"
 
 ## Si el organismo reemplaza el documento después
 
-El job semanal `revalidar-fuentes.yml` compara el hash contra el registrado y
-abre un *issue* si cambió (y notifica por `NTFY_URL` si está configurado). No
-se corrige el dato en silencio: se agrega una entrada a `correcciones:` en el
-frontmatter, con fecha y descripción — es el log público de correcciones de
-§13.
+El job semanal `revalidar-fuentes.yml` baja cada `fuente.url`, compara el hash
+con `fuente.sha256` y abre un *issue* si cambió. No se corrige en silencio: se
+agrega una entrada a `correcciones:` con fecha y descripción.
 
-Para revalidar a mano:
+Una `fuente.url` que apunta a la portada del sitio y no a un PDF se salta con un
+aviso: es la señal de que falta la URL directa.
 
 ```bash
-just -f pipelines/<slug>/justfile revalidar
-# o, para todas las fuentes del sitio:
 python3 scripts/revalidar_fuentes.py
 ```
 
@@ -483,14 +400,14 @@ python3 scripts/revalidar_fuentes.py
 
 | Lo que ves | Qué pasa | Cómo se arregla |
 |---|---|---|
-| El build falla: «el hallazgo debe ser UNA frase» | Hay más de un punto final en `hallazgo` | Reescribilo como una sola oración |
-| El build falla: «una digestión publicada necesita las métricas de la Etiqueta Nutricional» | `etiqueta` falta o está incompleta con `estado: 'publicada'` | Completá los 5 campos, copiados del `meta.json` |
-| El build falla: «una pieza con datos sintéticos no puede quedar en estado "publicada"» | `demo: true` junto con `estado: 'publicada'` | Es una regla, no un bug: sacá `demo` o dejá `estado: 'borrador'` |
-| El build falla: «el texto digerido debería ser más legible que el original» | `etiqueta.legibilidadDigerido <= legibilidadOriginal` | Revisá que copiaste los números del pipeline correcto y no al revés |
-| El dataset no aparece en `/datos/` en producción, aunque el archivo existe en `public/data/` | Falta la entrada en `datasets:` del frontmatter, o la digestión no está `estado: 'publicada'` | La Despensa lee el frontmatter, no la carpeta `public/data/` directamente |
-| El dataset aparece en local pero no en producción | La pieza sigue en `borrador` — en `pnpm dev` se ve todo, en build de producción no | Cambiá a `estado: 'publicada'` cuando esté lista |
-| `pytest pipelines` falla con invariantes | Los datos no cumplen una regla que vos mismo definiste en `20_limpiar.py` o en los tests | Es el sistema funcionando: revisá la extracción antes de forzar el dato |
-| `sha256` del frontmatter no tiene 64 caracteres | Se copió a mano en vez de leerlo de `raw/registro.json` | Copialo tal cual de ahí; nunca se escribe a ojo |
+| «falta medicion.json» | El pipeline no corrió para ese artículo | `just -f pipelines/<slug>/justfile todo` |
+| «medicion.json se midió sobre otro PDF» | El sha256 del frontmatter no es el del PDF medido | Vuelve a registrar y a correr el pipeline |
+| ««término» no tiene caja en medicion.json» | El término no aparece tal cual en la página | Cópialo exacto del PDF (mayúsculas, tildes, guiones) y corre el pipeline |
+| «los párrafos de Picar no coinciden» | Cambiaste `picar.parrafos` después de correr el pipeline | Vuelve a correrlo |
+| La pregunta no pasa el esquema | Falta ¿?, o pasa de 90 caracteres | Acórtala: es el título |
+| La respuesta no pasa el esquema | Tiene más de una frase | Una sola oración, sin punto seguido |
+| Sale ALTO EN JERGA en la columna Digerido | Tu texto mide bajo 50 | Frases más cortas, palabras más simples |
+| `pytest pipelines` falla | Lo extraído no cuadra con el documento | Revisa la extracción antes de forzar el dato |
 
 ---
 
@@ -500,9 +417,9 @@ python3 scripts/revalidar_fuentes.py
 |---|---|
 | `pnpm nueva-digestion "Título"` | Crea el andamiaje completo |
 | `just -f pipelines/<slug>/justfile todo` | Corre el pipeline de punta a punta |
-| `just -f pipelines/<slug>/justfile test` | Solo las invariantes de esa digestión |
-| `just -f pipelines/<slug>/justfile revalidar` | Vuelve a chequear el hash de la fuente |
-| `just -f pipelines/<slug>/justfile redactar` | Explica cómo pedirle al agente `redactor-digestion` la propuesta de artículo (solo dentro de Claude Code) |
+| `just -f pipelines/<slug>/justfile registrar` | Calcula el hash del PDF y lo compara |
+| `just -f pipelines/<slug>/justfile test` | Solo los chequeos de ese artículo |
+| `just -f pipelines/<slug>/justfile redactar` | Cómo pedirle una propuesta al agente `redactor-digestion` |
 | `pnpm dev` | Previsualiza todo, incluidos borradores |
 | `just verificar` | Lo mismo que corre CI, local |
-| `DIGERIDO_EJEMPLOS=1 pnpm build` | Build que incluye piezas de andamiaje/borrador |
+| `python3 scripts/revalidar_fuentes.py` | Vuelve a chequear el hash de todas las fuentes |

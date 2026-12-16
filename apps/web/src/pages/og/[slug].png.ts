@@ -1,49 +1,46 @@
 /**
- * Una imagen OG por digestión, generada en build (§8).
+ * Una imagen OG por artículo, generada en build.
  *
- * Reproduce la Etiqueta Nutricional: es lo que se ve en WhatsApp y X, y lo que
- * hace la tarjeta reconocible sin leer el título.
+ * Reproduce la etiqueta del final: el crudo contra el plato. Es lo que se ve en
+ * WhatsApp y X, y lo que hace la tarjeta reconocible sin leer el título.
  */
 import type { APIRoute } from 'astro';
 
 import { duracion, numero } from '@digerido/kit/utils';
 
-import { digestionesConRuta } from '../../lib/digestiones';
+import { digestionesConRuta, plato } from '../../lib/digestiones';
 import { generarOG, type DatosOG } from '../../lib/og';
 
 export async function getStaticPaths() {
   const digestiones = await digestionesConRuta();
 
-  return digestiones.map((d) => {
-    const e = d.data.etiqueta;
+  return Promise.all(
+    digestiones.map(async (d) => {
+      const { medicion: m, digerido } = await plato(d);
+      const sellos = m.sellos.filter((s) => s.activo).length;
 
-    const datos: DatosOG = {
-      titulo: d.data.titulo,
-      hallazgo: d.data.hallazgo,
-      organismo: d.data.fuentes[0]?.organismo ?? 'fuente pública',
-      filas: [
-        ...(d.data.fuentes[0]?.paginas !== undefined
-          ? [{ etiqueta: 'Páginas', valor: numero(d.data.fuentes[0].paginas) }]
-          : []),
-        ...(e ? [{ etiqueta: 'Palabras', valor: numero(e.palabrasOriginal) }] : []),
-        ...(e?.siglasSinDefinir !== undefined
-          ? [{ etiqueta: 'Siglas sin definir', valor: numero(e.siglasSinDefinir) }]
-          : []),
-        ...(e ? [{ etiqueta: 'Legibilidad', valor: `${e.legibilidadOriginal} / 100` }] : []),
-        { etiqueta: 'Lectura', valor: duracion(d.data.tiempoLectura.original) },
-      ],
-      filasDigerido: [
-        { etiqueta: 'Lectura', valor: duracion(d.data.tiempoLectura.digerido) },
-        ...(e ? [{ etiqueta: 'Gráficos', valor: numero(e.graficos) }] : []),
-        ...(e ? [{ etiqueta: 'Legibilidad', valor: `${e.legibilidadDigerido} / 100` }] : []),
-      ],
-      reduccion: Math.round(
-        (1 - d.data.tiempoLectura.digerido / d.data.tiempoLectura.original) * 100,
-      ),
-    };
+      const datos: DatosOG = {
+        titulo: d.data.pregunta,
+        hallazgo: d.data.respuesta,
+        organismo: d.data.fuente.organismo,
+        filas: [
+          { etiqueta: 'Lectura', valor: duracion(m.minutosOriginal) },
+          { etiqueta: 'Páginas', valor: numero(m.paginasOriginal) },
+          { etiqueta: 'Siglas sin definir', valor: numero(m.siglasSinDefinir.length) },
+          { etiqueta: 'Legibilidad', valor: `${m.legibilidadOriginal} / 100` },
+          { etiqueta: 'Sellos', valor: numero(sellos) },
+        ],
+        filasDigerido: [
+          { etiqueta: 'Lectura', valor: duracion(digerido.minutos) },
+          { etiqueta: 'Pantallas', valor: numero(digerido.pantallas) },
+          { etiqueta: 'Legibilidad', valor: `${digerido.legibilidad} / 100` },
+        ],
+        reduccion: Math.round((1 - digerido.minutos / m.minutosOriginal) * 100),
+      };
 
-    return { params: { slug: d.id }, props: { datos } };
-  });
+      return { params: { slug: d.id }, props: { datos } };
+    }),
+  );
 }
 
 export const GET: APIRoute = async ({ props }) => {
@@ -52,7 +49,7 @@ export const GET: APIRoute = async ({ props }) => {
   return new Response(png as unknown as BodyInit, {
     headers: {
       'Content-Type': 'image/png',
-      // Generada en build y con nombre estable: la purga la hace el deploy (§9).
+      // Generada en build y con nombre estable: la purga la hace el deploy.
       'Cache-Control': 'public, max-age=3600',
     },
   });

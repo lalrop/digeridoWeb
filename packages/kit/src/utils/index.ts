@@ -4,7 +4,7 @@ export {
 } from './formato.js';
 
 export {
-  legibilidad, nivelDeLegibilidad, detectarSiglas, contarSilabas,
+  legibilidad, fernandezHuerta, nivelDeLegibilidad, detectarSiglas, contarSilabas,
   palabras, frases, tiempoLectura, PALABRAS_POR_MINUTO,
   type Legibilidad, type Siglas,
 } from './legibilidad.js';

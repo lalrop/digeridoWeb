@@ -3,8 +3,9 @@
 
     python3 scripts/revalidar_fuentes.py [--formato github]
 
-Recorre ``apps/web/src/content/fuentes/*.json``, descarga cada documento y
-compara su sha256 contra la última revisión registrada.
+Recorre el ``fuente`` del frontmatter de cada artículo
+(``apps/web/src/content/digestiones/*/index.mdx``), descarga el documento y
+compara su sha256 contra el registrado.
 
 Lo que NO hace, a propósito:
 
@@ -21,7 +22,6 @@ Solo falla si no pudo hacer el chequeo.
 from __future__ import annotations
 
 import argparse
-import json
 import os
 import sys
 import tempfile
@@ -29,15 +29,25 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from urllib.parse import urlparse
+
 from pipelines._common.descarga import descargar
+from pipelines._common.frontmatter import DIR_DIGESTIONES, leer_frontmatter
 from pipelines._common.log import log
 
 RAIZ = Path(__file__).resolve().parents[1]
-DIR_FUENTES = RAIZ / "apps" / "web" / "src" / "content" / "fuentes"
 
-# Las fuentes de ejemplo apuntan a URLs inexistentes a propósito: la pieza de
-# andamiaje no tiene documento real que revalidar.
+# Las fuentes de ejemplo apuntan a URLs inexistentes a propósito.
 DOMINIOS_IGNORADOS = ("example.org", "example.com")
+
+
+def url_pendiente(url: str) -> bool:
+    """Una URL que apunta a la portada del sitio, no a un documento.
+
+    Pasa cuando el PDF se subió a mano y todavía falta su URL directa: bajar
+    la portada daría un hash distinto cada semana y una falsa alarma.
+    """
+    return urlparse(url).path in ("", "/")
 
 
 def main() -> int:
@@ -50,8 +60,8 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    if not DIR_FUENTES.exists():
-        log.warning("no hay %s; nada que revalidar", DIR_FUENTES.relative_to(RAIZ))
+    if not DIR_DIGESTIONES.exists():
+        log.warning("no hay %s; nada que revalidar", DIR_DIGESTIONES.relative_to(RAIZ))
         return 0
 
     cambios: list[str] = []
@@ -59,24 +69,22 @@ def main() -> int:
     errores = 0
 
     with tempfile.TemporaryDirectory(prefix="digerido-revalidar-") as tmp:
-        for archivo in sorted(DIR_FUENTES.glob("*.json")):
-            datos = json.loads(archivo.read_text(encoding="utf-8"))
+        for mdx in sorted(DIR_DIGESTIONES.glob("*/index.mdx")):
+            slug = mdx.parent.name
+            datos = leer_frontmatter(slug)["fuente"]
             url = datos["url"]
 
             if any(d in url for d in DOMINIOS_IGNORADOS):
-                log.info("omitida (fuente de ejemplo): %s", archivo.name)
+                log.info("omitida (fuente de ejemplo): %s", slug)
+                continue
+            if url_pendiente(url):
+                log.warning("%s: la URL de la fuente no apunta a un documento: %s", slug, url)
                 continue
 
-            revisiones = datos.get("revisiones", [])
-            if not revisiones:
-                log.warning("%s no tiene revisiones registradas", archivo.name)
-                continue
-
-            # La última revisión es la referencia; el historial se conserva.
-            esperado = max(revisiones, key=lambda r: str(r["fechaDescarga"]))["sha256"]
+            esperado = datos["sha256"]
 
             try:
-                reg = descargar(url, Path(tmp) / archivo.stem, forzar=True)
+                reg = descargar(url, Path(tmp) / slug, forzar=True)
             except Exception as e:
                 errores += 1
                 log.error("no se pudo descargar %s: %s", url, e)
@@ -85,7 +93,7 @@ def main() -> int:
 
             revisadas += 1
             if reg.sha256 == esperado:
-                log.info("sin cambios: %s (%s)", datos["titulo"], archivo.name)
+                log.info("sin cambios: %s (%s)", datos["titulo"], slug)
             else:
                 log.error("CAMBIÓ: %s", datos["titulo"])
                 cambios.append(

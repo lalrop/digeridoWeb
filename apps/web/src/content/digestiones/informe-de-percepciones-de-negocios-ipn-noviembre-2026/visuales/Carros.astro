@@ -1,0 +1,117 @@
+---
+/**
+ * Emplatar · Tu caso: dos carros de feria lado a lado, hoy y en un año. El
+ * segundo se llena un poco más alto. La cifra sale de la mediana medida, no se
+ * escribe a mano.
+ */
+import { formatoCLP } from '@digerido/kit/utils';
+
+import medicion from '../medicion.json';
+
+type Punto = { serie: string; periodo: string; valor: number };
+const mediana = (medicion.graficos.expectativas as Punto[])
+  .filter((p) => p.serie === 'mediana')
+  .sort((a, b) => a.periodo.localeCompare(b.periodo))
+  .at(-1)!.valor;
+// El artículo usa la mediana con un decimal, como la publica el informe.
+const tasa = Math.round(mediana * 10) / 10;
+const hoy = 100_000;
+const enUnAnio = Math.round((hoy * (1 + tasa / 100)) / 1000) * 1000;
+const coma = (v: number) => v.toFixed(1).replace('.', ',');
+---
+
+<div class="carros" role="img"
+  aria-label={`Una compra de ${formatoCLP(hoy)} hoy costaría ${formatoCLP(enUnAnio)} en un año, si la inflación es ${coma(tasa)}%.`}>
+  {[
+    { rotulo: 'Hoy', monto: hoy, lleno: 0.62, clase: '' },
+    { rotulo: 'En un año', monto: enUnAnio, lleno: 0.62 * (1 + tasa / 100) * 1.06, clase: 'carro--futuro' },
+  ].map((c) => (
+    <figure class:list={['carro', c.clase]} style={`--lleno:${c.lleno}`}>
+      <svg viewBox="0 0 160 150" aria-hidden="true">
+        <defs>
+          <clipPath id={`canasto-${c.rotulo.length}`}>
+            <path d="M20 20h120l-12 80H32z" />
+          </clipPath>
+        </defs>
+        <g clip-path={`url(#canasto-${c.rotulo.length})`}>
+          <rect class="carro__carga" x="0" y="0" width="160" height="100" />
+        </g>
+        <path d="M20 20h120l-12 80H32z" fill="none" stroke="var(--color-tinta)" stroke-width="5" stroke-linejoin="round" />
+        <path d="M4 8h16" stroke="var(--color-tinta)" stroke-width="5" stroke-linecap="round" />
+        <circle cx="48" cy="122" r="11" fill="var(--color-papel)" stroke="var(--color-tinta)" stroke-width="5" />
+        <circle cx="112" cy="122" r="11" fill="var(--color-papel)" stroke="var(--color-tinta)" stroke-width="5" />
+      </svg>
+      <figcaption>
+        <span class="carro__rotulo">{c.rotulo}</span>
+        <span class="carro__monto">{formatoCLP(c.monto)}</span>
+      </figcaption>
+    </figure>
+  ))}
+  <p class="carros__nota">Ejemplo con la mediana de {coma(tasa)}% que esperan las empresas.</p>
+</div>
+
+<style>
+  .carros {
+    width: min(100%, 34rem);
+    margin-inline: auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--espacio-lg);
+    justify-items: center;
+  }
+
+  .carro {
+    margin: 0;
+    display: grid;
+    justify-items: center;
+    gap: var(--espacio-xs);
+  }
+
+  .carro svg {
+    width: min(11rem, 100%);
+    height: auto;
+  }
+
+  .carro__carga {
+    fill: var(--viz-seq-4);
+    transform-box: fill-box;
+    transform-origin: bottom;
+    scale: 1 var(--lleno);
+    transition: scale 900ms var(--curva-salida) 300ms;
+  }
+
+  .carro--futuro .carro__carga {
+    fill: var(--viz-destacado);
+  }
+
+  :global(.plato[data-modo='vivo'] .etapa--emplatar:not(.activa)) .carro--futuro .carro__carga {
+    scale: 1 0.62;
+  }
+
+  figcaption {
+    display: grid;
+    text-align: center;
+  }
+
+  .carro__rotulo {
+    font-family: var(--fuente-utilidad);
+    font-size: var(--tipo-2xs);
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-versalita);
+    color: var(--color-sello);
+  }
+
+  .carro__monto {
+    font-family: var(--fuente-display);
+    font-size: var(--tipo-2xl);
+    font-weight: var(--peso-bold);
+  }
+
+  .carros__nota {
+    grid-column: 1 / -1;
+    text-align: center;
+    font-family: var(--fuente-utilidad);
+    font-size: var(--tipo-3xs);
+    color: var(--color-sello);
+  }
+</style>

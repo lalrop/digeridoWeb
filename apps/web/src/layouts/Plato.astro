@@ -1,0 +1,44 @@
+---
+/**
+ * Shell del artículo "del crudo al plato".
+ *
+ * El MDX trae las etapas 1 a 5 (La pregunta, El crudo, Picar, Cocinar,
+ * Emplatar); la etiqueta la pone este layout, así ningún artículo se publica
+ * sin su antes y después, su fuente y sus datos.
+ */
+import Etiqueta from '../components/plato/Etiqueta.astro';
+import Termometro from '../components/plato/Termometro.astro';
+import type { Plato } from '../lib/digestiones';
+import Base from './Base.astro';
+
+import '../components/plato/recorrido.css';
+
+interface Props {
+  plato: Plato;
+}
+
+const { digestion } = Astro.props.plato;
+const d = digestion.data;
+---
+
+<Base
+  titulo={d.pregunta}
+  descripcion={d.respuesta}
+  imagenOG={`/og/${digestion.id}.png`}
+  tipo="article"
+  noIndexar={d.estado !== 'publicada'}
+  publicado={d.fecha}
+  modificado={d.actualizado}
+>
+  <article class="plato" data-modo="quieto" data-etapa="pregunta">
+    <Termometro />
+    <slot />
+    <Etiqueta />
+  </article>
+</Base>
+
+<script>
+  import { iniciarRecorrido } from '../components/plato/recorrido';
+
+  iniciarRecorrido(document.querySelector<HTMLElement>('.plato'));
+</script>

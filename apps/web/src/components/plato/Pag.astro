@@ -1,0 +1,49 @@
+---
+/**
+ * Cita de página: "(p. 7)" con enlace a esa página del original.
+ * Regla de redacción 7: cada dato duro enlaza a su página.
+ */
+import { platoDe } from './contexto';
+
+interface Props {
+  /** Página o páginas del informe impreso (no del PDF). */
+  n: number | number[];
+}
+
+const { urlPagina } = platoDe(Astro.locals, 'Pag');
+const paginas = Array.isArray(Astro.props.n) ? Astro.props.n : [Astro.props.n];
+---
+
+<span class="pag"
+  >(p.{' '}{
+    paginas.map((n, i) => (
+      <>
+        {i > 0 && (i === paginas.length - 1 ? ' y ' : ', ')}
+        <a href={urlPagina(n)} rel="noopener" target="_blank" title={`Página ${n} del original`}>
+          {n}
+        </a>
+      </>
+    ))
+  })</span
+>
+
+<style>
+  .pag {
+    font-family: var(--fuente-utilidad);
+    font-size: 0.78em;
+    color: var(--color-sello);
+    white-space: nowrap;
+  }
+
+  .pag a {
+    color: inherit;
+    text-decoration-color: var(--color-borde-fuerte);
+    text-underline-offset: 0.2em;
+  }
+
+  .pag a:hover,
+  .pag a:focus-visible {
+    color: var(--color-tinta);
+    text-decoration-color: var(--color-enzima);
+  }
+</style>

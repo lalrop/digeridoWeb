@@ -3,91 +3,155 @@
  *
  * La regla de qué es público vive acá y solo acá: si cada página filtra por su
  * cuenta, tarde o temprano una olvida excluir un borrador y una pieza a medias
- * aparece en el RSS. Toda página e índice pasa por estas funciones.
+ * aparece en el RSS.
  */
-import { getCollection, type CollectionEntry } from 'astro:content';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
+
+import { detectarSiglas, legibilidad, palabras, tiempoLectura } from '@digerido/kit/utils';
 
 import { incluirEjemplos } from './entorno';
+import { ETAPAS } from './etapas';
 
 export type Digestion = CollectionEntry<'digestiones'>;
+export type Medicion = CollectionEntry<'mediciones'>['data'];
+export type { Etapa } from './etapas';
 
-/**
- * Lo que un lector puede encontrar navegando: publicadas y archivadas.
- * Las archivadas siguen accesibles por URL —los enlaces no deben morir— pero no
- * encabezan los índices.
- */
+/** Publicadas: lo que se indexa, comparte y difunde (RSS, sitemap, portada). */
 export async function digestionesPublicas(): Promise<Digestion[]> {
-  const todas = await getCollection('digestiones', ({ data }) => {
-    if (data.estado === 'publicada') return true;
-    // Borradores y piezas de ejemplo: visibles solo en desarrollo.
-    return incluirEjemplos;
-  });
-
+  const todas = await getCollection('digestiones', ({ data }) => data.estado === 'publicada');
   return todas.sort(porFecha);
 }
 
 /**
- * Lo que se indexa, comparte y difunde: solo publicadas y nunca una pieza con
- * datos sintéticos. Es el filtro del RSS, del sitemap y de la home.
- */
-export async function digestionesDifundibles(): Promise<Digestion[]> {
-  const todas = await getCollection(
-    'digestiones',
-    ({ data }) => data.estado === 'publicada' && !data.demo,
-  );
-  return todas.sort(porFecha);
-}
-
-/**
- * Todas las rutas a construir.
- *
- * En desarrollo se construye todo, para poder previsualizar una pieza en curso.
- * En producción queda fuera lo que no debería existir en el sitio público:
- * borradores y piezas de andamiaje con datos sintéticos.
- *
- * Que la pieza demo NO se construya en producción es lo que evita la
- * contradicción de emitir `noindex` en la página y a la vez listarla en el
- * sitemap — dos señales opuestas al mismo crawler.
+ * Todas las rutas a construir. En desarrollo (o con DIGERIDO_EJEMPLOS=1) entran
+ * también los borradores, para previsualizarlos.
  */
 export async function digestionesConRuta(): Promise<Digestion[]> {
   const todas = await getCollection('digestiones', ({ data }) =>
-    incluirEjemplos ? true : data.estado !== 'borrador' && !data.demo,
+    incluirEjemplos ? true : data.estado !== 'borrador',
   );
   return todas.sort(porFecha);
 }
 
-/** Más reciente primero; `actualizado` no altera el orden de publicación. */
 function porFecha(a: Digestion, b: Digestion): number {
   return b.data.fecha.getTime() - a.data.fecha.getTime();
 }
 
-/** La destacada de la home: la marcada, o la más reciente si no hay ninguna. */
+/** La destacada de la portada: la marcada, o la más reciente. */
 export function destacada(digestiones: Digestion[]): Digestion | undefined {
   return digestiones.find((d) => d.data.destacada) ?? digestiones[0];
 }
 
-/** Índice de temas con su conteo, para los filtros de la Fase 3. */
-export function temasConConteo(digestiones: Digestion[]): Array<{ tema: string; total: number }> {
-  const conteo = new Map<string, number>();
-  for (const d of digestiones) {
-    for (const t of d.data.temas) conteo.set(t, (conteo.get(t) ?? 0) + 1);
-  }
-  return [...conteo.entries()]
-    .map(([tema, total]) => ({ tema, total }))
-    .sort((a, b) => b.total - a.total || a.tema.localeCompare(b.tema));
-}
+type Dataset = Digestion['data']['datasets'][number];
 
 /**
- * Todos los datasets publicados, con la digestión que los originó.
- * Alimenta /datos/ (la Despensa).
+ * Un dataset con su peso y sus filas, leídos del archivo publicado en build:
+ * escritos a mano en el frontmatter, se desactualizan en la próxima corrida.
  */
+export function medirDataset(ds: Dataset): Dataset & { bytes: number; filas: number | undefined } {
+  // Astro construye desde la raíz de apps/web; import.meta.url no sirve acá
+  // porque apunta al chunk empaquetado en dist/.
+  const ruta = join(process.cwd(), 'public', 'data', ds.archivo.replace(/^\/+/, ''));
+  const contenido = readFileSync(ruta);
+  const filas = ds.archivo.endsWith('.csv')
+    ? contenido.toString('utf8').trimEnd().split('\n').length - 1
+    : undefined;
+  return { ...ds, bytes: contenido.byteLength, filas };
+}
+
+/** Todos los datasets publicados, con la digestión que los originó (/datos/). */
 export function despensa(digestiones: Digestion[]) {
   return digestiones.flatMap((d) =>
     d.data.datasets.map((ds) => ({
-      ...ds,
-      digestion: { id: d.id, titulo: d.data.titulo },
+      ...medirDataset(ds),
+      digestion: { id: d.id, titulo: d.data.pregunta },
       fecha: d.data.fecha,
-      organismo: d.data.fuentes[0]?.organismo ?? '',
+      organismo: d.data.fuente.organismo,
     })),
   );
+}
+
+/**
+ * El texto que lee la persona: el cuerpo del MDX sin imports, etiquetas ni
+ * expresiones. Es lo que se mide para la columna "Digerido" de la etiqueta.
+ */
+export function prosaDigerida(cuerpo: string): string {
+  return cuerpo
+    .replace(/^import .*$/gm, '')
+    .replace(/^export .*$/gm, '')
+    .replace(/\{[^{}]*\}/g, '') // {expresiones}
+    .replace(/<[^>]+>/g, '\n\n') // etiquetas: cada componente corta párrafo
+    .replace(/[ \t]+/g, ' ')
+    .trim();
+}
+
+export interface Plato {
+  digestion: Digestion;
+  medicion: Medicion;
+  /** Lo que miden los mismos instrumentos sobre el texto digerido. */
+  digerido: {
+    palabras: number;
+    minutos: number;
+    legibilidad: number;
+    siglasSinDefinir: number;
+    pantallas: number;
+  };
+  /** URL de una página del informe impreso en el original. */
+  urlPagina: (n: number) => string;
+}
+
+/**
+ * Junta un artículo con su medición. Falla el build si falta la medición, si
+ * el PDF medido no es el citado o si un término no tiene su caja: un subrayado
+ * que no cae sobre la palabra es peor que ninguno.
+ */
+export async function plato(digestion: Digestion): Promise<Plato> {
+  const entrada = await getEntry('mediciones', digestion.id);
+  if (!entrada) {
+    throw new Error(
+      `${digestion.id}: falta medicion.json. Corre el pipeline: just -f pipelines/${digestion.id}/justfile todo`,
+    );
+  }
+  const medicion = entrada.data;
+  const d = digestion.data;
+
+  if (medicion.sha256 !== d.fuente.sha256) {
+    throw new Error(`${digestion.id}: medicion.json se midió sobre otro PDF (sha256 distinto)`);
+  }
+  for (const termino of d.crudo.terminos) {
+    if (!medicion.crudo.terminos.some((t) => t.texto === termino)) {
+      throw new Error(`${digestion.id}: «${termino}» no tiene caja en medicion.json; corre el pipeline`);
+    }
+  }
+  if (medicion.picar.length !== d.picar.parrafos.length) {
+    throw new Error(`${digestion.id}: los párrafos de Picar no coinciden con medicion.json`);
+  }
+
+  const prosa = prosaDigerida(digestion.body ?? '');
+  const n = palabras(prosa).length;
+  const url = d.fuente.url;
+  const ancla = url.includes('#') ? '&' : '#';
+
+  return {
+    digestion,
+    medicion,
+    digerido: {
+      palabras: n,
+      minutos: tiempoLectura(n),
+      legibilidad: legibilidad(prosa).indice,
+      siglasSinDefinir: detectarSiglas(prosa).sinDefinir,
+      pantallas: ETAPAS.length,
+    },
+    urlPagina: (p) => `${url}${ancla}page=${p + d.fuente.desfasePaginas}`,
+  };
+}
+
+/** Temas cubiertos, con cuántos artículos tiene cada uno (índice). */
+export function temasConConteo(digestiones: Digestion[]) {
+  const conteo = new Map<string, number>();
+  for (const d of digestiones) for (const t of d.data.temas) conteo.set(t, (conteo.get(t) ?? 0) + 1);
+  return [...conteo].map(([tema, total]) => ({ tema, total })).sort((a, b) => b.total - a.total);
 }

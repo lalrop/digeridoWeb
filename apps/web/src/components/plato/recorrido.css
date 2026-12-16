@@ -1,0 +1,904 @@
+/**
+ * Estilos del recorrido "del crudo al plato".
+ *
+ * Dos modos, que pone `recorrido.ts` en `.plato[data-modo]`:
+ *
+ * - quieto (por defecto, sin JS o con movimiento reducido): cada etapa es un
+ *   bloque, la escena arriba y el texto abajo. Todo se lee; nada se mueve.
+ * - vivo: la escena se pega (sticky) y el texto pasa al lado en escritorio, o
+ *   por debajo en móvil, donde la escena ocupa el 55% superior.
+ */
+@layer components {
+  .plato {
+    position: relative;
+    --sello-tam: 5.25rem;
+  }
+
+  /* ═══ Etapas: modo quieto ═════════════════════════════════════════════ */
+  .etapa {
+    width: min(64rem, 100% - 2 * var(--espacio-lg));
+    margin-inline: auto;
+    padding-block: var(--espacio-3xl);
+    border-block-start: 1px solid var(--color-borde);
+    display: grid;
+    gap: var(--espacio-xl);
+  }
+
+  .etapa__rotulo {
+    display: flex;
+    align-items: center;
+    gap: var(--espacio-xs);
+    font-family: var(--fuente-utilidad);
+    font-size: var(--tipo-2xs);
+    letter-spacing: var(--tracking-versalita);
+    text-transform: uppercase;
+    color: var(--color-sello);
+  }
+
+  .etapa__numero {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 1.6em;
+    block-size: 1.6em;
+    border-radius: 50%;
+    background: var(--color-tinta);
+    color: var(--color-papel);
+    letter-spacing: 0;
+  }
+
+  .etapa__escena {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: var(--espacio-xl);
+  }
+
+  .etapa__texto {
+    display: grid;
+    gap: var(--espacio-2xl);
+    max-width: var(--medida-texto);
+    margin-inline: auto;
+    width: 100%;
+  }
+
+  .paso {
+    display: grid;
+    gap: var(--espacio-lg);
+  }
+
+  .paso__texto {
+    display: grid;
+    gap: var(--espacio-md);
+    font-size: var(--tipo-base);
+    line-height: var(--interlinea-cuerpo);
+  }
+
+  .paso__visual {
+    margin: 0;
+    width: 100%;
+    display: grid;
+    justify-items: center;
+    gap: var(--espacio-lg);
+  }
+
+  .paso__titulo {
+    display: grid;
+    gap: var(--espacio-2xs);
+    font-size: var(--tipo-xl);
+    line-height: var(--interlinea-corta);
+  }
+
+  .paso__termino {
+    font-family: var(--fuente-utilidad);
+    font-size: var(--tipo-2xs);
+    font-weight: var(--peso-regular);
+    color: var(--color-tinta-suave);
+  }
+
+  /* El término va en tinta y la tachadura en bilis: el naranja solo no
+     alcanza el contraste para texto chico. */
+  .paso__termino s {
+    text-decoration-thickness: 2px;
+    text-decoration-color: var(--color-bilis);
+  }
+
+  /* ═══ 1 · La pregunta ═══════════════════════════════════════════════════ */
+  .etapa--pregunta {
+    width: 100%;
+    min-height: 100svh;
+    padding: 0;
+    border: 0;
+    position: relative;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .pregunta__fondo {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    z-index: -1;
+  }
+
+  .pregunta__fondo .pagina {
+    height: 92svh;
+    filter: blur(7px);
+    opacity: 0.5;
+    scale: 1.08;
+    box-shadow: none;
+  }
+
+  .pregunta__fondo::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      ellipse at center,
+      color-mix(in srgb, var(--color-papel) 88%, transparent) 25%,
+      color-mix(in srgb, var(--color-papel) 30%, transparent) 75%
+    );
+  }
+
+  /* Al bajar, el desenfoque se aclara y deja ver la página (CSS ligado al
+     scroll; donde no hay soporte, la página queda desenfocada y fija). */
+  @supports (animation-timeline: view()) {
+    .plato[data-modo='vivo'] .pregunta__fondo .pagina {
+      animation: aclarar linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 90%;
+    }
+
+    .plato[data-modo='vivo'] .pregunta__fondo::after {
+      animation: desvelar linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 70%;
+    }
+  }
+
+  @keyframes aclarar {
+    to {
+      filter: blur(0);
+      opacity: 1;
+      scale: 1;
+    }
+  }
+
+  @keyframes desvelar {
+    to {
+      opacity: 0;
+    }
+  }
+
+  .pregunta__interior {
+    width: min(46rem, 100% - 2 * var(--espacio-lg));
+    padding-block: var(--espacio-4xl);
+    display: grid;
+    gap: var(--espacio-lg);
+    text-align: center;
+    justify-items: center;
+  }
+
+  .pregunta__kicker {
+    font-family: var(--fuente-utilidad);
+    font-size: var(--tipo-2xs);
+    letter-spacing: var(--tracking-versalita);
+    text-transform: uppercase;
+    color: var(--color-tinta-suave);
+  }
+
+  .pregunta__titulo {
+    font-size: var(--tipo-4xl);
+    line-height: var(--interlinea-ajustada);
+    letter-spacing: var(--tracking-ajustado);
+    text-wrap: balance;
+  }
+
+  .pregunta__promesa {
+    font-size: var(--tipo-lg);
+    line-height: var(--interlinea-cuerpo);
+    max-width: 40rem;
+    text-wrap: pretty;
+  }
+
+  .pregunta__pista {
+    font-family: var(--fuente-utilidad);
+    font-size: var(--tipo-2xs);
+    color: var(--color-sello);
+  }
+
+  .pregunta__pista::after {
+    content: ' ↓';
+  }
+
+  /* ═══ 2 · El crudo ══════════════════════════════════════════════════════ */
+  .crudo__escena {
+    position: relative;
+    display: grid;
+    justify-items: center;
+  }
+
+  .crudo__escena .pagina {
+    width: min(100%, 34rem);
+  }
+
+  .pagina__subrayado {
+    transition: scale var(--duracion-lenta) var(--curva-salida);
+    transition-delay: calc(var(--i, 0) * 260ms + 250ms);
+  }
+
+  .plato[data-modo='vivo'] .etapa--crudo:not(.activa) .pagina__subrayado {
+    scale: 0 1;
+    transition-delay: 0ms;
+  }
+
+  /* ═══ Sellos ════════════════════════════════════════════════════════════ */
+  .sellos {
+    position: absolute;
+    inset-block-start: 3%;
+    inset-inline-end: 2%;
+    display: flex;
+    flex-direction: column;
+    gap: var(--espacio-sm);
+    z-index: 5;
+  }
+
+  .sello {
+    transition:
+      translate 520ms var(--curva-estandar),
+      rotate 520ms var(--curva-estandar);
+  }
+
+  .sello__cara {
+    all: unset;
+    box-sizing: border-box;
+    cursor: pointer;
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: var(--sello-tam);
+    block-size: var(--sello-tam);
+    background: var(--color-tinta);
+    color: white;
+    clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%);
+    rotate: calc((var(--i, 0) - 1) * 4deg);
+    filter: drop-shadow(0 2px 0 rgb(0 0 0 / 0.25));
+  }
+
+  /* Filete blanco interior, como el del etiquetado de alimentos: un octógono
+     blanco y encima otro negro un poco más chico. */
+  .sello__cara::before,
+  .sello__cara::after {
+    content: '';
+    position: absolute;
+    clip-path: inherit;
+    pointer-events: none;
+  }
+
+  .sello__cara::before {
+    inset: 5%;
+    background: white;
+  }
+
+  .sello__cara::after {
+    inset: calc(5% + 2px);
+    background: var(--color-tinta);
+  }
+
+  .sello__cara span {
+    position: relative;
+    z-index: 1;
+    font-family: var(--fuente-display);
+    font-weight: var(--peso-bold);
+    font-size: calc(var(--sello-tam) * 0.13);
+    line-height: 1.1;
+    text-align: center;
+    white-space: pre-line;
+    letter-spacing: 0.02em;
+  }
+
+  .sello__cara:focus-visible {
+    outline: 3px solid var(--color-enzima);
+  }
+
+  .sello__cifra {
+    margin: auto;
+    max-width: 20rem;
+    padding: var(--espacio-md) var(--espacio-lg);
+    border: 2px solid var(--color-tinta);
+    background: var(--color-papel-alto);
+    box-shadow: var(--sombra-folio-fuerte);
+    font-family: var(--fuente-utilidad);
+    font-size: var(--tipo-xs);
+    display: grid;
+    gap: var(--espacio-2xs);
+  }
+
+  /* `display: grid` le gana al `display: none` del navegador: sin esto el
+     popover se ve abierto desde el inicio. */
+  .sello__cifra:not(:popover-open) {
+    display: none;
+  }
+
+  .sello__cifra::backdrop {
+    background: rgb(0 0 0 / 0.25);
+  }
+
+  .sello__regla {
+    color: var(--color-sello);
+  }
+
+  /* Modo vivo: los sellos viven en una capa fija. Grandes sobre la página en
+     El crudo; chicos en la esquina después; invisibles en La pregunta. */
+  .plato[data-modo='vivo'] .sellos {
+    position: fixed;
+    inset-block-start: 16vh;
+    inset-inline-end: 6vw;
+    z-index: 30;
+    transform-origin: top right;
+    transition:
+      scale var(--duracion-lenta) var(--curva-estandar),
+      opacity var(--duracion-media);
+  }
+
+  .plato[data-modo='vivo'][data-etapa='pregunta'] .sellos {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .plato[data-modo='vivo']:not([data-etapa='pregunta'], [data-etapa='crudo']) .sellos {
+    scale: 0.55;
+    inset-block-start: var(--espacio-sm);
+    inset-inline-end: var(--espacio-sm);
+  }
+
+  /* Entrada con golpe de timbre, uno tras otro. */
+  .plato[data-modo='vivo'][data-etapa='crudo'] .sello__cara {
+    animation: golpe 460ms var(--curva-salida) backwards;
+    animation-delay: calc(var(--i, 0) * 260ms + 600ms);
+  }
+
+  @keyframes golpe {
+    0% {
+      opacity: 0;
+      scale: 1.9;
+      rotate: -18deg;
+    }
+    65% {
+      opacity: 1;
+      scale: 0.92;
+    }
+    100% {
+      scale: 1;
+    }
+  }
+
+  /* Caída: se despega, gira y cae fuera de la pantalla. Al subir, vuelve. */
+  .plato[data-modo='vivo'] .sello.caido {
+    translate: 0 130vh;
+    rotate: 32deg;
+    pointer-events: none;
+    transition:
+      translate 950ms cubic-bezier(0.55, 0, 0.85, 0.35),
+      rotate 950ms ease-in;
+  }
+
+  /* ═══ 3 · Picar ═════════════════════════════════════════════════════════ */
+  .picar__escena {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: var(--espacio-xl);
+    width: 100%;
+  }
+
+  .picar__paginas {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 15rem));
+    gap: var(--espacio-md);
+    justify-content: center;
+  }
+
+  .picar__pagina {
+    transition:
+      opacity var(--duracion-lenta) var(--curva-estandar),
+      translate var(--duracion-lenta) var(--curva-estandar),
+      scale var(--duracion-lenta) var(--curva-estandar);
+    transition-delay: calc(var(--i, 0) * 120ms);
+  }
+
+  .picar__tabla {
+    position: relative;
+    width: min(100%, 30rem);
+    padding: var(--espacio-lg) var(--espacio-lg) var(--espacio-xl);
+    border-radius: 1.25rem;
+    background: color-mix(in srgb, var(--color-papel-bajo) 70%, #c8b48f);
+    border: 2px solid var(--color-tinta);
+  }
+
+  /* El agujero del mango de la tabla de picar. */
+  .picar__tabla::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-end: 0.9rem;
+    inline-size: 1.1rem;
+    block-size: 2.4rem;
+    translate: 0 -50%;
+    border-radius: 1rem;
+    border: 2px solid var(--color-tinta);
+    background: var(--color-papel);
+  }
+
+  .picar__tabla ul {
+    list-style: none;
+    padding: 0 2rem 0 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espacio-xs);
+  }
+
+  .picar__tabla li {
+    font-family: var(--fuente-utilidad);
+    font-size: var(--tipo-xs);
+    padding: 0.3em 0.7em;
+    background: var(--color-papel-alto);
+    border: 1.5px solid var(--color-tinta);
+    border-radius: var(--radio-md);
+    rotate: calc((var(--i, 0) - 2.5) * 1.6deg);
+    transition:
+      translate 600ms cubic-bezier(0.3, 1.4, 0.5, 1),
+      opacity 300ms;
+    transition-delay: calc(var(--i, 0) * 110ms);
+  }
+
+  /* Vivo: paso 0 muestra las páginas; paso 1, la tabla con los ingredientes. */
+  .plato[data-modo='vivo'] .etapa--picar:not(.activa) .picar__pagina {
+    opacity: 0;
+    scale: 0.7;
+  }
+
+  .plato[data-modo='vivo'] .etapa--picar .picar__tabla {
+    position: absolute;
+    inset-block-end: 4%;
+    transition: opacity var(--duracion-media);
+  }
+
+  .plato[data-modo='vivo'] .etapa--picar:not([data-paso='1']) .picar__tabla {
+    opacity: 0;
+  }
+
+  .plato[data-modo='vivo'] .etapa--picar:not([data-paso='1']) .picar__tabla li {
+    translate: 0 -40vh;
+    opacity: 0;
+  }
+
+  .plato[data-modo='vivo'] .etapa--picar[data-paso='1'] .picar__pagina {
+    opacity: 0.35;
+    translate: 0 -12%;
+    scale: 0.9;
+  }
+
+  /* ═══ 4 · Cocinar ═══════════════════════════════════════════════════════ */
+  .cocinar__escena:empty {
+    display: none;
+  }
+
+  /* ═══ 5 · Emplatar ══════════════════════════════════════════════════════ */
+  .etapa--centrada .etapa__escena {
+    text-align: center;
+  }
+
+  .emplatar__respuesta {
+    font-family: var(--fuente-display);
+    font-size: var(--tipo-3xl);
+    line-height: var(--interlinea-ajustada);
+    letter-spacing: var(--tracking-ajustado);
+    font-weight: var(--peso-semi);
+    max-width: 22ch;
+    text-wrap: balance;
+  }
+
+  .emplatar__respuesta::before {
+    content: 'La respuesta';
+    display: block;
+    margin-block-end: var(--espacio-md);
+    font-family: var(--fuente-utilidad);
+    font-size: var(--tipo-2xs);
+    font-weight: var(--peso-regular);
+    letter-spacing: var(--tracking-versalita);
+    text-transform: uppercase;
+    color: var(--color-bilis);
+  }
+
+  .emplatar__caso {
+    margin: 0;
+    width: min(100%, 36rem);
+  }
+
+  /* ═══ 6 · La etiqueta ═══════════════════════════════════════════════════ */
+  .etiqueta__escena {
+    display: grid;
+    justify-items: center;
+    gap: var(--espacio-md);
+  }
+
+  .etiqueta {
+    width: min(100%, 30rem);
+    border-collapse: collapse;
+    border: 3px solid var(--color-tinta);
+    background: white;
+    font-family: var(--fuente-utilidad);
+    font-size: var(--tipo-sm);
+    text-align: start;
+    box-shadow: var(--sombra-folio-fuerte);
+  }
+
+  .etiqueta caption {
+    caption-side: top;
+    text-align: start;
+    padding: var(--espacio-sm) var(--espacio-md);
+    border: 3px solid var(--color-tinta);
+    border-block-end: 0;
+    background: white;
+  }
+
+  /* Un caption con display: grid deja de ser caption y cae dentro de la
+     tabla como una celda más: los spans van en bloque. */
+  .etiqueta__marca,
+  .etiqueta__sub {
+    display: block;
+  }
+
+  .etiqueta__marca {
+    margin-block-end: var(--espacio-3xs);
+    font-family: var(--fuente-display);
+    font-size: var(--tipo-2xl);
+    font-weight: var(--peso-bold);
+    line-height: 1;
+  }
+
+  .etiqueta__sub {
+    font-size: var(--tipo-2xs);
+    color: var(--color-tinta-suave);
+  }
+
+  .etiqueta th,
+  .etiqueta td {
+    padding: 0.55em var(--espacio-md);
+    border-block-start: 1px solid var(--color-tinta);
+    text-align: start;
+    vertical-align: top;
+  }
+
+  .etiqueta thead th {
+    border-block-start: 8px solid var(--color-tinta);
+    border-block-end: 3px solid var(--color-tinta);
+    font-size: var(--tipo-2xs);
+    font-weight: var(--peso-bold);
+  }
+
+  .etiqueta tbody th {
+    font-weight: var(--peso-semi);
+  }
+
+  .etiqueta td {
+    white-space: nowrap;
+  }
+
+  .etiqueta td:last-child {
+    font-weight: var(--peso-bold);
+  }
+
+  .etiqueta tbody tr:last-child > * {
+    border-block-end: 8px solid var(--color-tinta);
+  }
+
+  .etiqueta__sellos {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: var(--espacio-3xs);
+  }
+
+  .etiqueta__sellos s {
+    text-decoration-color: var(--color-bilis);
+    text-decoration-thickness: 2px;
+  }
+
+  .etiqueta__nota {
+    max-width: 30rem;
+    font-family: var(--fuente-utilidad);
+    font-size: var(--tipo-3xs);
+    color: var(--color-sello);
+    text-align: start;
+  }
+
+  /* Vivo: la etiqueta se arma fila por fila al llegar. */
+  .plato[data-modo='vivo'] .etapa--etiqueta tbody tr {
+    transition:
+      opacity var(--duracion-media),
+      translate var(--duracion-media) var(--curva-salida);
+    transition-delay: calc(var(--i, 0) * 140ms);
+  }
+
+  .plato[data-modo='vivo'] .etapa--etiqueta:not(.activa) tbody tr {
+    opacity: 0;
+    translate: 0 0.6rem;
+  }
+
+  .etapa--etiqueta .etapa__texto > * + * {
+    margin-block-start: var(--espacio-lg);
+  }
+
+  .etapa--etiqueta h3 {
+    font-size: var(--tipo-lg);
+    margin-block-end: var(--espacio-sm);
+  }
+
+  .etiqueta__metodo {
+    font-size: var(--tipo-sm);
+    color: var(--color-tinta-suave);
+  }
+
+  /* ═══ Termómetro ════════════════════════════════════════════════════════ */
+  .termometro {
+    display: none;
+  }
+
+  .plato[data-modo='vivo'] .termometro {
+    display: flex;
+    position: fixed;
+    z-index: 25;
+    font-family: var(--fuente-utilidad);
+    font-size: var(--tipo-3xs);
+  }
+
+  .termometro ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .termometro a {
+    color: var(--color-sello);
+    text-decoration: none;
+  }
+
+  .termometro__tubo {
+    position: relative;
+    background: var(--color-borde);
+    border-radius: var(--radio-pill);
+    overflow: hidden;
+  }
+
+  .termometro__mercurio {
+    position: absolute;
+    inset: 0;
+    background: var(--color-bilis);
+    transform-origin: top;
+    scale: 1 var(--coccion, 0);
+  }
+
+  .termometro__extremo {
+    color: var(--color-sello);
+  }
+
+  /* Etapa actual: rótulo visible y en tinta. */
+  .plato[data-etapa='pregunta'] .termometro li[data-etapa='pregunta'],
+  .plato[data-etapa='crudo'] .termometro li[data-etapa='crudo'],
+  .plato[data-etapa='picar'] .termometro li[data-etapa='picar'],
+  .plato[data-etapa='cocinar'] .termometro li[data-etapa='cocinar'],
+  .plato[data-etapa='emplatar'] .termometro li[data-etapa='emplatar'],
+  .plato[data-etapa='etiqueta'] .termometro li[data-etapa='etiqueta'] {
+    --actual: 1;
+  }
+
+  /* Color y no opacidad: un enlace a medio transparentar no llega al 4,5:1. */
+  .termometro li a {
+    color: var(--color-sello);
+    font-weight: calc(400 + var(--actual, 0) * 300);
+  }
+
+  .termometro a:hover,
+  .termometro a:focus-visible {
+    color: var(--color-tinta);
+    opacity: 1;
+  }
+
+  /* ═══ Modo vivo, escritorio: escena a la derecha, texto a la izquierda ═══ */
+  @media (min-width: 60rem) {
+    .plato[data-modo='vivo'] .termometro {
+      inset-block: 50% auto;
+      inset-inline-start: var(--espacio-md);
+      translate: 0 -50%;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--espacio-xs);
+    }
+
+    .plato[data-modo='vivo'] .termometro__tubo {
+      position: absolute;
+      inset-block: 1.4rem 1.4rem;
+      inset-inline-start: 0;
+      inline-size: 3px;
+    }
+
+    .plato[data-modo='vivo'] .termometro ol {
+      display: grid;
+      gap: var(--espacio-md);
+      padding-inline-start: var(--espacio-sm);
+    }
+
+    .plato[data-modo='vivo'] .termometro__extremo {
+      padding-inline-start: var(--espacio-sm);
+    }
+
+    .plato[data-modo='vivo'] .etapa:not(.etapa--pregunta, .etapa--centrada) {
+      width: 100%;
+      padding: 0 4vw 0 max(7.5rem, 8vw);
+      border: 0;
+      grid-template-columns: minmax(18rem, 27rem) minmax(0, 1fr);
+      column-gap: 4vw;
+      row-gap: 0;
+      align-items: start;
+    }
+
+    .plato[data-modo='vivo'] .etapa:not(.etapa--pregunta, .etapa--centrada) > .etapa__rotulo {
+      grid-column: 1;
+      grid-row: 1;
+      padding-block-start: 30vh;
+    }
+
+    .plato[data-modo='vivo'] .etapa:not(.etapa--pregunta, .etapa--centrada) > .etapa__escena {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      position: sticky;
+      inset-block-start: 0;
+      block-size: 100vh;
+      align-content: center;
+    }
+
+    .plato[data-modo='vivo'] .etapa:not(.etapa--pregunta, .etapa--centrada) > .etapa__texto {
+      grid-column: 1;
+      grid-row: 2;
+      padding-block: var(--espacio-lg) 45vh;
+      gap: 60vh;
+    }
+
+    .plato[data-modo='vivo'] .crudo__escena .pagina {
+      width: auto;
+      height: min(86vh, 70rem);
+    }
+
+    .plato[data-modo='vivo'] .picar__paginas {
+      grid-template-columns: repeat(2, minmax(0, min(19vw, 38vh * 0.773)));
+    }
+  }
+
+  /* ═══ Modo vivo, móvil: escena en el 55% superior ══════════════════════ */
+  @media (max-width: 59.99rem) {
+    .plato {
+      --sello-tam: 3.9rem;
+    }
+
+    .plato[data-modo='vivo'] .termometro {
+      inset: 0 0 auto 0;
+      block-size: 4px;
+    }
+
+    .plato[data-modo='vivo'] .termometro__tubo {
+      inline-size: 100%;
+      block-size: 4px;
+      border-radius: 0;
+    }
+
+    .plato[data-modo='vivo'] .termometro__mercurio {
+      transform-origin: left;
+      scale: var(--coccion, 0) 1;
+    }
+
+    .plato[data-modo='vivo'] .termometro ol,
+    .plato[data-modo='vivo'] .termometro__extremo {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .plato[data-modo='vivo'] .etapa:not(.etapa--pregunta, .etapa--centrada) {
+      width: 100%;
+      padding: 0;
+      border: 0;
+      gap: 0;
+    }
+
+    .plato[data-modo='vivo'] .etapa:not(.etapa--pregunta, .etapa--centrada) > .etapa__rotulo {
+      position: sticky;
+      inset-block-start: 4px;
+      z-index: 3;
+      padding: var(--espacio-xs) var(--espacio-md);
+      background: var(--color-papel);
+    }
+
+    .plato[data-modo='vivo'] .etapa:not(.etapa--pregunta, .etapa--centrada) > .etapa__escena {
+      position: sticky;
+      inset-block-start: 2.2rem;
+      block-size: 55vh;
+      z-index: 2;
+      align-content: center;
+      padding-inline: var(--espacio-md);
+      background: var(--color-papel);
+      box-shadow: 0 8px 12px -10px color-mix(in srgb, var(--color-tinta) 45%, transparent);
+    }
+
+    .plato[data-modo='vivo'] .etapa:not(.etapa--pregunta, .etapa--centrada) > .etapa__texto {
+      position: relative;
+      z-index: 1;
+      padding: 30vh var(--espacio-md) 40vh;
+      gap: 55vh;
+    }
+
+    .plato[data-modo='vivo'] .crudo__escena .pagina {
+      width: auto;
+      height: 50vh;
+    }
+
+    .plato[data-modo='vivo'] .picar__paginas {
+      grid-template-columns: repeat(2, minmax(0, 23vh * 0.773));
+      gap: var(--espacio-xs);
+    }
+
+    .plato[data-modo='vivo'] .picar__tabla {
+      padding: var(--espacio-sm);
+    }
+
+    .plato[data-modo='vivo'] .sellos {
+      inset-block-start: 12vh;
+      inset-inline-end: 4vw;
+    }
+  }
+
+  /* ═══ Modo vivo, común ══════════════════════════════════════════════════ */
+  .plato[data-modo='vivo'] .etapa:not(.etapa--pregunta, .etapa--centrada) .paso__texto {
+    background: var(--color-papel-alto);
+    padding: var(--espacio-lg);
+    box-shadow: var(--sombra-folio);
+    border: 1px solid var(--color-borde);
+  }
+
+  /* Los visuales de cada paso, mudados al panel: se ven de a uno. */
+  .plato[data-modo='vivo'] .cocinar__escena {
+    display: grid;
+    place-items: center;
+    width: 100%;
+  }
+
+  .plato[data-modo='vivo'] .cocinar__escena > .paso__visual {
+    grid-area: 1 / 1;
+    width: min(100%, 44rem);
+    opacity: 0;
+    translate: 0 1.5rem;
+    transition:
+      opacity var(--duracion-lenta) var(--curva-estandar),
+      translate var(--duracion-lenta) var(--curva-estandar);
+    pointer-events: none;
+  }
+
+  .plato[data-modo='vivo'] .cocinar__escena > .paso__visual.activo {
+    opacity: 1;
+    translate: 0 0;
+    pointer-events: auto;
+  }
+
+  .plato[data-modo='vivo'] .etapa--centrada {
+    min-height: 100vh;
+    align-content: center;
+    border: 0;
+  }
+}
