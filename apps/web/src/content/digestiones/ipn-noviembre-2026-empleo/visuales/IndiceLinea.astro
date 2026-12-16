@@ -1,0 +1,139 @@
+---
+/**
+ * Un índice de difusión trimestral (gráficos 10 y 11 del informe), con la línea
+ * del empate en 50. La serie se dibuja con el scroll y el último punto se marca.
+ */
+import { scaleLinear } from 'd3-scale';
+import { line } from 'd3-shape';
+
+type Punto = { serie: string; periodo: string; valor: number };
+interface Props {
+  filas: Punto[];
+  serie: string;
+  titulo: string;
+  fuente: string;
+  /** Qué significa estar bajo 50 en este gráfico, en palabras. */
+  bajo: string;
+  sobre: string;
+}
+
+const { filas, serie, titulo, fuente, bajo, sobre } = Astro.props;
+const datos = filas.filter((p) => p.serie === serie).sort((a, b) => a.periodo.localeCompare(b.periodo));
+const ultimo = datos[datos.length - 1]!;
+
+const W = 640;
+const H = 280;
+const m = { arriba: 20, derecha: 70, abajo: 30, izquierda: 34 };
+const fecha = (p: string) => {
+  const [a, mes] = p.split('-').map(Number);
+  return (a ?? 0) + ((mes ?? 1) - 1) / 12;
+};
+const x = scaleLinear([2021, fecha(ultimo.periodo)], [m.izquierda, W - m.derecha]);
+const y = scaleLinear([30, 70], [H - m.abajo, m.arriba]);
+const d = line<Punto>()
+  .x((p) => x(fecha(p.periodo)))
+  .y((p) => y(p.valor))(datos) ?? '';
+const redondo = Math.round(ultimo.valor);
+---
+
+<div class="indice">
+  <p class="indice__titulo">{titulo}</p>
+  <p class="indice__leyenda">Sobre 50: {sobre}. Bajo 50 (zona gris): {bajo}.</p>
+  <svg viewBox={`0 0 ${W} ${H}`} role="img"
+    aria-label={`${titulo}: en octubre de 2026 el índice quedó en ${redondo}, ${ultimo.valor < 50 ? 'bajo' : 'sobre'} el empate de 50.`}>
+    <rect x={m.izquierda} y={y(50)} width={W - m.derecha - m.izquierda} height={y(30) - y(50)} class="indice__bajo" />
+    {[30, 40, 50, 60, 70].map((t) => (
+      <g>
+        <line x1={m.izquierda} x2={W - m.derecha} y1={y(t)} y2={y(t)} class:list={['indice__guia', { empate: t === 50 }]} />
+        <text x={m.izquierda - 6} y={y(t) + 4} text-anchor="end" class="indice__eje">{t}</text>
+      </g>
+    ))}
+    <text x={W - m.derecha + 6} y={y(50) - 10} class="indice__nota">empate</text>
+    {[2021, 2022, 2023, 2024, 2025, 2026].map((a) => (
+      <text x={x(a)} y={H - 8} text-anchor="middle" class="indice__eje">{a}</text>
+    ))}
+    <path d={d} pathLength="1" class="indice__linea" />
+    <circle cx={x(fecha(ultimo.periodo))} cy={y(ultimo.valor)} r="6" class="indice__punto" />
+    <text x={x(fecha(ultimo.periodo)) + 12} y={y(ultimo.valor) + 7} class="indice__valor">{redondo}</text>
+  </svg>
+  <p class="indice__fuente">{fuente}</p>
+</div>
+
+<style>
+  .indice {
+    width: 100%;
+    max-width: 42rem;
+    display: grid;
+    gap: var(--espacio-xs);
+  }
+
+  .indice__titulo {
+    font-family: var(--fuente-display);
+    font-size: var(--tipo-sm);
+    font-weight: var(--peso-semi);
+  }
+
+  .indice__leyenda {
+    font-family: var(--fuente-utilidad);
+    font-size: var(--tipo-2xs);
+    color: var(--color-tinta-suave);
+  }
+
+  .indice__fuente {
+    font-family: var(--fuente-utilidad);
+    font-size: var(--tipo-3xs);
+    color: var(--color-sello);
+  }
+
+  svg {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .indice__bajo {
+    fill: var(--color-borde);
+    opacity: 0.35;
+  }
+
+  .indice__guia {
+    stroke: var(--color-borde);
+  }
+
+  .indice__guia.empate {
+    stroke: var(--color-tinta-suave);
+    stroke-dasharray: 4 4;
+  }
+
+  .indice__eje,
+  .indice__nota {
+    font-family: var(--fuente-utilidad);
+    font-size: 12px;
+    fill: var(--color-sello);
+  }
+
+  .indice__nota {
+    fill: var(--color-tinta-suave);
+  }
+
+  .indice__linea {
+    fill: none;
+    stroke: var(--viz-cat-1);
+    stroke-width: 3;
+    stroke-dasharray: 1;
+    stroke-dashoffset: calc(1 - clamp(0, var(--progreso, 1) * 2, 1));
+  }
+
+  .indice__punto {
+    fill: var(--viz-destacado);
+    opacity: clamp(0, var(--progreso, 1) * 2 - 0.9, 1);
+  }
+
+  .indice__valor {
+    font-family: var(--fuente-display);
+    font-size: 26px;
+    font-weight: 700;
+    fill: var(--color-tinta);
+    opacity: clamp(0, var(--progreso, 1) * 2 - 0.9, 1);
+  }
+</style>

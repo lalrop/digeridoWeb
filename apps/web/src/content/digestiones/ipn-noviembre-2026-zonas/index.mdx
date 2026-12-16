@@ -1,0 +1,184 @@
+---
+# La pregunta de una persona, en palabras de la calle. Es el título.
+pregunta: '¿Cómo les va a las empresas del norte, del centro y del sur?'
+# La respuesta en UNA frase: el plato servido. Sin las dos, el build falla.
+respuesta: 'A todas les cuesta vender y les suben los costos, pero el norte sufrió además las lluvias de julio, el centro siente más que la gente compra menos y el sur cerraría el año casi sin crecer.'
+fecha: 2026-12-17
+temas: ['economia', 'territorio']
+fuente:
+  titulo: 'Informe de Percepciones de Negocios, noviembre 2026'
+  nombre: 'Informe de Percepciones de Negocios'
+  sigla: 'IPN'
+  organismo: 'Banco Central de Chile'
+  # El mismo PDF del primer artículo de esta serie (mismo sha256).
+  url: 'https://www.bcentral.cl/documents/33528/8746135/IPN+Noviembre+2026.pdf/d391a89d-29b5-3845-db7c-49eabc51c3e3?t=1793835907708'
+  fechaPublicacion: 2026-11-04
+  fechaDescarga: 2026-12-16
+  sha256: '713181d517d301a75d5bd4f1c0e09a31ab2cfc9ea8f41dbfd309f9681d8e8775'
+  paginas: 41
+  formato: 'pdf'
+  # La p. 25 del informe impreso es la p. 27 del PDF.
+  desfasePaginas: 2
+crudo:
+  pagina: 25
+  terminos:
+    - 'macrozona'
+    - 'EPN'
+    - 'EDEP'
+picar:
+  parrafos:
+    - { pagina: 26, inicio: 'En general, las empresas reportan un desempeño', fin: 'algunas líneas de productos frutícolas.' }
+    - { pagina: 28, inicio: 'En el comercio minorista, el consenso apunta', fin: 'afectando sus ventas del tercer trimestre.' }
+    - { pagina: 31, inicio: 'Una parte importante de los entrevistados de la', fin: 'contracción en los márgenes de ganancia.' }
+    - { pagina: 31, inicio: 'Así, se consolida la percepción de un 2026', fin: 'indicadores de actividad y empleo.' }
+    - { pagina: 35, inicio: 'La evaluación de los entrevistados sobre el', fin: 'y márgenes más estrechos.' }
+    - { pagina: 35, inicio: 'La mayoría de los entrevistados prevé una mejora', fin: 'parte de la edificación de viviendas.' }
+  ingredientes:
+    - 'macrozona'
+    - 'lluvias de julio'
+    - 'minería'
+    - 'demanda interna'
+    - 'estacionalidad'
+    - 'márgenes'
+analogias:
+  - termino: 'Macrozona'
+    explicacion: 'Un grupo de regiones vecinas que el informe analiza junto.'
+    cocina: 'La misma cazuela, que en el norte lleva más zapallo y en el sur más papa.'
+    seRompe: 'La receta cambia por gusto, y la economía de cada zona cambia por lo que produce.'
+  - termino: 'Interrupciones por las lluvias'
+    explicacion: 'Las lluvias de julio obligaron a muchos negocios del norte a parar unos días.'
+    cocina: 'Que se corte la luz justo cuando el queque está en el horno.'
+    seRompe: 'El queque se pierde entero, y las ventas se recuperan en parte.'
+datasets:
+  - nombre: 'Muestra del informe por zona'
+    archivo: 'ipn-noviembre-2026-zonas/muestra-por-zona.csv'
+    descripcion: 'Entrevistas y empresas que respondieron cada encuesta en el norte, el centro y el sur (pp. 25, 30 y 34).'
+estado: 'publicada'
+limitaciones:
+  - 'Las zonas se describen con 12 o 13 entrevistas cada una: son percepciones, no cifras de actividad regional.'
+  - 'El centro pesa mucho más en la encuesta que el norte y el sur (696 empresas contra 70 y 101).'
+  - 'No compara regiones dentro de cada zona: el informe no las separa.'
+---
+
+import {
+  Pregunta,
+  Crudo,
+  Picar,
+  Cocinar,
+  Paso,
+  Analogia,
+  Emplatar,
+  Pag,
+} from '../../../components/plato';
+import Mapa from './visuales/Mapa.astro';
+import Lluvia from './visuales/Lluvia.astro';
+import Carro from './visuales/Carro.astro';
+import CasiCero from './visuales/CasiCero.astro';
+import TresPlatos from './visuales/TresPlatos.astro';
+
+<Pregunta>
+  En el Informe de Percepciones de Negocios (IPN), el Banco Central le pregunta cada tres meses
+  a las empresas cómo les va <Pag n={2} />. La mitad del informe cuenta la historia por zonas:
+  el norte, el centro y el sur <Pag n={[25, 30, 34]} />.
+</Pregunta>
+
+<Crudo>
+  Así llega el original: catorce páginas, un capítulo por zona, con la misma estructura repetida
+  tres veces. Lo llama «macrozona» y cita sus encuestas por sus iniciales.
+</Crudo>
+
+<Picar>
+  <Paso>
+    Para tu pregunta sirven seis trozos: cómo les fue y qué esperan en cada zona
+    <Pag n={[26, 28, 31, 35]} />.
+  </Paso>
+  <Paso>
+    Lo demás, como el crédito o el empleo en cada zona, queda para otros artículos. Nos quedamos
+    con seis ingredientes.
+  </Paso>
+</Picar>
+
+<Cocinar>
+  <Paso titulo="Un país en tres zonas" termino="macrozona">
+    <Fragment slot="visual">
+      <Mapa />
+    </Fragment>
+
+    El informe divide el país en tres zonas. El norte va de Arica a Coquimbo. El centro, de
+    Valparaíso a Ñuble. El sur, de la Araucanía a Magallanes <Pag n={[25, 30, 34]} />.
+
+    <Analogia indice={0} />
+
+    El centro pesa mucho más: ahí contestaron 696 empresas, contra 70 en el norte y 101 en el sur
+    <Pag n={[25, 30, 34]} />.
+  </Paso>
+
+  <Paso titulo="Norte: la lluvia y la minería" termino="condiciones climáticas">
+    <Fragment slot="visual">
+      <Lluvia />
+    </Fragment>
+
+    En el norte, el tercer trimestre fue débil. Las ganancias por venta se achicaron y los costos
+    siguen altos <Pag n={26} />.
+
+    Casi todo el comercio tuvo que parar en julio por las lluvias, y eso pegó en sus ventas
+    <Pag n={28} />.
+
+    <Analogia indice={1} />
+
+    Les va mejor a los que venden afuera: la minería, el comercio con Bolivia y algunas frutas
+    <Pag n={26} />. La minería es la gran esperanza, aunque algunos creen que su efecto llegará
+    recién en 2028 <Pag n={28} />.
+  </Paso>
+
+  <Paso titulo="Centro: la gente compra menos" termino="demanda interna">
+    <Fragment slot="visual">
+      <Carro />
+    </Fragment>
+
+    En el centro, a muchas empresas les va peor de lo que esperaban este año. La razón principal
+    es que la gente compra menos <Pag n={31} />.
+
+    Lo sienten más las automotoras, las tiendas de ropa y la construcción. Y ganan menos por cada
+    venta <Pag n={31} />.
+
+    Para ellas, 2026 será muy parecido a 2025, y el optimismo ha ido bajando informe tras informe
+    <Pag n={31} />.
+  </Paso>
+
+  <Paso titulo="Sur: casi sin crecer" termino="estacionalidad">
+    <Fragment slot="visual">
+      <CasiCero />
+    </Fragment>
+
+    En el sur, a la mayoría le fue peor por la venta débil y los costos. Para algunos, el tercer
+    trimestre fue el peor del año <Pag n={35} />.
+
+    Esperan mejorar a fin de año, pero sobre todo por las fiestas y el verano. Así, cerrarían 2026
+    casi sin crecer respecto de 2025 <Pag n={35} />.
+
+    Los que miran 2027 con más ganas son algunos exportadores, como el salmón, y parte de la
+    construcción de viviendas <Pag n={[35, 37]} />.
+  </Paso>
+
+  <Paso titulo="Lo que se repite en las tres" termino="márgenes">
+    <Fragment slot="visual">
+      <TresPlatos />
+    </Fragment>
+
+    En las tres zonas suben el combustible, el transporte y los sueldos <Pag n={[26, 31, 35]} />.
+    Y en las tres cuesta cobrarle eso al cliente, porque se vende poco <Pag n={[27, 31, 35]} />.
+
+    Por eso la ganancia de cada venta se achica en todo el país, no solo en una zona
+    <Pag n={[26, 31, 35]} />.
+  </Paso>
+</Cocinar>
+
+<Emplatar>
+  Si vives fuera de Santiago, esta es la parte del informe que habla de tu zona. En el norte, la
+  minería sostiene las ganas para los próximos años <Pag n={28} />. En el sur, el verano y algunos
+  productos de exportación <Pag n={37} />.
+
+  En el centro, todo depende de que mejoren la actividad y el empleo, de los cambios en las leyes
+  y de lo que pase en Medio Oriente <Pag n={31} />.
+</Emplatar>

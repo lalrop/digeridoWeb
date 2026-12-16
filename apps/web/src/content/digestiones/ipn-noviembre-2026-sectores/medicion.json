@@ -1,0 +1,287 @@
+{
+  "generado": "pipelines/ipn-noviembre-2026-sectores",
+  "sha256": "713181d517d301a75d5bd4f1c0e09a31ab2cfc9ea8f41dbfd309f9681d8e8775",
+  "sellos": [
+    {
+      "id": "siglas",
+      "texto": "ALTO EN SIGLAS",
+      "valor": 4,
+      "umbral": 10,
+      "activo": false,
+      "caeEn": "picar",
+      "detalle": "4 siglas sin definir"
+    },
+    {
+      "id": "jerga",
+      "texto": "ALTO EN JERGA",
+      "valor": 51,
+      "umbral": 50,
+      "activo": false,
+      "caeEn": "cocinar",
+      "detalle": "legibilidad 51 de 100"
+    },
+    {
+      "id": "paginas",
+      "texto": "ALTO EN PÁGINAS",
+      "valor": 54,
+      "umbral": 45,
+      "activo": true,
+      "caeEn": "etiqueta",
+      "detalle": "54 minutos de lectura"
+    },
+    {
+      "id": "remisiones",
+      "texto": "ALTO EN REMISIONES",
+      "valor": 2,
+      "umbral": 10,
+      "activo": false,
+      "caeEn": "cocinar",
+      "detalle": "2 remisiones a otras normas"
+    }
+  ],
+  "paginasOriginal": 41,
+  "palabrasOriginal": 10852,
+  "minutosOriginal": 54,
+  "legibilidadOriginal": 51,
+  "legibilidad": {
+    "indice": 51,
+    "nivel": "bastante difícil",
+    "palabras": 7214,
+    "frases": 305,
+    "silabas": 15888,
+    "silabasPorPalabra": 2.202,
+    "palabrasPorFrase": 23.65
+  },
+  "siglasSinDefinir": [
+    {
+      "sigla": "IPC",
+      "veces": 1
+    },
+    {
+      "sigla": "IVA",
+      "veces": 1
+    },
+    {
+      "sigla": "PIB",
+      "veces": 1
+    },
+    {
+      "sigla": "UF",
+      "veces": 1
+    }
+  ],
+  "remisiones": [
+    "Ley de Reconstrucción",
+    "Ley de Reconstrucción"
+  ],
+  "medidoEl": "2026-12-16",
+  "paginas": {
+    "5": {
+      "src": "/data/ipn-noviembre-2026-sectores/crudo/p5.avif",
+      "ancho": 1400,
+      "alto": 1812
+    },
+    "10": {
+      "src": "/data/ipn-noviembre-2026-sectores/crudo/p10.avif",
+      "ancho": 1400,
+      "alto": 1812
+    },
+    "33": {
+      "src": "/data/ipn-noviembre-2026-sectores/crudo/p33.avif",
+      "ancho": 1400,
+      "alto": 1812
+    },
+    "37": {
+      "src": "/data/ipn-noviembre-2026-sectores/crudo/p37.avif",
+      "ancho": 1400,
+      "alto": 1812
+    }
+  },
+  "fondo": {
+    "src": "/data/ipn-noviembre-2026-sectores/crudo/p33-fondo.avif",
+    "ancho": 500,
+    "alto": 648
+  },
+  "crudo": {
+    "pagina": 33,
+    "terminos": [
+      {
+        "texto": "menor ley del mineral",
+        "cajas": [
+          [
+            0.6479,
+            0.4588,
+            0.1595,
+            0.0126
+          ]
+        ]
+      },
+      {
+        "texto": "brownfield",
+        "cajas": [
+          [
+            0.5855,
+            0.5194,
+            0.0749,
+            0.0126
+          ]
+        ]
+      },
+      {
+        "texto": "invariabilidad tributaria",
+        "cajas": [
+          [
+            0.617,
+            0.5649,
+            0.1588,
+            0.0126
+          ]
+        ]
+      }
+    ]
+  },
+  "picar": [
+    {
+      "pagina": 5,
+      "caja": [
+        0.3706,
+        0.2438,
+        0.5418,
+        0.2247
+      ]
+    },
+    {
+      "pagina": 10,
+      "caja": [
+        0.3706,
+        0.1432,
+        0.5418,
+        0.2701
+      ]
+    },
+    {
+      "pagina": 33,
+      "caja": [
+        0.3704,
+        0.1726,
+        0.5417,
+        0.1035
+      ]
+    },
+    {
+      "pagina": 33,
+      "caja": [
+        0.3704,
+        0.293,
+        0.5416,
+        0.1187
+      ]
+    },
+    {
+      "pagina": 33,
+      "caja": [
+        0.3704,
+        0.4285,
+        0.5419,
+        0.1642
+      ]
+    },
+    {
+      "pagina": 37,
+      "caja": [
+        0.3704,
+        0.5485,
+        0.5417,
+        0.1641
+      ]
+    }
+  ],
+  "graficos": {
+    "sectores": [
+      {
+        "sector": "Salmón",
+        "zona": "sur",
+        "valoracion": "mejor",
+        "pagina": 37,
+        "cita": "En la actividad salmonera, los entrevistados reportan una mejora"
+      },
+      {
+        "sector": "Ganadería",
+        "zona": "sur",
+        "valoracion": "mejor",
+        "pagina": 37,
+        "cita": "La actividad ganadera presenta un desempeño favorable"
+      },
+      {
+        "sector": "Uva de mesa, avellano europeo y olivos",
+        "zona": "centro",
+        "valoracion": "mejor",
+        "pagina": 33,
+        "cita": "permitieron a las empresas dedicadas a esas líneas de producción tener un buen desempeño"
+      },
+      {
+        "sector": "Comercio con Bolivia",
+        "zona": "norte",
+        "valoracion": "mejor",
+        "pagina": 28,
+        "cita": "el comercio ligado al mercado boliviano se mantiene favorable"
+      },
+      {
+        "sector": "Minería",
+        "zona": "norte",
+        "valoracion": "mixto",
+        "pagina": 28,
+        "cita": "el nivel de actividad se ha mantenido favorable en el sector"
+      },
+      {
+        "sector": "Minería",
+        "zona": "centro",
+        "valoracion": "mixto",
+        "pagina": 33,
+        "cita": "actividad acotada, aunque sostenida por el elevado precio del cobre"
+      },
+      {
+        "sector": "Venta de autos",
+        "zona": "centro",
+        "valoracion": "mixto",
+        "pagina": 33,
+        "cita": "aun cuando los volúmenes de venta han subido"
+      },
+      {
+        "sector": "Nueces",
+        "zona": "centro",
+        "valoracion": "mixto",
+        "pagina": 33,
+        "cita": "los resultados fueron modestos"
+      },
+      {
+        "sector": "Comercio minorista",
+        "zona": "norte",
+        "valoracion": "peor",
+        "pagina": 28,
+        "cita": "el consenso apunta a una demanda débil"
+      },
+      {
+        "sector": "Tiendas de ropa",
+        "zona": "centro",
+        "valoracion": "peor",
+        "pagina": 33,
+        "cita": "contracción de las líneas de vestuario"
+      },
+      {
+        "sector": "Comercio y restaurantes",
+        "zona": "sur",
+        "valoracion": "peor",
+        "pagina": 37,
+        "cita": "En el comercio dan cuenta de un débil desempeño"
+      },
+      {
+        "sector": "Forestal",
+        "zona": "sur",
+        "valoracion": "peor",
+        "pagina": 37,
+        "cita": "El sector forestal sigue operando en un entorno complejo"
+      }
+    ]
+  }
+}

@@ -1,0 +1,91 @@
+---
+/**
+ * Paso 1 · Chile en tres zonas, de norte a sur, con cuántas empresas contestaron
+ * la encuesta en cada una. Se encienden de a una con el scroll.
+ */
+import medicion from '../medicion.json';
+
+type Zona = { zona: string; regiones: string; pagina: number; entrevistas: number; empresasEncuesta: number };
+const zonas = medicion.graficos['muestra-por-zona'] as Zona[];
+const altos: Record<string, number> = { norte: 150, centro: 110, sur: 170 };
+const nombres: Record<string, string> = { norte: 'Norte', centro: 'Centro', sur: 'Sur' };
+let y = 10;
+const bandas = zonas.map((z, i) => {
+  const b = { ...z, y, alto: altos[z.zona] ?? 120, i };
+  y += b.alto + 8;
+  return b;
+});
+const total = zonas.reduce((s, z) => s + z.empresasEncuesta, 0);
+---
+
+<div class="mapa">
+  <svg viewBox={`0 0 620 ${y + 10}`} role="img"
+    aria-label={`El informe divide Chile en tres zonas. ${zonas.map((z) => `${nombres[z.zona]}, de ${z.regiones}: ${z.empresasEncuesta} empresas en la encuesta y ${z.entrevistas} entrevistas`).join('. ')}.`}>
+    {
+      bandas.map((b) => (
+        <g class="mapa__zona" style={`--i:${b.i}`}>
+          <path d={`M${110 - b.i * 8} ${b.y} h46 l${b.i === 2 ? 18 : 4} ${b.alto} h-46 z`} class:list={['mapa__franja', b.zona]} />
+          <text x="200" y={b.y + 34} class="mapa__nombre">{nombres[b.zona]}</text>
+          <text x="200" y={b.y + 58} class="mapa__detalle">de {b.regiones}</text>
+          <text x="200" y={b.y + 84} class="mapa__detalle">{b.empresasEncuesta} empresas · {b.entrevistas} entrevistas</text>
+        </g>
+      ))
+    }
+  </svg>
+  <p class="mapa__fuente">En total, {total} empresas contestaron la encuesta (pp. 25, 30 y 34).</p>
+</div>
+
+<style>
+  .mapa {
+    width: 100%;
+    max-width: 34rem;
+    display: grid;
+    gap: var(--espacio-xs);
+  }
+
+  svg {
+    width: 100%;
+    height: auto;
+  }
+
+  .mapa__franja {
+    fill: var(--viz-cat-1);
+  }
+
+  .mapa__franja.centro {
+    fill: var(--viz-cat-2);
+  }
+
+  .mapa__franja.sur {
+    fill: var(--viz-cat-3);
+  }
+
+  .mapa__nombre {
+    font-family: var(--fuente-display);
+    font-size: 26px;
+    font-weight: 700;
+    fill: var(--color-tinta);
+  }
+
+  .mapa__detalle {
+    font-family: var(--fuente-utilidad);
+    font-size: 16px;
+    fill: var(--color-tinta-suave);
+  }
+
+  .mapa__fuente {
+    font-family: var(--fuente-utilidad);
+    font-size: var(--tipo-3xs);
+    color: var(--color-sello);
+  }
+
+  .mapa__zona {
+    transition: opacity var(--duracion-lenta);
+    transition-delay: calc(var(--i) * 350ms + 150ms);
+  }
+
+  :global(.plato[data-modo='vivo'] .paso__visual:not(.activo)) .mapa__zona {
+    opacity: 0.15;
+    transition-delay: 0ms;
+  }
+</style>

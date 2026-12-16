@@ -1,0 +1,79 @@
+---
+/**
+ * Paso 2 · Norte: la lluvia de julio sobre un local con la cortina abajo, y al
+ * lado lo que sí empuja, la minería.
+ */
+const gotas = Array.from({ length: 14 }, (_, i) => ({ x: 40 + (i % 7) * 40, y: 70 + Math.floor(i / 7) * 34, i }));
+---
+
+<svg class="lluvia" viewBox="0 0 700 260" role="img"
+  aria-label="Una nube de lluvia sobre un local con la cortina abajo, por las interrupciones de julio; a la derecha, un camión minero que sigue andando.">
+  <g>
+    <path d="M40 60c-20 0-30-14-30-26s12-26 30-24c6-14 20-22 36-20 14-12 46-10 56 8 22-4 40 10 40 30 0 18-14 32-34 32z"
+      fill="var(--color-borde-fuerte)" />
+    {gotas.map((g) => (
+      <line x1={g.x} y1={g.y} x2={g.x - 6} y2={g.y + 18} class="lluvia__gota" style={`--i:${g.i}`} />
+    ))}
+    <rect x="30" y="140" width="250" height="100" fill="var(--color-tinta)" />
+    <rect x="50" y="160" width="210" height="80" class="lluvia__cortina" />
+    <text x="155" y="256" text-anchor="middle" class="lluvia__rotulo">comercio: interrumpido en julio</text>
+  </g>
+  <g transform="translate(400 120)">
+    <path d="M0 40h150l40 40v40H0z" fill="var(--color-bilis)" />
+    <path d="M10 40l30-40h120l-10 40z" fill="var(--color-tinta)" />
+    <circle cx="40" cy="124" r="20" fill="var(--color-tinta)" />
+    <circle cx="160" cy="124" r="20" fill="var(--color-tinta)" />
+    <text x="95" y="166" text-anchor="middle" class="lluvia__rotulo">minería</text>
+  </g>
+</svg>
+
+<style>
+  .lluvia {
+    width: 100%;
+    max-width: 44rem;
+    height: auto;
+  }
+
+  .lluvia__gota {
+    stroke: var(--viz-cat-1);
+    stroke-width: 4;
+    stroke-linecap: round;
+    animation: caer 0.9s linear infinite;
+    animation-delay: calc(var(--i) * -70ms);
+  }
+
+  .lluvia__cortina {
+    fill: var(--color-borde);
+    transform-box: fill-box;
+    transform-origin: top;
+    scale: 1 clamp(0.05, var(--progreso, 1) * 1.6, 1);
+  }
+
+  .lluvia__rotulo {
+    font-family: var(--fuente-utilidad);
+    font-size: 16px;
+    fill: var(--color-tinta);
+  }
+
+  @keyframes caer {
+    from {
+      translate: 0 -8px;
+      opacity: 0;
+    }
+
+    40% {
+      opacity: 1;
+    }
+
+    to {
+      translate: -4px 14px;
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lluvia__gota {
+      animation: none;
+    }
+  }
+</style>

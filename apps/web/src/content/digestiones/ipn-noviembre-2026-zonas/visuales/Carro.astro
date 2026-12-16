@@ -1,0 +1,53 @@
+---
+/**
+ * Paso 3 · Centro: un carro de compras que se vacía con el scroll. Lo que más
+ * cae: vestuario, autos y construcción.
+ */
+const cosas = [
+  { rotulo: 'vestuario', x: 60 },
+  { rotulo: 'autos', x: 150 },
+  { rotulo: 'construcción', x: 240 },
+];
+---
+
+<svg class="carro" viewBox="0 0 640 260" role="img"
+  aria-label="Un carro de compras que se va vaciando: vestuario, autos y construcción son los que más sienten que la gente compra menos.">
+  {
+    cosas.map((c, i) => (
+      <g class="carro__cosa" style={`--i:${i}`}>
+        <rect x={c.x} y="60" width="80" height="70" rx="6" class="carro__caja" />
+        <text x={c.x + 40} y="50" text-anchor="middle" class="carro__rotulo">{c.rotulo}</text>
+      </g>
+    ))
+  }
+  <path d="M10 40h30l30 120h260l30-90H60" fill="none" stroke="var(--color-tinta)" stroke-width="8" stroke-linejoin="round" />
+  <circle cx="100" cy="200" r="18" fill="var(--color-tinta)" />
+  <circle cx="300" cy="200" r="18" fill="var(--color-tinta)" />
+</svg>
+
+<style>
+  .carro {
+    width: 100%;
+    max-width: 40rem;
+    height: auto;
+    overflow: visible;
+  }
+
+  .carro__caja {
+    fill: var(--viz-cat-2);
+  }
+
+  .carro__rotulo {
+    font-family: var(--fuente-utilidad);
+    font-size: 15px;
+    fill: var(--color-tinta);
+  }
+
+  .carro__cosa {
+    translate: 0 calc(clamp(0, var(--progreso, 1) * 2 - var(--i) * 0.3, 1) * -40px);
+  }
+
+  .carro__caja {
+    opacity: calc(1 - clamp(0, var(--progreso, 1) * 2 - var(--i) * 0.3, 1) * 0.65);
+  }
+</style>
