@@ -1,0 +1,199 @@
+---
+# La pregunta de una persona, en palabras de la calle. Es el título.
+pregunta: '¿Las empresas están contratando o solo cuidando a los que ya tienen?'
+# La respuesta en UNA frase: el plato servido. Sin las dos, el build falla.
+respuesta: 'Casi no están contratando: hay más gente buscando pega, pero las empresas prefieren producir más con el mismo equipo, y la mitad de las preocupadas frenó o canceló contrataciones.'
+fecha: 2026-12-17
+temas: ['economia']
+fuente:
+  titulo: 'Informe de Percepciones de Negocios, noviembre 2026'
+  nombre: 'Informe de Percepciones de Negocios'
+  sigla: 'IPN'
+  organismo: 'Banco Central de Chile'
+  # El mismo PDF del primer artículo de esta serie (mismo sha256).
+  url: 'https://www.bcentral.cl/documents/33528/8746135/IPN+Noviembre+2026.pdf/d391a89d-29b5-3845-db7c-49eabc51c3e3?t=1793835907708'
+  fechaPublicacion: 2026-11-04
+  fechaDescarga: 2026-12-16
+  sha256: '713181d517d301a75d5bd4f1c0e09a31ab2cfc9ea8f41dbfd309f9681d8e8775'
+  paginas: 41
+  formato: 'pdf'
+  # La p. 12 del informe impreso es la p. 14 del PDF.
+  desfasePaginas: 2
+crudo:
+  pagina: 12
+  terminos:
+    - 'dotaciones'
+    - 'disponibilidad de trabajadores'
+    - 'rotación'
+picar:
+  parrafos:
+    - { pagina: 12, inicio: 'En general, las dotaciones se mantienen', fin: 'y minería, entre otros.' }
+    - { pagina: 13, inicio: 'La expectativa de la dotación para los próximos', fin: 'próximos doce meses (Gráfico 12).' }
+    - { pagina: 28, inicio: 'Las expectativas de contratación se mantienen', fin: 'nuevos proyectos el próximo año.' }
+    - { pagina: 32, inicio: 'Las empresas perciben mayor disponibilidad de', fin: 'antes de efectuar nuevas contrataciones.' }
+    - { pagina: 36, inicio: 'Hacia adelante, la mayoría de los entrevistados', fin: 'recuperación de la actividad y la inversión.' }
+  ingredientes:
+    - 'dotación'
+    - 'disponibilidad de trabajadores'
+    - 'rotación'
+    - 'brechas de habilidades'
+    - 'dotación esperada'
+    - 'contrataciones canceladas'
+analogias:
+  - termino: 'Dotación estable'
+    explicacion: 'La empresa mantiene a su equipo: no despide mucho, pero tampoco suma gente.'
+    cocina: 'La once del domingo: se estira la marraqueta para los que ya están en la mesa, pero no se invita a nadie más.'
+    seRompe: 'En la once nadie se levanta de la mesa, y una empresa sí puede despedir.'
+  - termino: 'Brechas de habilidades'
+    explicacion: 'Hay más postulantes, pero no siempre tienen lo que el puesto pide o aceptan lo que la empresa ofrece.'
+    cocina: 'La feria a las dos de la tarde: hay harto caserito, pero ya no queda la palta que andabas buscando.'
+    seRompe: 'Un trabajador se puede capacitar, y una palta no madura a pedido.'
+datasets:
+  - nombre: 'Dotación actual de las empresas (índice de difusión)'
+    archivo: 'ipn-noviembre-2026-empleo/dotacion-actual.csv'
+    descripcion: 'Gráfico 10 del informe, trimestral 2021-2026, respecto de un año y de tres meses atrás. Valores leídos de los vectores del PDF, con una precisión de ±0,5 puntos.'
+  - nombre: 'Dotación esperada a un año (índice de difusión)'
+    archivo: 'ipn-noviembre-2026-empleo/dotacion-esperada.csv'
+    descripcion: 'Gráfico 11 del informe, trimestral 2021-2026.'
+  - nombre: 'Cómo afectan las preocupaciones a las contrataciones'
+    archivo: 'ipn-noviembre-2026-empleo/contrataciones.csv'
+    descripcion: 'Gráfico 12 del informe: porcentaje de empresas con al menos una preocupación, julio y octubre 2026.'
+estado: 'publicada'
+limitaciones:
+  - 'Cuenta lo que perciben y planean las empresas, no la tasa de desempleo: el informe no la mide.'
+  - 'Las cifras de los gráficos se leyeron de los vectores del PDF, no de la planilla del Banco Central; pueden diferir en medio punto.'
+  - 'El gráfico 12 solo considera a las empresas que declaran al menos una preocupación para el próximo año.'
+---
+
+import {
+  Pregunta,
+  Crudo,
+  Picar,
+  Cocinar,
+  Paso,
+  Analogia,
+  Emplatar,
+  Pag,
+} from '../../../components/plato';
+import medicion from './medicion.json';
+import IndiceLinea from './visuales/IndiceLinea.astro';
+import Fila from './visuales/Fila.astro';
+import Rompecabezas from './visuales/Rompecabezas.astro';
+import Carpetas from './visuales/Carpetas.astro';
+import Temporada from './visuales/Temporada.astro';
+
+<Pregunta>
+  En el Informe de Percepciones de Negocios (IPN), el Banco Central le pregunta cada tres meses
+  a las empresas cómo les va <Pag n={2} />. En noviembre también les preguntó por su gente: a
+  quién tienen, a quién piensan contratar y por qué no.
+</Pregunta>
+
+<Crudo>
+  Así llega el original: el capítulo de empleo son tres páginas con tres gráficos, y lo demás está
+  repartido en las secciones de cada zona. Habla de «dotaciones» y de «rotación», no de personas.
+</Crudo>
+
+<Picar>
+  <Paso>
+    Para tu pregunta sirven cinco trozos. Qué pasa hoy con los equipos, qué esperan para el
+    próximo año y qué dicen el norte, el centro y el sur <Pag n={[12, 13, 28, 32, 36]} />.
+  </Paso>
+  <Paso>
+    Lo demás, como los costos o el crédito, queda para otros artículos. Nos quedamos con seis
+    ingredientes.
+  </Paso>
+</Picar>
+
+<Cocinar>
+  <Paso titulo="Los equipos no se mueven" termino="dotaciones">
+    <Fragment slot="visual">
+      <IndiceLinea
+        filas={medicion.graficos['dotacion-actual']}
+        serie="anual"
+        titulo="Tamaño del equipo de las empresas, comparado con un año atrás"
+        fuente="Encuesta de Percepciones de Negocios. Gráfico 10 del informe (p. 12)."
+        sobre="más empresas crecieron"
+        bajo="más empresas se achicaron"
+      />
+    </Fragment>
+
+    La mayoría de las empresas tiene la misma cantidad de gente que hace unos meses. Algunas
+    despidieron a pocas personas, sobre todo en comercio, restaurantes y construcción <Pag n={12} />.
+
+    El gráfico cuenta cuántas empresas dicen que su equipo creció y cuántas que se achicó. Si hay
+    empate, marca 50. Hoy queda un poco bajo 50: algo más se achicaron <Pag n={12} />.
+
+    <Analogia indice={0} />
+  </Paso>
+
+  <Paso titulo="Hay más gente buscando pega" termino="disponibilidad de trabajadores">
+    <Fragment slot="visual">
+      <Fila />
+    </Fragment>
+
+    Muchas empresas ven más personas disponibles para trabajar. Lo atribuyen al mayor desempleo
+    que ven en sus regiones <Pag n={12} />.
+
+    Y quien tiene pega la cuida más, así que hay menos rotación: la gente se va menos
+    <Pag n={12} />. En el centro llegan más postulaciones, incluso de profesionales que buscan
+    cargos menores <Pag n={32} />.
+  </Paso>
+
+  <Paso titulo="Pero no siempre calzan" termino="brechas de habilidades">
+    <Fragment slot="visual">
+      <Rompecabezas />
+    </Fragment>
+
+    Que haya más gente no hace más fácil contratar. En algunos rubros, lo que pide la empresa no
+    calza con lo que sabe quien postula <Pag n={12} />.
+
+    <Analogia indice={1} />
+
+    También choca lo que ofrecen las empresas con lo que aceptan los postulantes. Pasa sobre todo
+    en la agricultura y la minería <Pag n={12} />.
+  </Paso>
+
+  <Paso titulo="Para el próximo año, poca contratación" termino="dotación esperada">
+    <Fragment slot="visual">
+      <IndiceLinea
+        filas={medicion.graficos['dotacion-esperada']}
+        serie="esperada"
+        titulo="Tamaño del equipo que esperan las empresas en un año"
+        fuente="Encuesta de Percepciones de Negocios. Gráfico 11 del informe (p. 13)."
+        sobre="esperan crecer"
+        bajo="esperan achicarse"
+      />
+    </Fragment>
+
+    Lo que esperan contratar en los próximos doce meses baja un poco <Pag n={13} />. Varias
+    empresas buscan producir más con el mismo equipo <Pag n={13} />.
+
+    Por eso, si el negocio mejora, no van a contratar como antes <Pag n={13} />. En el centro y en
+    el sur prefieren automatizar, encargar tareas afuera o recortar gastos <Pag n={[32, 36]} />.
+  </Paso>
+
+  <Paso titulo="La duda frena la decisión" termino="cancelación o retraso">
+    <Fragment slot="visual">
+      <Carpetas />
+    </Fragment>
+
+    Las empresas que tienen alguna preocupación contaron qué hicieron con sus contrataciones.
+    Cerca de la mitad las canceló o las va a atrasar <Pag n={13} />.
+
+    Una de cada cuatro las canceló, y otra de cada cuatro las atrasará. Solo tres de cada diez no
+    cambian sus planes <Pag n={14} />.
+  </Paso>
+</Cocinar>
+
+<Emplatar>
+  <Fragment slot="visual">
+    <Temporada />
+  </Fragment>
+
+  Si buscas pega, vas a competir con más gente por pocas vacantes. Las que sí vienen son de
+  temporada: el comercio y el turismo en el verano <Pag n={[28, 36]} />.
+
+  Si tienes pega, las empresas dicen que prefieren no despedir y ahorrar por otro lado
+  <Pag n={[32, 36]} />. La construcción y la industria forestal contratarían más si vuelve la
+  inversión <Pag n={36} />.
+</Emplatar>

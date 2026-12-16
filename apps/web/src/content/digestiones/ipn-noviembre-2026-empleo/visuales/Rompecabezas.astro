@@ -1,0 +1,56 @@
+---
+/**
+ * Paso 3 · Lo que pide la empresa y lo que ofrece quien postula: dos piezas
+ * que se acercan con el scroll pero no encajan.
+ */
+---
+
+<div class="rompe">
+  <svg viewBox="0 0 700 230" role="img"
+    aria-label="Dos piezas de rompecabezas, lo que pide la empresa y lo que acepta quien postula, que se acercan pero no encajan.">
+    <g class="rompe__izq">
+      <path d="M40 40h200v55c20-14 46-2 46 20s-26 34-46 20v55H40z" fill="var(--color-tinta)" />
+      <text x="140" y="212" text-anchor="middle" class="rompe__rotulo">lo que pide la empresa</text>
+    </g>
+    <g class="rompe__der">
+      <path d="M460 40h200v150H460v-50c26 10 40-2 40-25s-14-35-40-25z" fill="var(--color-bilis)" />
+      <text x="560" y="212" text-anchor="middle" class="rompe__rotulo">lo que acepta quien postula</text>
+    </g>
+  </svg>
+  <p class="rompe__fuente">Más marcado en la agricultura y la minería (p. 12).</p>
+</div>
+
+<style>
+  .rompe {
+    width: 100%;
+    max-width: 42rem;
+    display: grid;
+    gap: var(--espacio-xs);
+  }
+
+  svg {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .rompe__rotulo {
+    font-family: var(--fuente-utilidad);
+    font-size: 16px;
+    fill: var(--color-tinta);
+  }
+
+  .rompe__fuente {
+    font-family: var(--fuente-utilidad);
+    font-size: var(--tipo-3xs);
+    color: var(--color-sello);
+  }
+
+  .rompe__izq {
+    translate: calc(clamp(0, var(--progreso, 1) * 1.6, 1) * 70px) 0;
+  }
+
+  .rompe__der {
+    translate: calc(clamp(0, var(--progreso, 1) * 1.6, 1) * -70px) 0;
+  }
+</style>

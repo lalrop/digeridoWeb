@@ -1,0 +1,49 @@
+---
+/**
+ * Paso 3 · La minería: el precio del cobre empuja hacia arriba, pero sacarlo
+ * cuesta más (menos mineral por tonelada, minas más hondas, más diésel).
+ */
+const abajo = ['menos mineral por tonelada', 'minas más hondas', 'más gasto en diésel'];
+---
+
+<svg class="mina" viewBox="0 0 720 260" role="img"
+  aria-label="Una flecha hacia arriba por el precio alto del cobre y tres hacia abajo: menos mineral por tonelada, minas más hondas y más gasto en diésel.">
+  <g transform="translate(40 40)">
+    <path d="M60 180V40" stroke="var(--viz-cat-3)" stroke-width="16" />
+    <path d="M28 60l32-44 32 44z" fill="var(--viz-cat-3)" />
+    <text x="110" y="70" class="mina__rotulo">precio del cobre alto</text>
+  </g>
+  {
+    abajo.map((a, i) => (
+      <g transform={`translate(400 ${40 + i * 66})`} class="mina__baja" style={`--i:${i}`}>
+        <path d="M20 0v34" stroke="var(--viz-destacado)" stroke-width="10" />
+        <path d="M4 30l16 22 16-22z" fill="var(--viz-destacado)" />
+        <text x="50" y="34" class="mina__rotulo">{a}</text>
+      </g>
+    ))
+  }
+</svg>
+
+<style>
+  .mina {
+    width: 100%;
+    max-width: 46rem;
+    height: auto;
+  }
+
+  .mina__rotulo {
+    font-family: var(--fuente-utilidad);
+    font-size: 17px;
+    fill: var(--color-tinta);
+  }
+
+  .mina__baja {
+    transition: opacity var(--duracion-lenta);
+    transition-delay: calc(var(--i) * 300ms + 300ms);
+  }
+
+  :global(.plato[data-modo='vivo'] .paso__visual:not(.activo)) .mina__baja {
+    opacity: 0.1;
+    transition-delay: 0ms;
+  }
+</style>

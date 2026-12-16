@@ -1,0 +1,62 @@
+---
+/**
+ * Paso 5 · Las automotoras: venden más autos, pero ganan menos por cada uno,
+ * con más marcas compitiendo.
+ */
+const autos = [0, 1, 2, 3, 4, 5];
+---
+
+<svg class="autos" viewBox="0 0 720 240" role="img"
+  aria-label="Más autos vendidos, pero una moneda de ganancia por auto cada vez más chica.">
+  {
+    autos.map((i) => (
+      <g transform={`translate(${20 + i * 82} 60)`} class="autos__auto" style={`--i:${i}`}>
+        <path d="M6 40l12-22h40l14 22h8v20H0V40z" fill="var(--color-tinta)" />
+        <circle cx="18" cy="62" r="8" fill="var(--color-papel)" stroke="var(--color-tinta)" stroke-width="3" />
+        <circle cx="62" cy="62" r="8" fill="var(--color-papel)" stroke="var(--color-tinta)" stroke-width="3" />
+      </g>
+    ))
+  }
+  <text x="20" y="40" class="autos__rotulo">más unidades vendidas</text>
+  <circle cx="600" cy="170" r="40" class="autos__moneda" />
+  <text x="600" y="178" text-anchor="middle" class="autos__signo">$</text>
+  <text x="430" y="228" class="autos__rotulo">ganancia por auto</text>
+</svg>
+
+<style>
+  .autos {
+    width: 100%;
+    max-width: 46rem;
+    height: auto;
+  }
+
+  .autos__rotulo {
+    font-family: var(--fuente-utilidad);
+    font-size: 16px;
+    fill: var(--color-tinta);
+  }
+
+  .autos__auto {
+    transition: opacity var(--duracion-lenta);
+    transition-delay: calc(var(--i) * 140ms);
+  }
+
+  .autos__moneda {
+    fill: var(--color-bilis);
+    transform-box: fill-box;
+    transform-origin: center;
+    scale: calc(1 - clamp(0, var(--progreso, 1), 1) * 0.5);
+  }
+
+  .autos__signo {
+    font-family: var(--fuente-display);
+    font-size: 30px;
+    font-weight: 700;
+    fill: var(--color-tinta);
+  }
+
+  :global(.plato[data-modo='vivo'] .paso__visual:not(.activo)) .autos__auto:nth-child(n + 4) {
+    opacity: 0;
+    transition-delay: 0ms;
+  }
+</style>

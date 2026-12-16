@@ -10,7 +10,7 @@ import CitaFuente from '@digerido/kit/ui/CitaFuente.svelte';
 import Descarga from '@digerido/kit/ui/Descarga.svelte';
 import { fechaISO, formatoFecha, numero } from '@digerido/kit/utils';
 
-import { medirDataset } from '../../lib/digestiones';
+import { digestionesPublicas, medirDataset } from '../../lib/digestiones';
 import { platoDe } from './contexto';
 import Etapa from './Etapa.astro';
 
@@ -18,6 +18,12 @@ const { digestion, medicion, digerido } = platoDe(Astro.locals, 'Etiqueta');
 const d = digestion.data;
 const umbral = Object.fromEntries(medicion.sellos.map((s) => [s.id, s.umbral]));
 const activos = medicion.sellos.filter((s) => s.activo);
+
+// Un informe da para varias preguntas: las demás digestiones del mismo PDF
+// (mismo sha256) se enlazan acá, como una serie.
+const hermanas = (await digestionesPublicas()).filter(
+  (o) => o.id !== digestion.id && o.data.fuente.sha256 === d.fuente.sha256,
+);
 
 // El digerido se mide con las mismas reglas: si mereciera un sello, la
 // etiqueta lo dice. No se escribe "Ninguno" a mano.
@@ -124,6 +130,21 @@ const filas = [
     <h3>El original</h3>
     <CitaFuente {...d.fuente} />
   </div>
+
+  {
+    hermanas.length > 0 && (
+      <div class="etiqueta__serie">
+        <h3>Más preguntas de este mismo informe</h3>
+        <ul>
+          {hermanas.map((o) => (
+            <li>
+              <a href={`/digestiones/${o.id}/`}>{o.data.pregunta}</a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )
+  }
 
   {
     d.datasets.length > 0 && (

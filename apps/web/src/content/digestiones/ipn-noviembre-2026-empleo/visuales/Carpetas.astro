@@ -1,0 +1,120 @@
+---
+/**
+ * Paso 5 · Gráfico 12 del informe, como diez carpetas de contratación: las que
+ * se atrasan, las que se cancelan y las que siguen igual (octubre 2026).
+ */
+import medicion from '../medicion.json';
+
+type Fila = { efecto: string; levantamiento: string; porcentaje: number };
+const oct = Object.fromEntries(
+  (medicion.graficos.contrataciones as Fila[])
+    .filter((f) => f.levantamiento === '2026-10')
+    .map((f) => [f.efecto, f.porcentaje]),
+);
+const atrasa = oct['Las retrasará'] ?? 0;
+const cancela = oct['Fueron canceladas'] ?? 0;
+const deDiez = (v: number) => Math.round(v / 10);
+// Se redondea el total que frena (cerca de la mitad) y no cada parte por
+// separado: 24,5% y 24,6% darían 2 + 2 = 4 carpetas de 10.
+const nCancela = deDiez(cancela);
+const nAtrasa = deDiez(cancela + atrasa) - nCancela;
+const carpetas = Array.from({ length: 10 }, (_, i) =>
+  i < nCancela ? 'cancela' : i < nCancela + nAtrasa ? 'atrasa' : 'sigue',
+);
+const pct = (v: number) => `${Math.round(v)}%`;
+---
+
+<div class="carpetas">
+  <p class="carpetas__titulo">De cada 10 empresas preocupadas, ¿qué pasa con sus contrataciones?</p>
+  <svg viewBox="0 0 760 200" role="img"
+    aria-label={`De cada 10 empresas preocupadas, cerca de ${nCancela} canceló contrataciones (${pct(cancela)}) y cerca de ${nAtrasa} las atrasará (${pct(atrasa)}).`}>
+    {
+      carpetas.map((c, i) => (
+        <g transform={`translate(${i * 74 + 10} 30)`} class:list={['carpetas__una', c]} style={`--i:${i}`}>
+          <path d="M0 14h22l8-10h30v100H0z" class="carpetas__papel" />
+          {c === 'cancela' && <path d="M6 30l48 60M54 30L6 90" class="carpetas__tacha" />}
+          {c === 'atrasa' && (
+            <>
+              <circle cx="30" cy="60" r="18" class="carpetas__reloj" />
+              <path d="M30 48v13l9 6" class="carpetas__aguja" />
+            </>
+          )}
+        </g>
+      ))
+    }
+    <text x="10" y="170" class="carpetas__rotulo">canceladas: {pct(cancela)}</text>
+    <text x="230" y="170" class="carpetas__rotulo">las atrasará: {pct(atrasa)}</text>
+  </svg>
+  <p class="carpetas__fuente">Encuesta de Percepciones de Negocios, octubre 2026. Gráfico 12 del informe (p. 14).</p>
+</div>
+
+<style>
+  .carpetas {
+    width: 100%;
+    max-width: 44rem;
+    display: grid;
+    gap: var(--espacio-xs);
+  }
+
+  .carpetas__titulo {
+    font-family: var(--fuente-display);
+    font-size: var(--tipo-sm);
+    font-weight: var(--peso-semi);
+  }
+
+  .carpetas__fuente {
+    font-family: var(--fuente-utilidad);
+    font-size: var(--tipo-3xs);
+    color: var(--color-sello);
+  }
+
+  svg {
+    width: 100%;
+    height: auto;
+  }
+
+  .carpetas__papel {
+    fill: var(--color-papel);
+    stroke: var(--color-tinta);
+    stroke-width: 3;
+  }
+
+  .cancela .carpetas__papel {
+    fill: var(--color-borde);
+  }
+
+  .carpetas__tacha {
+    stroke: var(--viz-destacado);
+    stroke-width: 6;
+    stroke-linecap: round;
+  }
+
+  .carpetas__reloj {
+    fill: none;
+    stroke: var(--color-tinta);
+    stroke-width: 3;
+  }
+
+  .carpetas__aguja {
+    fill: none;
+    stroke: var(--color-tinta);
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+
+  .carpetas__rotulo {
+    font-family: var(--fuente-utilidad);
+    font-size: 16px;
+    fill: var(--color-tinta);
+  }
+
+  .carpetas__una {
+    transition: opacity var(--duracion-lenta);
+    transition-delay: calc(var(--i) * 90ms + 300ms);
+  }
+
+  :global(.plato[data-modo='vivo'] .paso__visual:not(.activo)) .carpetas__una:is(.cancela, .atrasa) {
+    opacity: 0.25;
+    transition-delay: 0ms;
+  }
+</style>

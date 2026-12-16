@@ -1,0 +1,117 @@
+---
+/**
+ * La tabla de sectores del pipeline como tablero de la feria: a quién le va
+ * mejor, mixto o peor, con su zona y la página del informe que lo dice.
+ */
+import medicion from '../medicion.json';
+
+type Fila = { sector: string; zona: string; valoracion: string; pagina: number };
+interface Props {
+  /** Qué columnas mostrar. Sin filtro, las tres. */
+  solo?: Array<'mejor' | 'mixto' | 'peor'>;
+  titulo: string;
+}
+
+const { solo = ['mejor', 'mixto', 'peor'], titulo } = Astro.props;
+const filas = medicion.graficos.sectores as Fila[];
+const nombres = { mejor: 'Mejor', mixto: 'Con matices', peor: 'Peor' } as const;
+const columnas = solo.map((v) => ({ v, nombre: nombres[v], filas: filas.filter((f) => f.valoracion === v) }));
+---
+
+<div class="tablero" style={`--columnas:${columnas.length}`}>
+  <p class="tablero__titulo">{titulo}</p>
+  <div class="tablero__grilla">
+    {
+      columnas.map((c) => (
+        <section class:list={['tablero__col', c.v]}>
+          <p class="tablero__grupo">{c.nombre}</p>
+          <ul>
+            {c.filas.map((f, i) => (
+              <li style={`--i:${i}`}>
+                <span class="tablero__sector">{f.sector}</span>
+                <span class="tablero__zona">{f.zona} · p. {f.pagina}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </div>
+  <p class="tablero__fuente">Lo que cuentan las empresas entrevistadas; el informe no trae cifras por sector.</p>
+</div>
+
+<style>
+  .tablero {
+    width: 100%;
+    max-width: 46rem;
+    display: grid;
+    gap: var(--espacio-xs);
+    text-align: start;
+    margin-block-start: var(--espacio-md);
+  }
+
+  .tablero__titulo {
+    font-family: var(--fuente-display);
+    font-size: var(--tipo-sm);
+    font-weight: var(--peso-semi);
+  }
+
+  .tablero__grilla {
+    display: grid;
+    grid-template-columns: repeat(var(--columnas), minmax(0, 1fr));
+    gap: var(--espacio-sm);
+  }
+
+  .tablero__col {
+    border-top: 6px solid var(--viz-contexto);
+    padding-top: var(--espacio-2xs);
+  }
+
+  .tablero__col.mejor {
+    border-color: var(--viz-cat-3);
+  }
+
+  .tablero__col.peor {
+    border-color: var(--viz-destacado);
+  }
+
+  .tablero__grupo {
+    font-family: var(--fuente-display);
+    font-weight: 700;
+    font-size: var(--tipo-sm);
+    margin: 0 0 var(--espacio-2xs);
+  }
+
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--espacio-2xs);
+  }
+
+  li {
+    display: grid;
+    transition: opacity var(--duracion-lenta);
+    transition-delay: calc(var(--i) * 120ms + 200ms);
+  }
+
+  .tablero__sector {
+    font-family: var(--fuente-utilidad);
+    font-size: var(--tipo-xs);
+    color: var(--color-tinta);
+    font-weight: 600;
+  }
+
+  .tablero__zona,
+  .tablero__fuente {
+    font-family: var(--fuente-utilidad);
+    font-size: var(--tipo-3xs);
+    color: var(--color-sello);
+  }
+
+  :global(.plato[data-modo='vivo'] .paso__visual:not(.activo)) li {
+    opacity: 0;
+    transition-delay: 0ms;
+  }
+</style>

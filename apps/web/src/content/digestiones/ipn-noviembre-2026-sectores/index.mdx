@@ -1,0 +1,171 @@
+---
+# La pregunta de una persona, en palabras de la calle. Es el título.
+pregunta: '¿Qué negocios están mejor que el resto y por qué?'
+# La respuesta en UNA frase: el plato servido. Sin las dos, el build falla.
+respuesta: 'Los que venden afuera, como el salmón, algunas frutas y en parte la minería, porque tienen buenos precios, mientras los que dependen de lo que compras tú la pasan peor.'
+fecha: 2026-12-17
+temas: ['economia']
+fuente:
+  titulo: 'Informe de Percepciones de Negocios, noviembre 2026'
+  nombre: 'Informe de Percepciones de Negocios'
+  sigla: 'IPN'
+  organismo: 'Banco Central de Chile'
+  # El mismo PDF del primer artículo de esta serie (mismo sha256).
+  url: 'https://www.bcentral.cl/documents/33528/8746135/IPN+Noviembre+2026.pdf/d391a89d-29b5-3845-db7c-49eabc51c3e3?t=1793835907708'
+  fechaPublicacion: 2026-11-04
+  fechaDescarga: 2026-12-16
+  sha256: '713181d517d301a75d5bd4f1c0e09a31ab2cfc9ea8f41dbfd309f9681d8e8775'
+  paginas: 41
+  formato: 'pdf'
+  # La p. 33 del informe impreso es la p. 35 del PDF.
+  desfasePaginas: 2
+crudo:
+  pagina: 33
+  terminos:
+    - 'menor ley del mineral'
+    - 'brownfield'
+    - 'invariabilidad tributaria'
+picar:
+  parrafos:
+    - { pagina: 5, inicio: 'Las empresas encuestadas continúan percibiendo', fin: 'actividad y/o precios internacionales.' }
+    - { pagina: 10, inicio: 'El desempeño esperado para los próximos doce', fin: 'vigencia y cobertura del Fogaes.' }
+    - { pagina: 33, inicio: 'La actividad del comercio concentra uno de', fin: 'reducido la rentabilidad del negocio.' }
+    - { pagina: 33, inicio: 'La agricultura también presenta diferencias por', fin: 'y los costos de transporte.' }
+    - { pagina: 33, inicio: 'El sector minero mostró una actividad acotada', fin: 'un impulso adicional en el rubro.' }
+    - { pagina: 37, inicio: 'Los sectores vinculados a la industria continúan', fin: 'débil y márgenes acotados.' }
+  ingredientes:
+    - 'exportadoras'
+    - 'precios internacionales'
+    - 'ley del mineral'
+    - 'consumo de los hogares'
+    - 'competencia'
+    - 'rentabilidad'
+analogias:
+  - termino: 'Vender afuera'
+    explicacion: 'A las empresas que exportan les va mejor porque sus ventas no dependen de lo que gasta la gente en Chile.'
+    cocina: 'La empanada que se vende en la playa en enero: no depende de lo que gaste el barrio.'
+    seRompe: 'La playa es de temporada, y los mercados de afuera compran todo el año.'
+  - termino: 'Menor ley del mineral'
+    explicacion: 'Cada tonelada de roca trae menos cobre, así que cuesta más sacar la misma cantidad.'
+    cocina: 'Una palta cara pero con un cuesco enorme: pagas bien por ella, pero rinde poco.'
+    seRompe: 'La palta no gasta diésel para pelarse.'
+datasets:
+  - nombre: 'Cómo les va a los sectores según el informe'
+    archivo: 'ipn-noviembre-2026-sectores/sectores.csv'
+    descripcion: 'Sector, zona, valoración (mejor, con matices o peor), página y la cita textual del informe que la respalda.'
+estado: 'publicada'
+limitaciones:
+  - 'El informe no trae cifras por sector: la tabla resume lo que cuentan las empresas, y cada fila cita la frase que lo dice.'
+  - 'Las valoraciones vienen de entrevistas en cada zona; un sector puede estar distinto en otra zona.'
+  - 'No dice cuánto ganan ni cuánto venden los sectores, solo si les va mejor o peor según ellos.'
+---
+
+import {
+  Pregunta,
+  Crudo,
+  Picar,
+  Cocinar,
+  Paso,
+  Analogia,
+  Emplatar,
+  Pag,
+} from '../../../components/plato';
+import Barco from './visuales/Barco.astro';
+import Tablero from './visuales/Tablero.astro';
+import Mina from './visuales/Mina.astro';
+import Autos from './visuales/Autos.astro';
+
+<Pregunta>
+  En el Informe de Percepciones de Negocios (IPN), el Banco Central le pregunta cada tres meses
+  a las empresas cómo les va <Pag n={2} />. No a todas les va igual: algunas están mejor que el
+  resto, y el informe cuenta por qué <Pag n={[5, 10]} />.
+</Pregunta>
+
+<Crudo>
+  Así llega el original: el tema está repartido en las secciones de cada zona, sin una tabla que lo
+  junte. Habla de «ley del mineral», de proyectos «brownfield» y de «invariabilidad tributaria».
+</Crudo>
+
+<Picar>
+  <Paso>
+    Para tu pregunta sirven seis trozos: quiénes están más optimistas y qué pasa en el comercio, el
+    campo, la minería y la industria <Pag n={[5, 10, 33, 37]} />.
+  </Paso>
+  <Paso>
+    Lo demás, como el empleo o el crédito, queda para otros artículos. Nos quedamos con seis
+    ingredientes.
+  </Paso>
+</Picar>
+
+<Cocinar>
+  <Paso titulo="Los que venden afuera" termino="exportadoras">
+    <Fragment slot="visual">
+      <Barco />
+    </Fragment>
+
+    En general, a las empresas les va peor que hace un año <Pag n={5} />. Las más optimistas son
+    algunas exportadoras: ven más ventas o mejores precios en sus mercados <Pag n={5} />.
+
+    <Analogia indice={0} />
+  </Paso>
+
+  <Paso titulo="Salmón, uva y avellanas" termino="precios internacionales">
+    <Fragment slot="visual">
+      <Tablero solo={['mejor']} titulo="A quién le va mejor, según el informe" />
+    </Fragment>
+
+    El salmón mejoró por mejores precios y condiciones de mercado <Pag n={37} />. En el centro, a la
+    uva de mesa, el avellano europeo y los olivos les fue bien <Pag n={33} />.
+
+    También están bien la ganadería del sur y el comercio con Bolivia en el norte
+    <Pag n={[28, 37]} />. Para 2027, varios exportadores esperan mejores precios que en otras
+    temporadas <Pag n={10} />.
+  </Paso>
+
+  <Paso titulo="La minería, con letra chica" termino="ley del mineral">
+    <Fragment slot="visual">
+      <Mina />
+    </Fragment>
+
+    El cobre está caro, y eso sostiene a la minería <Pag n={33} />. Pero sacarlo cuesta más: cada
+    tonelada trae menos mineral, las minas son más hondas y el diésel sube <Pag n={33} />.
+
+    <Analogia indice={1} />
+
+    Los mineros son optimistas con los proyectos de los próximos años. Son sobre todo ampliaciones
+    de minas que ya existen, y esperan un empujón de impuestos que no cambiarán por años
+    <Pag n={33} />.
+  </Paso>
+
+  <Paso titulo="Los que dependen de ti" termino="consumo de los hogares">
+    <Fragment slot="visual">
+      <Tablero solo={['peor']} titulo="A quién le va peor, según el informe" />
+    </Fragment>
+
+    A los que venden en Chile les va peor. Sus clientes compran con más cuidado y tienen menos
+    plata, por el alza de los combustibles y la duda sobre la economía <Pag n={5} />.
+
+    Lo sienten el comercio chico del norte, las tiendas de ropa del centro y el comercio y los
+    restaurantes del sur <Pag n={[28, 33, 37]} />. En el sur, además, la industria forestal sigue
+    con poca demanda de afuera <Pag n={37} />.
+  </Paso>
+
+  <Paso titulo="Autos: venden más, ganan menos" termino="rentabilidad">
+    <Fragment slot="visual">
+      <Autos />
+    </Fragment>
+
+    Las automotoras venden más autos que el año pasado <Pag n={[28, 33]} />. Pero ganan menos por
+    cada uno, porque llegaron más autos chinos a competir <Pag n={33} />.
+  </Paso>
+</Cocinar>
+
+<Emplatar>
+  <Fragment slot="visual">
+    <Tablero titulo="Cómo les va a los sectores, según el informe" />
+  </Fragment>
+
+  Si trabajas en exportación o en minería, tu sector está mejor parado para 2027 <Pag n={10} />.
+  Si trabajas en comercio o en restaurantes, el informe no ve un gran repunte, salvo el de las
+  fiestas y el verano <Pag n={37} />.
+</Emplatar>

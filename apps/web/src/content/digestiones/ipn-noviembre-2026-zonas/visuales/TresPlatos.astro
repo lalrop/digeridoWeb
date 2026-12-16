@@ -1,0 +1,49 @@
+---
+/**
+ * Paso 5 · Lo que se repite en las tres zonas: el mismo plato, cada vez con
+ * menos porción de ganancia, porque suben los costos y no se pueden cobrar.
+ */
+const platos = ['norte', 'centro', 'sur'];
+---
+
+<svg class="platos" viewBox="0 0 660 220" role="img"
+  aria-label="Tres platos, uno por zona; en los tres la porción de ganancia se achica porque suben el combustible y los sueldos y no se pueden traspasar del todo a los precios.">
+  {
+    platos.map((z, i) => (
+      <g transform={`translate(${30 + i * 215} 20)`}>
+        <ellipse cx="90" cy="90" rx="90" ry="34" fill="var(--color-papel)" stroke="var(--color-tinta)" stroke-width="4" />
+        <ellipse cx="90" cy="84" rx="60" ry="18" class="platos__porcion" />
+        <text x="90" y="160" text-anchor="middle" class="platos__rotulo">{z}</text>
+      </g>
+    ))
+  }
+  <text x="330" y="210" text-anchor="middle" class="platos__nota">suben combustible y sueldos · se cobra solo una parte</text>
+</svg>
+
+<style>
+  .platos {
+    width: 100%;
+    max-width: 44rem;
+    height: auto;
+  }
+
+  .platos__porcion {
+    fill: var(--color-bilis);
+    transform-box: fill-box;
+    transform-origin: center;
+    scale: calc(1 - clamp(0, var(--progreso, 1), 1) * 0.6);
+  }
+
+  .platos__rotulo {
+    font-family: var(--fuente-display);
+    font-size: 20px;
+    font-weight: 700;
+    fill: var(--color-tinta);
+  }
+
+  .platos__nota {
+    font-family: var(--fuente-utilidad);
+    font-size: 15px;
+    fill: var(--color-tinta-suave);
+  }
+</style>

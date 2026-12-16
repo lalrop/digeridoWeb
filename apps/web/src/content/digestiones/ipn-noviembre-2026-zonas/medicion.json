@@ -1,0 +1,232 @@
+{
+  "generado": "pipelines/ipn-noviembre-2026-zonas",
+  "sha256": "713181d517d301a75d5bd4f1c0e09a31ab2cfc9ea8f41dbfd309f9681d8e8775",
+  "sellos": [
+    {
+      "id": "siglas",
+      "texto": "ALTO EN SIGLAS",
+      "valor": 4,
+      "umbral": 10,
+      "activo": false,
+      "caeEn": "picar",
+      "detalle": "4 siglas sin definir"
+    },
+    {
+      "id": "jerga",
+      "texto": "ALTO EN JERGA",
+      "valor": 51,
+      "umbral": 50,
+      "activo": false,
+      "caeEn": "cocinar",
+      "detalle": "legibilidad 51 de 100"
+    },
+    {
+      "id": "paginas",
+      "texto": "ALTO EN PÁGINAS",
+      "valor": 54,
+      "umbral": 45,
+      "activo": true,
+      "caeEn": "etiqueta",
+      "detalle": "54 minutos de lectura"
+    },
+    {
+      "id": "remisiones",
+      "texto": "ALTO EN REMISIONES",
+      "valor": 2,
+      "umbral": 10,
+      "activo": false,
+      "caeEn": "cocinar",
+      "detalle": "2 remisiones a otras normas"
+    }
+  ],
+  "paginasOriginal": 41,
+  "palabrasOriginal": 10852,
+  "minutosOriginal": 54,
+  "legibilidadOriginal": 51,
+  "legibilidad": {
+    "indice": 51,
+    "nivel": "bastante difícil",
+    "palabras": 7214,
+    "frases": 305,
+    "silabas": 15888,
+    "silabasPorPalabra": 2.202,
+    "palabrasPorFrase": 23.65
+  },
+  "siglasSinDefinir": [
+    {
+      "sigla": "IPC",
+      "veces": 1
+    },
+    {
+      "sigla": "IVA",
+      "veces": 1
+    },
+    {
+      "sigla": "PIB",
+      "veces": 1
+    },
+    {
+      "sigla": "UF",
+      "veces": 1
+    }
+  ],
+  "remisiones": [
+    "Ley de Reconstrucción",
+    "Ley de Reconstrucción"
+  ],
+  "medidoEl": "2026-12-16",
+  "paginas": {
+    "25": {
+      "src": "/data/ipn-noviembre-2026-zonas/crudo/p25.avif",
+      "ancho": 1400,
+      "alto": 1812
+    },
+    "26": {
+      "src": "/data/ipn-noviembre-2026-zonas/crudo/p26.avif",
+      "ancho": 1400,
+      "alto": 1812
+    },
+    "28": {
+      "src": "/data/ipn-noviembre-2026-zonas/crudo/p28.avif",
+      "ancho": 1400,
+      "alto": 1812
+    },
+    "31": {
+      "src": "/data/ipn-noviembre-2026-zonas/crudo/p31.avif",
+      "ancho": 1400,
+      "alto": 1812
+    },
+    "35": {
+      "src": "/data/ipn-noviembre-2026-zonas/crudo/p35.avif",
+      "ancho": 1400,
+      "alto": 1812
+    }
+  },
+  "fondo": {
+    "src": "/data/ipn-noviembre-2026-zonas/crudo/p25-fondo.avif",
+    "ancho": 500,
+    "alto": 648
+  },
+  "crudo": {
+    "pagina": 25,
+    "terminos": [
+      {
+        "texto": "macrozona",
+        "cajas": [
+          [
+            0.3285,
+            0.2756,
+            0.0803,
+            0.0126
+          ]
+        ]
+      },
+      {
+        "texto": "EPN",
+        "cajas": [
+          [
+            0.109,
+            0.3657,
+            0.0272,
+            0.0126
+          ]
+        ]
+      },
+      {
+        "texto": "EDEP",
+        "cajas": [
+          [
+            0.2879,
+            0.3657,
+            0.0354,
+            0.0126
+          ]
+        ]
+      }
+    ]
+  },
+  "picar": [
+    {
+      "pagina": 26,
+      "caja": [
+        0.3704,
+        0.1437,
+        0.5419,
+        0.2095
+      ]
+    },
+    {
+      "pagina": 28,
+      "caja": [
+        0.3704,
+        0.6853,
+        0.5418,
+        0.1338
+      ]
+    },
+    {
+      "pagina": 31,
+      "caja": [
+        0.3704,
+        0.1432,
+        0.5416,
+        0.111
+      ]
+    },
+    {
+      "pagina": 31,
+      "caja": [
+        0.3704,
+        0.2724,
+        0.5415,
+        0.1111
+      ]
+    },
+    {
+      "pagina": 35,
+      "caja": [
+        0.3704,
+        0.1432,
+        0.5417,
+        0.1603
+      ]
+    },
+    {
+      "pagina": 35,
+      "caja": [
+        0.3704,
+        0.3216,
+        0.5417,
+        0.1275
+      ]
+    }
+  ],
+  "graficos": {
+    "muestra-por-zona": [
+      {
+        "zona": "norte",
+        "regiones": "Arica y Parinacota a Coquimbo",
+        "pagina": 25,
+        "entrevistas": 12,
+        "empresasEncuesta": 70,
+        "empresasPrecios": 34
+      },
+      {
+        "zona": "centro",
+        "regiones": "Valparaíso a Ñuble",
+        "pagina": 30,
+        "entrevistas": 13,
+        "empresasEncuesta": 696,
+        "empresasPrecios": 452
+      },
+      {
+        "zona": "sur",
+        "regiones": "Araucanía a Magallanes",
+        "pagina": 34,
+        "entrevistas": 12,
+        "empresasEncuesta": 101,
+        "empresasPrecios": 58
+      }
+    ]
+  }
+}

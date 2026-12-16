@@ -1,0 +1,613 @@
+{
+  "generado": "pipelines/ipn-noviembre-2026-empleo",
+  "sha256": "713181d517d301a75d5bd4f1c0e09a31ab2cfc9ea8f41dbfd309f9681d8e8775",
+  "sellos": [
+    {
+      "id": "siglas",
+      "texto": "ALTO EN SIGLAS",
+      "valor": 4,
+      "umbral": 10,
+      "activo": false,
+      "caeEn": "picar",
+      "detalle": "4 siglas sin definir"
+    },
+    {
+      "id": "jerga",
+      "texto": "ALTO EN JERGA",
+      "valor": 51,
+      "umbral": 50,
+      "activo": false,
+      "caeEn": "cocinar",
+      "detalle": "legibilidad 51 de 100"
+    },
+    {
+      "id": "paginas",
+      "texto": "ALTO EN PÁGINAS",
+      "valor": 54,
+      "umbral": 45,
+      "activo": true,
+      "caeEn": "etiqueta",
+      "detalle": "54 minutos de lectura"
+    },
+    {
+      "id": "remisiones",
+      "texto": "ALTO EN REMISIONES",
+      "valor": 2,
+      "umbral": 10,
+      "activo": false,
+      "caeEn": "cocinar",
+      "detalle": "2 remisiones a otras normas"
+    }
+  ],
+  "paginasOriginal": 41,
+  "palabrasOriginal": 10852,
+  "minutosOriginal": 54,
+  "legibilidadOriginal": 51,
+  "legibilidad": {
+    "indice": 51,
+    "nivel": "bastante difícil",
+    "palabras": 7214,
+    "frases": 305,
+    "silabas": 15888,
+    "silabasPorPalabra": 2.202,
+    "palabrasPorFrase": 23.65
+  },
+  "siglasSinDefinir": [
+    {
+      "sigla": "IPC",
+      "veces": 1
+    },
+    {
+      "sigla": "IVA",
+      "veces": 1
+    },
+    {
+      "sigla": "PIB",
+      "veces": 1
+    },
+    {
+      "sigla": "UF",
+      "veces": 1
+    }
+  ],
+  "remisiones": [
+    "Ley de Reconstrucción",
+    "Ley de Reconstrucción"
+  ],
+  "medidoEl": "2026-12-16",
+  "paginas": {
+    "12": {
+      "src": "/data/ipn-noviembre-2026-empleo/crudo/p12.avif",
+      "ancho": 1400,
+      "alto": 1812
+    },
+    "13": {
+      "src": "/data/ipn-noviembre-2026-empleo/crudo/p13.avif",
+      "ancho": 1400,
+      "alto": 1812
+    },
+    "28": {
+      "src": "/data/ipn-noviembre-2026-empleo/crudo/p28.avif",
+      "ancho": 1400,
+      "alto": 1812
+    },
+    "32": {
+      "src": "/data/ipn-noviembre-2026-empleo/crudo/p32.avif",
+      "ancho": 1400,
+      "alto": 1812
+    },
+    "36": {
+      "src": "/data/ipn-noviembre-2026-empleo/crudo/p36.avif",
+      "ancho": 1400,
+      "alto": 1812
+    }
+  },
+  "fondo": {
+    "src": "/data/ipn-noviembre-2026-empleo/crudo/p12-fondo.avif",
+    "ancho": 500,
+    "alto": 648
+  },
+  "crudo": {
+    "pagina": 12,
+    "terminos": [
+      {
+        "texto": "dotaciones",
+        "cajas": [
+          [
+            0.4864,
+            0.1869,
+            0.0826,
+            0.0126
+          ]
+        ]
+      },
+      {
+        "texto": "disponibilidad de trabajadores",
+        "cajas": [
+          [
+            0.6969,
+            0.2627,
+            0.2061,
+            0.0126
+          ]
+        ]
+      },
+      {
+        "texto": "rotación",
+        "cajas": [
+          [
+            0.4939,
+            0.3081,
+            0.0572,
+            0.0126
+          ]
+        ]
+      }
+    ]
+  },
+  "picar": [
+    {
+      "pagina": 12,
+      "caja": [
+        0.3704,
+        0.1869,
+        0.5418,
+        0.2247
+      ]
+    },
+    {
+      "pagina": 13,
+      "caja": [
+        0.3705,
+        0.1432,
+        0.5417,
+        0.1489
+      ]
+    },
+    {
+      "pagina": 28,
+      "caja": [
+        0.3704,
+        0.1432,
+        0.5418,
+        0.1186
+      ]
+    },
+    {
+      "pagina": 32,
+      "caja": [
+        0.3704,
+        0.4816,
+        0.5418,
+        0.0883
+      ]
+    },
+    {
+      "pagina": 36,
+      "caja": [
+        0.3704,
+        0.8124,
+        0.5416,
+        0.0732
+      ]
+    }
+  ],
+  "graficos": {
+    "dotacion-actual": [
+      {
+        "serie": "anual",
+        "periodo": "2021-01",
+        "valor": 48.1
+      },
+      {
+        "serie": "anual",
+        "periodo": "2021-04",
+        "valor": 43.4
+      },
+      {
+        "serie": "anual",
+        "periodo": "2021-07",
+        "valor": 47.1
+      },
+      {
+        "serie": "anual",
+        "periodo": "2021-10",
+        "valor": 49.3
+      },
+      {
+        "serie": "anual",
+        "periodo": "2022-01",
+        "valor": 51.1
+      },
+      {
+        "serie": "anual",
+        "periodo": "2022-04",
+        "valor": 42.2
+      },
+      {
+        "serie": "anual",
+        "periodo": "2022-07",
+        "valor": 44.3
+      },
+      {
+        "serie": "anual",
+        "periodo": "2022-10",
+        "valor": 45.1
+      },
+      {
+        "serie": "anual",
+        "periodo": "2023-01",
+        "valor": 42.3
+      },
+      {
+        "serie": "anual",
+        "periodo": "2023-04",
+        "valor": 38.3
+      },
+      {
+        "serie": "anual",
+        "periodo": "2023-07",
+        "valor": 43.8
+      },
+      {
+        "serie": "anual",
+        "periodo": "2023-10",
+        "valor": 40.5
+      },
+      {
+        "serie": "anual",
+        "periodo": "2024-01",
+        "valor": 44.1
+      },
+      {
+        "serie": "anual",
+        "periodo": "2024-04",
+        "valor": 45.9
+      },
+      {
+        "serie": "anual",
+        "periodo": "2024-07",
+        "valor": 46.4
+      },
+      {
+        "serie": "anual",
+        "periodo": "2024-10",
+        "valor": 45.8
+      },
+      {
+        "serie": "anual",
+        "periodo": "2025-01",
+        "valor": 45.8
+      },
+      {
+        "serie": "anual",
+        "periodo": "2025-04",
+        "valor": 44
+      },
+      {
+        "serie": "anual",
+        "periodo": "2025-07",
+        "valor": 44.5
+      },
+      {
+        "serie": "anual",
+        "periodo": "2025-10",
+        "valor": 45.4
+      },
+      {
+        "serie": "anual",
+        "periodo": "2026-01",
+        "valor": 48.1
+      },
+      {
+        "serie": "anual",
+        "periodo": "2026-04",
+        "valor": 43.9
+      },
+      {
+        "serie": "anual",
+        "periodo": "2026-07",
+        "valor": 43.3
+      },
+      {
+        "serie": "anual",
+        "periodo": "2026-10",
+        "valor": 46.3
+      },
+      {
+        "serie": "trimestral",
+        "periodo": "2021-01",
+        "valor": 40.7
+      },
+      {
+        "serie": "trimestral",
+        "periodo": "2021-04",
+        "valor": 38.5
+      },
+      {
+        "serie": "trimestral",
+        "periodo": "2021-07",
+        "valor": 47
+      },
+      {
+        "serie": "trimestral",
+        "periodo": "2021-10",
+        "valor": 50.9
+      },
+      {
+        "serie": "trimestral",
+        "periodo": "2022-01",
+        "valor": 51.5
+      },
+      {
+        "serie": "trimestral",
+        "periodo": "2022-04",
+        "valor": 42
+      },
+      {
+        "serie": "trimestral",
+        "periodo": "2022-07",
+        "valor": 43.7
+      },
+      {
+        "serie": "trimestral",
+        "periodo": "2022-10",
+        "valor": 45.1
+      },
+      {
+        "serie": "trimestral",
+        "periodo": "2023-01",
+        "valor": 41
+      },
+      {
+        "serie": "trimestral",
+        "periodo": "2023-04",
+        "valor": 39.5
+      },
+      {
+        "serie": "trimestral",
+        "periodo": "2023-07",
+        "valor": 43.5
+      },
+      {
+        "serie": "trimestral",
+        "periodo": "2023-10",
+        "valor": 42.9
+      },
+      {
+        "serie": "trimestral",
+        "periodo": "2024-01",
+        "valor": 40.7
+      },
+      {
+        "serie": "trimestral",
+        "periodo": "2024-04",
+        "valor": 44.3
+      },
+      {
+        "serie": "trimestral",
+        "periodo": "2024-07",
+        "valor": 43.8
+      },
+      {
+        "serie": "trimestral",
+        "periodo": "2024-10",
+        "valor": 48.3
+      },
+      {
+        "serie": "trimestral",
+        "periodo": "2025-01",
+        "valor": 47
+      },
+      {
+        "serie": "trimestral",
+        "periodo": "2025-04",
+        "valor": 45.2
+      },
+      {
+        "serie": "trimestral",
+        "periodo": "2025-07",
+        "valor": 44.1
+      },
+      {
+        "serie": "trimestral",
+        "periodo": "2025-10",
+        "valor": 44.1
+      },
+      {
+        "serie": "trimestral",
+        "periodo": "2026-01",
+        "valor": 48.9
+      },
+      {
+        "serie": "trimestral",
+        "periodo": "2026-04",
+        "valor": 45
+      },
+      {
+        "serie": "trimestral",
+        "periodo": "2026-07",
+        "valor": 44.2
+      },
+      {
+        "serie": "trimestral",
+        "periodo": "2026-10",
+        "valor": 45.7
+      }
+    ],
+    "dotacion-esperada": [
+      {
+        "serie": "esperada",
+        "periodo": "2021-01",
+        "valor": 53.6
+      },
+      {
+        "serie": "esperada",
+        "periodo": "2021-04",
+        "valor": 53.3
+      },
+      {
+        "serie": "esperada",
+        "periodo": "2021-07",
+        "valor": 59.7
+      },
+      {
+        "serie": "esperada",
+        "periodo": "2021-10",
+        "valor": 53.3
+      },
+      {
+        "serie": "esperada",
+        "periodo": "2022-01",
+        "valor": 57
+      },
+      {
+        "serie": "esperada",
+        "periodo": "2022-04",
+        "valor": 48.1
+      },
+      {
+        "serie": "esperada",
+        "periodo": "2022-07",
+        "valor": 43.3
+      },
+      {
+        "serie": "esperada",
+        "periodo": "2022-10",
+        "valor": 44
+      },
+      {
+        "serie": "esperada",
+        "periodo": "2023-01",
+        "valor": 44
+      },
+      {
+        "serie": "esperada",
+        "periodo": "2023-04",
+        "valor": 48.2
+      },
+      {
+        "serie": "esperada",
+        "periodo": "2023-07",
+        "valor": 47.7
+      },
+      {
+        "serie": "esperada",
+        "periodo": "2023-10",
+        "valor": 45.7
+      },
+      {
+        "serie": "esperada",
+        "periodo": "2024-01",
+        "valor": 49.6
+      },
+      {
+        "serie": "esperada",
+        "periodo": "2024-04",
+        "valor": 52.6
+      },
+      {
+        "serie": "esperada",
+        "periodo": "2024-07",
+        "valor": 53.2
+      },
+      {
+        "serie": "esperada",
+        "periodo": "2024-10",
+        "valor": 51.8
+      },
+      {
+        "serie": "esperada",
+        "periodo": "2025-01",
+        "valor": 51
+      },
+      {
+        "serie": "esperada",
+        "periodo": "2025-04",
+        "valor": 51.9
+      },
+      {
+        "serie": "esperada",
+        "periodo": "2025-07",
+        "valor": 48.1
+      },
+      {
+        "serie": "esperada",
+        "periodo": "2025-10",
+        "valor": 49.7
+      },
+      {
+        "serie": "esperada",
+        "periodo": "2026-01",
+        "valor": 56.7
+      },
+      {
+        "serie": "esperada",
+        "periodo": "2026-04",
+        "valor": 51
+      },
+      {
+        "serie": "esperada",
+        "periodo": "2026-07",
+        "valor": 52.1
+      },
+      {
+        "serie": "esperada",
+        "periodo": "2026-10",
+        "valor": 47.2
+      }
+    ],
+    "contrataciones": [
+      {
+        "efecto": "Las adelantará",
+        "levantamiento": "2026-07",
+        "porcentaje": 1.9
+      },
+      {
+        "efecto": "No estaba en sus planes",
+        "levantamiento": "2026-07",
+        "porcentaje": 21.9
+      },
+      {
+        "efecto": "Las retrasará",
+        "levantamiento": "2026-07",
+        "porcentaje": 21.6
+      },
+      {
+        "efecto": "Fueron canceladas",
+        "levantamiento": "2026-07",
+        "porcentaje": 26.6
+      },
+      {
+        "efecto": "No las modificará",
+        "levantamiento": "2026-07",
+        "porcentaje": 28.7
+      },
+      {
+        "efecto": "Las adelantará",
+        "levantamiento": "2026-10",
+        "porcentaje": 1.9
+      },
+      {
+        "efecto": "No estaba en sus planes",
+        "levantamiento": "2026-10",
+        "porcentaje": 19.2
+      },
+      {
+        "efecto": "Las retrasará",
+        "levantamiento": "2026-10",
+        "porcentaje": 24.5
+      },
+      {
+        "efecto": "Fueron canceladas",
+        "levantamiento": "2026-10",
+        "porcentaje": 24.6
+      },
+      {
+        "efecto": "No las modificará",
+        "levantamiento": "2026-10",
+        "porcentaje": 30.4
+      }
+    ]
+  }
+}
