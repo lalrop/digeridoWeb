@@ -16,7 +16,7 @@ dev: tokens
 # Instala dependencias de JS y Python.
 instalar:
     pnpm install
-    {{ py }} -m pip install -e '.[dev]'
+    {{ py }} -m pip install -e '.[dev,pdf]'
 
 # Genera dist/tokens.css desde los módulos TS.
 tokens:

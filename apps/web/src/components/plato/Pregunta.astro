@@ -1,0 +1,31 @@
+---
+/**
+ * Etapa 1 · La pregunta. Portada con la pregunta como título sobre la página
+ * original desenfocada; al bajar, el desenfoque se aclara y deja ver la página
+ * que aparece en la etapa siguiente.
+ */
+import { fechaISO, formatoFecha } from '@digerido/kit/utils';
+
+import { platoDe } from './contexto';
+import Pagina from './Pagina.astro';
+
+const { digestion } = platoDe(Astro.locals, 'Pregunta');
+const d = digestion.data;
+---
+
+<header class="etapa etapa--pregunta" id="etapa-pregunta" data-etapa-id="pregunta" data-paso="0">
+  <div class="pregunta__fondo" aria-hidden="true">
+    <Pagina n={d.crudo.pagina} alt="" fondo />
+  </div>
+  <div class="pregunta__interior">
+    <p class="pregunta__kicker">
+      Digerido · {d.fuente.organismo} ·{' '}
+      <time datetime={fechaISO(d.fecha)}>{formatoFecha(d.fecha)}</time>
+    </p>
+    <h1 class="pregunta__titulo">{d.pregunta}</h1>
+    <div class="pregunta__promesa">
+      <slot />
+    </div>
+    <p class="pregunta__pista">La respuesta, en una frase, al final. Baja para cocinarla.</p>
+  </div>
+</header>

@@ -41,9 +41,15 @@ _ABREVIATURAS = re.compile(
 )
 _MILES = re.compile(r"(\d)\.(\d)")
 _INICIAL = re.compile(r"\b([A-ZÁÉÍÓÚ])\.")
-_CORTE_FRASE = re.compile(r"[.!?;]+[\s\"'»)\]]*|\n{2,}")
+# El signo corta la frase solo si le sigue un blanco, un cierre o el final del
+# texto: "coleccion.bcentral.cl" u "Oct.26" no son tres frases.
+_CORTE_FRASE = re.compile(r"[.!?;]+(?:[\s\"'»)\]]+|$)|\n{2,}")
 
-_SIGLA = re.compile(r"\b([A-ZÁÉÍÓÚÑ]{2,}[0-9]*)\b")
+# De 2 a 6 mayúsculas, como dice la guía: "NOVIEMBRE" o "MACROZONA" en un
+# encabezado suelto son palabras en versalita, no siglas.
+LARGO_MAX_SIGLA = 6
+# Las cifras pegadas no son parte de la sigla: "UF6.000" es la UF.
+_SIGLA = re.compile(rf"\b([A-ZÁÉÍÓÚÑ]{{2,{LARGO_MAX_SIGLA}}})(?![A-Za-zÁÉÍÓÚÑáéíóúñ])")
 _ROMANO = re.compile(r"^[IVXLCDM]+$")
 _CON_TILDE = re.compile(r"[ÁÉÍÓÚ]")
 
@@ -85,15 +91,6 @@ def _rangos_de_titulo(texto: str) -> list[tuple[int, int]]:
         if len([p for p in _SEP_TITULO.split(m.group(0)) if p]) >= LARGO_TITULO:
             rangos.append((m.start(), m.end()))
     return rangos
-
-# Siglas que un lector general reconoce sin glosario: inflar la cifra con IVA y
-# RUT convierte la etiqueta en un chiste interno.
-SIGLAS_CONOCIDAS = frozenset(
-    {
-        "IVA", "RUT", "PIB", "UF", "UTM", "IPC", "AFP", "INE", "SII", "ONU",
-        "OCDE", "PDI", "IPSA", "CAE", "FONASA", "ISAPRE", "DIPRES", "MOP",
-    }
-)
 
 
 def contar_silabas(palabra: str) -> int:
@@ -190,16 +187,25 @@ def nivel_de_legibilidad(indice: int) -> str:
     return "muy difícil"
 
 
-def legibilidad(texto: str) -> Legibilidad:
-    """Fernández-Huerta (1959), en la forma implementada de facto:
+def fernandez_huerta(silabas_por_palabra: float, palabras_por_frase: float) -> float:
+    """Índice Fernández-Huerta en su versión CORREGIDA, sin recortar.
 
         L = 206,84 − 60 · (sílabas/palabra) − 1,02 · (palabras/frase)
 
-    La literatura cita también una variante con "frases por cada 100 palabras";
-    las dos circulan bajo el mismo nombre. Se usa esta porque es la que
-    implementan las herramientas con que alguien podría contrastar la cifra.
+    La versión que más circula resta 1,02 por cada FRASE CADA 100 PALABRAS. Esa
+    es una errata conocida (el signo queda al revés): con ella, acortar las
+    oraciones baja el índice, y un informe del Banco Central sale "bastante
+    fácil" (70,5 en el IPN de noviembre 2026) y nunca activa ALTO EN JERGA. La
+    versión corregida usa palabras por frase: oraciones más largas, texto más
+    difícil. ``test_legibilidad.py`` fija la diferencia.
+    """
+    return 206.84 - 60 * silabas_por_palabra - 1.02 * palabras_por_frase
 
-    Se recorta a 0–100: el crudo se pasa por ambos lados y una etiqueta que dice
+
+def legibilidad(texto: str) -> Legibilidad:
+    """Fernández-Huerta corregido (ver ``fernandez_huerta``), recortado a 0–100.
+
+    Se recorta porque el crudo se pasa por ambos lados y una etiqueta que dice
     "−12 / 100" no comunica nada.
     """
     ws = palabras(texto)
@@ -211,7 +217,7 @@ def legibilidad(texto: str) -> Legibilidad:
     silabas = sum(contar_silabas(w) for w in ws)
     spp = silabas / len(ws)
     ppf = len(ws) / len(fs)
-    crudo = 206.84 - 60 * spp - 1.02 * ppf
+    crudo = fernandez_huerta(spp, ppf)
     indice = round(min(100.0, max(0.0, crudo)))
 
     return Legibilidad(
@@ -246,6 +252,10 @@ def detectar_siglas(texto: str) -> Siglas:
     dos convenciones editoriales: "Dirección de Presupuestos (DIPRES)" o
     "DIPRES (Dirección de Presupuestos)".
 
+    Una sigla conocida (IPC, PIB, IVA) también cuenta si el documento no la
+    define: la guía mide lo que el documento explica, no lo que el lector
+    probablemente sabe.
+
     Es una heurística y lo dice: sirve para poner una cifra comparable en la
     etiqueta, no para auditar el glosario de un documento.
     """
@@ -268,8 +278,7 @@ def detectar_siglas(texto: str) -> Siglas:
     for sigla, veces in conteo.items():
         esc = re.escape(sigla)
         definida = (
-            sigla in SIGLAS_CONOCIDAS
-            or re.search(rf"\w[\w\s,'’-]{{3,}}\(\s*{esc}\s*\)", texto) is not None
+            re.search(rf"\w[\w\s,'’-]{{3,}}\(\s*{esc}\s*\)", texto) is not None
             or re.search(rf"\b{esc}\s*\(\s*[A-ZÁÉÍÓÚa-z][\w\s,'’-]{{3,}}\)", texto) is not None
         )
         encontradas.append({"sigla": sigla, "veces": veces, "definida": definida})

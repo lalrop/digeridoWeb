@@ -1,0 +1,95 @@
+---
+/**
+ * Una página del original, renderizada por el pipeline, con cajas encima.
+ *
+ * Las cajas vienen en fracciones de la página (0 a 1), así que caen en su lugar
+ * a cualquier tamaño. `subrayado` dibuja una línea bajo el texto; `foco`
+ * ilumina un párrafo y apaga el resto.
+ */
+import { platoDe } from './contexto';
+
+type Caja = [number, number, number, number];
+
+interface Props {
+  /** Página del informe impreso. */
+  n: number;
+  subrayados?: Caja[];
+  foco?: Caja | undefined;
+  /** Texto alternativo: qué muestra la página, no "página 7". */
+  alt: string;
+  class?: string;
+  style?: string;
+  /** Carga inmediata para la imagen sobre el pliegue. */
+  prioridad?: boolean;
+  /** La versión chica y ya desenfocada, para el fondo de La pregunta. */
+  fondo?: boolean;
+}
+
+const { n, subrayados = [], foco, alt, prioridad = false, fondo = false } = Astro.props;
+const { medicion } = platoDe(Astro.locals, 'Pagina');
+const imagen = fondo ? medicion.fondo : medicion.paginas[String(n)];
+if (!imagen) throw new Error(`la página ${n} no está renderizada en medicion.json`);
+
+const pct = (v: number) => `${(v * 100).toFixed(2)}%`;
+const estilo = ([x, y, w, h]: Caja) =>
+  `left:${pct(x)};top:${pct(y)};width:${pct(w)};height:${pct(h)}`;
+---
+
+<div class:list={['pagina', Astro.props.class]} style={Astro.props.style} data-pagina={n}>
+  <img
+    src={imagen.src}
+    width={imagen.ancho}
+    height={imagen.alto}
+    alt={alt}
+    loading={prioridad || fondo ? 'eager' : 'lazy'}
+    decoding="async"
+    fetchpriority={prioridad ? 'high' : fondo ? 'low' : 'auto'}
+  />
+  {subrayados.map((c, i) => <span class="pagina__subrayado" style={`${estilo(c)};--i:${i}`} />)}
+  {foco && <span class="pagina__foco" style={estilo(foco)} />}
+  <span class="pagina__folio">p. {n}</span>
+</div>
+
+<style>
+  .pagina {
+    position: relative;
+    overflow: hidden;
+    background: white;
+    box-shadow: var(--sombra-folio-fuerte);
+    aspect-ratio: 612 / 792;
+  }
+
+  .pagina img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* Subrayado en bilis: una franja bajo el renglón, no un recuadro. Se dibuja
+     de izquierda a derecha cuando la etapa se activa (ver recorrido.css). */
+  .pagina__subrayado {
+    position: absolute;
+    border-block-end: 0.22em solid var(--color-bilis);
+    background: color-mix(in srgb, var(--color-bilis) 14%, transparent);
+    transform-origin: left center;
+  }
+
+  /* Foco: el párrafo que sirve queda claro y el resto se apaga. */
+  .pagina__foco {
+    position: absolute;
+    outline: 2px solid var(--color-tinta);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 200vmax color-mix(in srgb, var(--color-papel) 78%, transparent);
+  }
+
+  .pagina__folio {
+    position: absolute;
+    inset-block-end: 0.4rem;
+    inset-inline-start: 0.5rem;
+    font-family: var(--fuente-utilidad);
+    font-size: var(--tipo-3xs);
+    background: var(--color-tinta);
+    color: var(--color-papel);
+    padding: 0.1em 0.45em;
+  }
+</style>

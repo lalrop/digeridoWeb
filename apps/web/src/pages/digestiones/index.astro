@@ -4,7 +4,7 @@
  * filtrado estático); por ahora el conteo por tema ya se calcula y se muestra,
  * porque es información útil aunque todavía no sea navegable.
  */
-import TarjetaDigestion from '../../components/TarjetaDigestion.astro';
+import TarjetaPlato from '../../components/TarjetaPlato.astro';
 import Base from '../../layouts/Base.astro';
 import { digestionesPublicas, temasConConteo } from '../../lib/digestiones';
 
@@ -19,7 +19,7 @@ const temas = temasConConteo(digestiones);
   <div class="contenedor cabeza">
     <h1>Digestiones</h1>
     <p class="bajada">
-      Cada pieza toma un documento público y responde qué dice y por qué importa. Una a la vez.
+      Cada plato toma un documento público crudo y responde una sola pregunta. Uno a la vez.
     </p>
 
     {
@@ -40,7 +40,7 @@ const temas = temasConConteo(digestiones);
       digestiones.length > 0 ? (
         <div class="rejilla">
           {digestiones.map((d) => (
-            <TarjetaDigestion digestion={d} />
+            <TarjetaPlato digestion={d} />
           ))}
         </div>
       ) : (

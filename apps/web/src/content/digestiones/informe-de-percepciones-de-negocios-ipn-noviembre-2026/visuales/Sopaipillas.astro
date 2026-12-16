@@ -1,0 +1,101 @@
+---
+/**
+ * Paso 3 · Traspaso parcial: la barra del costo crece con el scroll, la del
+ * precio crece menos, y el espacio entre las dos es lo que se come la empresa.
+ * Es un esquema, sin cifras.
+ */
+---
+
+<div class="sopa">
+  <svg viewBox="0 0 560 330" role="img"
+    aria-label="Esquema sin cifras: el costo sube más que el precio; la diferencia la paga la empresa con su ganancia.">
+    <!-- Carro de sopaipillas -->
+    <g class="sopa__carro" transform="translate(20 120)">
+      <path d="M10 0h120l-12-40H22z" fill="var(--color-bilis)" />
+      <path d="M70 -40v-20" stroke="var(--color-tinta)" stroke-width="4" />
+      <rect x="0" y="0" width="140" height="80" rx="6" fill="var(--color-tinta)" />
+      <text x="70" y="36" text-anchor="middle" class="sopa__letrero">SOPAIPILLAS</text>
+      <circle cx="40" cy="60" r="9" fill="#E8B04A" /><circle cx="70" cy="60" r="9" fill="#E8B04A" /><circle cx="100" cy="60" r="9" fill="#E8B04A" />
+      <circle cx="30" cy="98" r="16" fill="var(--color-papel)" stroke="var(--color-tinta)" stroke-width="5" />
+      <circle cx="112" cy="98" r="16" fill="var(--color-papel)" stroke="var(--color-tinta)" stroke-width="5" />
+    </g>
+
+    <line x1="220" x2="550" y1="290" y2="290" stroke="var(--color-tinta)" stroke-width="2" />
+    <!-- Barras: alto final en --alto; crecen con --progreso -->
+    <g class="sopa__barras">
+      <rect class="sopa__barra sopa__barra--costo" x="240" y="40" width="120" height="250" />
+      <rect class="sopa__hueco" x="400" y="40" width="120" height="110" />
+      <rect class="sopa__barra sopa__barra--precio" x="400" y="150" width="120" height="140" />
+    </g>
+    <text x="300" y="312" text-anchor="middle" class="sopa__rotulo">lo que le subió</text>
+    <text x="460" y="312" text-anchor="middle" class="sopa__rotulo">lo que te cobra</text>
+    <text x="460" y="88" text-anchor="middle" class="sopa__hueco-rotulo">
+      <tspan x="460" dy="0">se lo come</tspan><tspan x="460" dy="18">la empresa</tspan>
+    </text>
+  </svg>
+  <p class="sopa__nota">Esquema, sin cifras.</p>
+</div>
+
+<style>
+  .sopa {
+    width: 100%;
+    max-width: 38rem;
+    display: grid;
+    gap: var(--espacio-xs);
+  }
+
+  svg {
+    width: 100%;
+    height: auto;
+  }
+
+  .sopa__letrero {
+    font-family: var(--fuente-display);
+    font-size: 13px;
+    font-weight: 700;
+    fill: var(--color-papel);
+    letter-spacing: 0.06em;
+  }
+
+  .sopa__rotulo,
+  .sopa__nota {
+    font-family: var(--fuente-utilidad);
+    font-size: 14px;
+    fill: var(--color-tinta);
+    color: var(--color-sello);
+  }
+
+  .sopa__nota {
+    font-size: var(--tipo-3xs);
+  }
+
+  .sopa__barra {
+    transform-box: fill-box;
+    transform-origin: bottom;
+    scale: 1 clamp(0.08, var(--progreso, 1) * 1.6, 1);
+  }
+
+  .sopa__barra--costo {
+    fill: var(--viz-cat-4);
+  }
+
+  .sopa__barra--precio {
+    fill: var(--viz-cat-1);
+  }
+
+  .sopa__hueco {
+    fill: color-mix(in srgb, var(--color-bilis) 30%, transparent);
+    stroke: var(--color-bilis);
+    stroke-width: 2;
+    stroke-dasharray: 6 4;
+    opacity: clamp(0, var(--progreso, 1) * 1.6 - 0.5, 1);
+  }
+
+  .sopa__hueco-rotulo {
+    font-family: var(--fuente-utilidad);
+    font-size: 14px;
+    font-weight: 700;
+    fill: var(--color-bilis);
+    opacity: clamp(0, var(--progreso, 1) * 1.6 - 0.5, 1);
+  }
+</style>

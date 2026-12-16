@@ -1,0 +1,160 @@
+---
+/**
+ * Etapa 6 · La etiqueta. Cae el último sello y queda la etiqueta del plato:
+ * el original al lado del artículo, medidos con los mismos instrumentos.
+ *
+ * Es una tabla HTML real (la leen los lectores de pantalla). Los números
+ * cuentan hacia arriba al llegar, si hay movimiento; sin él, ya están.
+ */
+import CitaFuente from '@digerido/kit/ui/CitaFuente.svelte';
+import Descarga from '@digerido/kit/ui/Descarga.svelte';
+import { fechaISO, formatoFecha, numero } from '@digerido/kit/utils';
+
+import { medirDataset } from '../../lib/digestiones';
+import { platoDe } from './contexto';
+import Etapa from './Etapa.astro';
+
+const { digestion, medicion, digerido } = platoDe(Astro.locals, 'Etiqueta');
+const d = digestion.data;
+const umbral = Object.fromEntries(medicion.sellos.map((s) => [s.id, s.umbral]));
+const activos = medicion.sellos.filter((s) => s.activo);
+
+// El digerido se mide con las mismas reglas: si mereciera un sello, la
+// etiqueta lo dice. No se escribe "Ninguno" a mano.
+const sellosDigerido = [
+  digerido.siglasSinDefinir >= (umbral.siglas ?? Infinity) && 'ALTO EN SIGLAS',
+  digerido.legibilidad < (umbral.jerga ?? -Infinity) && 'ALTO EN JERGA',
+  digerido.minutos > (umbral.paginas ?? Infinity) && 'ALTO EN PÁGINAS',
+].filter(Boolean);
+
+const filas = [
+  {
+    fila: 'Tiempo de lectura',
+    original: medicion.minutosOriginal,
+    digerido: digerido.minutos,
+    unidad: 'min',
+  },
+  {
+    fila: 'Páginas',
+    original: medicion.paginasOriginal,
+    digerido: digerido.pantallas,
+    unidad: '',
+    unidadDigerido: 'pantallas',
+  },
+  {
+    fila: 'Siglas sin definir',
+    original: medicion.siglasSinDefinir.length,
+    digerido: digerido.siglasSinDefinir,
+    unidad: '',
+  },
+  {
+    fila: 'Legibilidad (0 a 100)',
+    original: medicion.legibilidadOriginal,
+    digerido: digerido.legibilidad,
+    unidad: '',
+  },
+];
+---
+
+<Etapa id="etiqueta" centrada>
+  <div slot="escena" class="etiqueta__escena">
+    <table class="etiqueta">
+      <caption>
+        <span class="etiqueta__marca">Etiqueta del plato</span>
+        <span class="etiqueta__sub">{d.fuente.titulo}</span>
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">Por porción</th>
+          <th scope="col">Original</th>
+          <th scope="col">Digerido</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          filas.map((f, i) => (
+            <tr style={`--i:${i}`}>
+              <th scope="row">{f.fila}</th>
+              <td>
+                <span class="cuenta" data-hasta={f.original}>
+                  {numero(f.original)}
+                </span>
+                {f.unidad && ` ${f.unidad}`}
+              </td>
+              <td>
+                <span class="cuenta" data-hasta={f.digerido}>
+                  {numero(f.digerido)}
+                </span>
+                {` ${f.unidadDigerido ?? f.unidad}`}
+              </td>
+            </tr>
+          ))
+        }
+        <tr style={`--i:${filas.length}`}>
+          <th scope="row">Sellos</th>
+          <td>
+            {
+              activos.length === 0 ? (
+                'Ninguno'
+              ) : (
+                <ul class="etiqueta__sellos">
+                  {activos.map((s) => (
+                    <li title={s.detalle}>
+                      <s>{s.texto}</s>
+                    </li>
+                  ))}
+                </ul>
+              )
+            }
+          </td>
+          <td>{sellosDigerido.length === 0 ? 'Ninguno' : sellosDigerido.join(', ')}</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="etiqueta__nota">
+      Las dos columnas se miden con los mismos instrumentos: palabras a 200 por minuto,
+      siglas que el texto no define y el índice Fernández-Huerta corregido. La legibilidad del
+      original se mide solo sobre la prosa del informe ({numero(medicion.legibilidad.palabras)} palabras).
+    </p>
+  </div>
+
+  <slot />
+
+  <div class="etiqueta__fuente">
+    <h3>El original</h3>
+    <CitaFuente {...d.fuente} />
+  </div>
+
+  {
+    d.datasets.length > 0 && (
+      <div class="etiqueta__datos">
+        <h3>Los datos</h3>
+        <div class="pila">
+          {d.datasets.map((ds) => (
+            <Descarga {...medirDataset(ds)} />
+          ))}
+        </div>
+      </div>
+    )
+  }
+
+  {
+    d.correcciones.length > 0 && (
+      <div class="etiqueta__correcciones">
+        <h3>Correcciones</h3>
+        <ul>
+          {d.correcciones.map((c) => (
+            <li>
+              <time datetime={fechaISO(c.fecha)}>{formatoFecha(c.fecha)}</time> {c.descripcion}
+            </li>
+          ))}
+        </ul>
+      </div>
+    )
+  }
+
+  <p class="etiqueta__metodo">
+    Cómo se miden los sellos y qué política editorial sigue el sitio está en{' '}
+    <a href="/metodo/">Método</a>.
+  </p>
+</Etapa>

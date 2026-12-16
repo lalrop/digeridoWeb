@@ -86,7 +86,9 @@ export function frases(texto: string): string[] {
     .replace(/\b([A-ZÁÉÍÓÚ])\./g, '$1 ');
 
   return protegido
-    .split(/[.!?;]+[\s"'»)\]]*|\n{2,}/)
+    // El signo corta solo si le sigue un blanco, un cierre o el final:
+    // "coleccion.bcentral.cl" u "Oct.26" no son tres frases.
+    .split(/[.!?;]+(?:[\s"'»)\]]+|$)|\n{2,}/)
     // Los fragmentos solo se usan para CONTAR frases; no hace falta deshacer
     // las protecciones de arriba.
     .map((f) => f.trim())
@@ -106,16 +108,21 @@ export interface Legibilidad {
 }
 
 /**
- * Fernández-Huerta (1959), en la forma implementada de facto:
+ * Índice Fernández-Huerta en su versión CORREGIDA, sin recortar:
  *
  *   L = 206,84 − 60 · (sílabas/palabra) − 1,02 · (palabras/frase)
  *
- * La literatura cita también una variante con "frases por cada 100 palabras";
- * las dos circulan como "Fernández-Huerta". Se usa la de arriba porque es la
- * que implementan las herramientas con que un lector podría contrastar la
- * cifra. Se recorta a 0–100: el crudo puede pasarse por ambos lados y una
- * etiqueta que dice "−12 / 100" no comunica nada.
+ * La versión que más circula resta 1,02 por cada FRASE CADA 100 PALABRAS. Es
+ * una errata conocida (el signo queda al revés): con ella, acortar oraciones
+ * baja el índice y un informe del Banco Central sale "bastante fácil" (70,5 en
+ * el IPN de noviembre 2026), así que ALTO EN JERGA no aparecería casi nunca.
+ * Gemelo exacto de `fernandez_huerta` en `pipelines/_common/legibilidad.py`.
  */
+export function fernandezHuerta(silabasPorPalabra: number, palabrasPorFrase: number): number {
+  return 206.84 - 60 * silabasPorPalabra - 1.02 * palabrasPorFrase;
+}
+
+/** Fernández-Huerta corregido, recortado a 0–100: "−12 / 100" no comunica nada. */
 export function legibilidad(texto: string): Legibilidad {
   const ws = palabras(texto);
   const fs = frases(texto);
@@ -130,7 +137,7 @@ export function legibilidad(texto: string): Legibilidad {
   const silabas = ws.reduce((acc, w) => acc + contarSilabas(w), 0);
   const silabasPorPalabra = silabas / ws.length;
   const palabrasPorFrase = ws.length / fs.length;
-  const crudo = 206.84 - 60 * silabasPorPalabra - 1.02 * palabrasPorFrase;
+  const crudo = fernandezHuerta(silabasPorPalabra, palabrasPorFrase);
   const indice = Math.round(Math.min(100, Math.max(0, crudo)));
 
   return {
@@ -162,16 +169,6 @@ export interface Siglas {
   sinDefinir: number;
   total: number;
 }
-
-/**
- * Siglas frecuentes del Estado chileno que un lector general reconoce sin
- * glosario. No cuentan como "sin definir": inflar la cifra con IVA y RUT
- * convierte la etiqueta en un chiste interno.
- */
-const SIGLAS_CONOCIDAS = new Set([
-  'IVA', 'RUT', 'PIB', 'UF', 'UTM', 'IPC', 'AFP', 'INE', 'SII', 'ONU',
-  'OCDE', 'PDI', 'IPSA', 'CAE', 'FONASA', 'ISAPRE', 'DIPRES', 'MOP',
-]);
 
 /**
  * Palabras de función que en un título en mayúsculas se ven como siglas de dos
@@ -219,6 +216,10 @@ function rangosDeTitulo(texto: string): Array<[number, number]> {
  * dos convenciones editoriales: "Dirección de Presupuestos (DIPRES)" o
  * "DIPRES (Dirección de Presupuestos)".
  *
+ * Una sigla conocida (IPC, PIB, IVA) también cuenta si el documento no la
+ * define: la guía mide lo que el documento explica, no lo que el lector
+ * probablemente sabe.
+ *
  * Es una heurística, y lo dice: sirve para poner un número comparable en la
  * etiqueta, no para auditar el glosario de un documento.
  */
@@ -227,8 +228,10 @@ export function detectarSiglas(texto: string): Siglas {
   const enTitulo = (i: number) => titulos.some(([a, b]) => i >= a && i < b);
 
   const conteo = new Map<string, number>();
-  // 2+ mayúsculas seguidas, con dígitos opcionales.
-  for (const m of texto.matchAll(/\b([A-ZÁÉÍÓÚÑ]{2,}[0-9]*)\b/g)) {
+  // 2 a 6 mayúsculas seguidas (la regla de la guía), con dígitos opcionales:
+  // "NOVIEMBRE" suelto en un encabezado es una palabra, no una sigla.
+  // Las cifras pegadas no son parte de la sigla: "UF6.000" es la UF.
+  for (const m of texto.matchAll(/\b([A-ZÁÉÍÓÚÑ]{2,6})(?![A-Za-zÁÉÍÓÚÑáéíóúñ])/g)) {
     const s = m[1]!;
     if (/^[IVXLCDM]+$/.test(s)) continue; // III, XIV: numeración, no sigla
     if (NO_SIGLAS.has(s)) continue; // DE, LA, POR… en un título
@@ -241,7 +244,6 @@ export function detectarSiglas(texto: string): Siglas {
   const encontradas = [...conteo.entries()].map(([sigla, veces]) => {
     const esc = sigla.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const definida =
-      SIGLAS_CONOCIDAS.has(sigla) ||
       // "… palabras (SIGLA)"
       new RegExp(`\\p{L}[\\p{L}\\s,'’-]{3,}\\(\\s*${esc}\\s*\\)`, 'u').test(texto) ||
       // "SIGLA (palabras)"

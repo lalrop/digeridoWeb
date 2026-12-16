@@ -1,0 +1,24 @@
+---
+/**
+ * Termómetro de cocción: una barra fina que avanza de "crudo" a "listo" y
+ * marca la etapa actual. También es la navegación entre etapas.
+ */
+import { ETAPAS, NOMBRE_ETAPA } from '../../lib/etapas';
+---
+
+<nav class="termometro" aria-label="Etapas del recorrido">
+  <div class="termometro__tubo" aria-hidden="true">
+    <div class="termometro__mercurio"></div>
+  </div>
+  <span class="termometro__extremo termometro__extremo--crudo" aria-hidden="true">crudo</span>
+  <ol>
+    {
+      ETAPAS.map((e) => (
+        <li data-etapa={e}>
+          <a href={`#etapa-${e}`}>{NOMBRE_ETAPA[e]}</a>
+        </li>
+      ))
+    }
+  </ol>
+  <span class="termometro__extremo termometro__extremo--listo" aria-hidden="true">listo</span>
+</nav>

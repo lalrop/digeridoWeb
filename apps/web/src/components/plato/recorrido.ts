@@ -1,0 +1,150 @@
+/**
+ * El movimiento del recorrido "del crudo al plato", en un solo script.
+ *
+ * Sin este script, o con `prefers-reduced-motion`, el artículo se lee entero:
+ * cada etapa es un bloque quieto, los visuales van sobre su texto y los sellos
+ * quedan tachados en la etiqueta. Con él (`data-modo="vivo"`):
+ *
+ * - Cada etapa pega su escena (sticky) y el texto pasa al lado o por debajo.
+ * - Los visuales de cada `<Paso>` se mudan al panel pegado de su etapa y se
+ *   muestran de a uno.
+ * - `.plato[data-etapa]` dice la etapa actual; el termómetro y los sellos la
+ *   leen desde CSS.
+ * - Cada sello cae cuando termina la etapa que lo resuelve, y vuelve a su
+ *   lugar si el lector sube.
+ * - Los números de la etiqueta cuentan hacia arriba la primera vez.
+ *
+ * No usa scrollama ni un motor de animación: un solo `scroll` con
+ * `requestAnimationFrame` y transiciones CSS.
+ */
+const ETAPAS = ['pregunta', 'crudo', 'picar', 'cocinar', 'emplatar', 'etiqueta'] as const;
+
+/** Línea de disparo: una etapa o paso se activa cuando su borde superior la cruza. */
+const DISPARO = 0.55;
+
+const limitar = (v: number) => Math.min(1, Math.max(0, v));
+
+export function iniciarRecorrido(elemento: HTMLElement | null): void {
+  if (!elemento) return;
+  const raiz: HTMLElement = elemento;
+  const reducido = matchMedia('(prefers-reduced-motion: reduce)');
+  if (reducido.matches) return;
+
+  const etapas = [...raiz.querySelectorAll<HTMLElement>('[data-etapa-id]')];
+  const sellos = [...raiz.querySelectorAll<HTMLElement>('.sello')];
+
+  // Los visuales de cada paso se mudan al panel pegado de su etapa.
+  for (const etapa of etapas) {
+    // El panel puede ser la escena misma o un contenedor marcado dentro de ella.
+    const marco = etapa.querySelector<HTMLElement>(':scope > .etapa__escena');
+    const escena = marco?.querySelector<HTMLElement>('[data-panel]') ?? marco;
+    const pasos = [...etapa.querySelectorAll<HTMLElement>(':scope > .etapa__texto > .paso')];
+    if (import.meta.env.DEV && pasos.length > 6) {
+      console.warn(`[recorrido] ${etapa.dataset.etapaId}: ${pasos.length} pasos; la guía fija 6.`);
+    }
+    pasos.forEach((paso, i) => {
+      const visual = paso.querySelector<HTMLElement>(':scope > .paso__visual');
+      if (visual && escena) {
+        visual.dataset.paso = String(i);
+        escena.append(visual);
+      }
+    });
+  }
+
+  raiz.dataset.modo = 'vivo';
+
+  let etapaActual = -1;
+  let contado = false;
+  let pendiente = false;
+
+  function actualizar() {
+    pendiente = false;
+    const alto = innerHeight;
+    const linea = alto * DISPARO;
+
+    // Etapa activa: la última cuyo borde superior ya cruzó la línea.
+    let indice = 0;
+    etapas.forEach((e, i) => {
+      if (e.getBoundingClientRect().top <= linea) indice = i;
+    });
+    const etapa = etapas[indice];
+    if (!etapa) return;
+    const caja = etapa.getBoundingClientRect();
+    const progresoEtapa = limitar((linea - caja.top) / Math.max(caja.height, 1));
+
+    // Paso activo dentro de la etapa, y su progreso 0–1 (para dibujar líneas
+    // al ritmo del scroll).
+    const pasos = [...etapa.querySelectorAll<HTMLElement>(':scope > .etapa__texto > .paso')];
+    let paso = 0;
+    let progresoPaso = 0;
+    pasos.forEach((p, i) => {
+      const r = p.getBoundingClientRect();
+      if (r.top <= linea) {
+        paso = i;
+        progresoPaso = limitar((linea - r.top) / Math.max(r.height, 1));
+      }
+    });
+
+    for (const e of etapas) e.classList.toggle('activa', e === etapa);
+    etapa.dataset.paso = String(paso);
+    etapa.style.setProperty('--progreso', progresoPaso.toFixed(3));
+    for (const v of etapa.querySelectorAll<HTMLElement>('.paso__visual')) {
+      v.classList.toggle('activo', v.dataset.paso === String(paso));
+    }
+
+    const id = ETAPAS[indice] ?? 'pregunta';
+    if (indice !== etapaActual) {
+      etapaActual = indice;
+      raiz.dataset.etapa = id;
+    }
+    raiz.style.setProperty(
+      '--coccion',
+      ((indice + progresoEtapa) / ETAPAS.length).toFixed(3),
+    );
+
+    // Un sello cae cuando termina su etapa; el de la etiqueta, al llegar a ella.
+    for (const s of sellos) {
+      const cae = ETAPAS.indexOf(s.dataset.caeEn as (typeof ETAPAS)[number]);
+      const ultima = cae === ETAPAS.length - 1;
+      s.classList.toggle('caido', ultima ? indice >= cae : indice > cae);
+    }
+
+    if (id === 'etiqueta' && !contado) {
+      contado = true;
+      contar(raiz);
+    }
+  }
+
+  const programar = () => {
+    if (!pendiente) {
+      pendiente = true;
+      requestAnimationFrame(actualizar);
+    }
+  };
+  addEventListener('scroll', programar, { passive: true });
+  addEventListener('resize', programar);
+  actualizar();
+
+  // Si el lector activa movimiento reducido con la página abierta, todo vuelve
+  // a quedar quieto.
+  reducido.addEventListener('change', () => {
+    if (reducido.matches) location.reload();
+  });
+}
+
+/** Los números de la etiqueta cuentan desde 0 hasta su valor. */
+function contar(raiz: HTMLElement) {
+  const cuentas = [...raiz.querySelectorAll<HTMLElement>('.cuenta[data-hasta]')];
+  const inicio = performance.now();
+  const duracion = 1100;
+  const formato = new Intl.NumberFormat('es-CL');
+  function cuadro(ahora: number) {
+    const t = limitar((ahora - inicio) / duracion);
+    const suave = 1 - (1 - t) ** 3;
+    for (const c of cuentas) {
+      c.textContent = formato.format(Math.round(Number(c.dataset.hasta) * suave));
+    }
+    if (t < 1) requestAnimationFrame(cuadro);
+  }
+  requestAnimationFrame(cuadro);
+}

@@ -1,0 +1,203 @@
+---
+# La pregunta de una persona, en palabras de la calle. Es el título.
+pregunta: '¿Por qué todo sigue subiendo si las tiendas venden poco?'
+# La respuesta en UNA frase: el plato servido. Sin las dos, el build falla.
+respuesta: 'Porque a las empresas les suben el combustible y los sueldos y te cobran solo una parte: el resto se lo comen ellas, y no esperan que esto cambie pronto.'
+fecha: 2026-12-16
+temas: ['economia']
+fuente:
+  titulo: 'Informe de Percepciones de Negocios, noviembre 2026'
+  organismo: 'Banco Central de Chile'
+  # Pendiente: la URL directa del PDF en bcentral.cl. El archivo se subió a
+  # mano porque bcentral.cl bloquea las descargas automáticas.
+  url: 'https://www.bcentral.cl/'
+  # Metadatos del PDF (ModDate 2026-11-04).
+  fechaPublicacion: 2026-11-04
+  fechaDescarga: 2026-12-16
+  # Lo registra 00_registrar.py; si el PDF cambia, el pipeline avisa.
+  sha256: '713181d517d301a75d5bd4f1c0e09a31ab2cfc9ea8f41dbfd309f9681d8e8775'
+  paginas: 41
+  formato: 'pdf'
+  # La p. 7 del informe impreso es la p. 9 del PDF.
+  desfasePaginas: 2
+# Lo que se muestra en El crudo. Las páginas son las del informe impreso; el
+# pipeline encuentra las cajas de cada término y las escribe en medicion.json.
+crudo:
+  pagina: 7
+  terminos:
+    - 'traspaso de costos a precios finales'
+    - 'absorción vía márgenes'
+    - 'índice de difusión'
+# Los trozos del informe que sirven para la pregunta (etapa Picar).
+picar:
+  parrafos:
+    - { pagina: 6, inicio: 'La percepción sobre los costos permanece', fin: 'preocupación por el valor del dólar.' }
+    - { pagina: 7, inicio: 'En este contexto, hay empresas que relatan', fin: 'sostener o mejorar los márgenes.' }
+    - { pagina: 8, inicio: 'Las expectativas de costos para los próximos', fin: 'se mantendría limitado.' }
+    - { pagina: 22, inicio: 'Las expectativas de inflación a doce meses de la', fin: 'combustibles de septiembre y octubre.' }
+  ingredientes:
+    - 'combustibles'
+    - 'cotización previsional'
+    - 'índice de difusión'
+    - 'traspaso'
+    - 'márgenes'
+    - 'expectativas de inflación'
+analogias:
+  - termino: 'Costos que arrastra el combustible'
+    explicacion: 'El petróleo está en el transporte, los fertilizantes y los insumos.'
+    cocina: 'El gas de la cocina: no aparece en el plato, pero está en todo lo que pasó por el fuego.'
+  - termino: 'Índice de difusión'
+    explicacion: 'Cuántas empresas dicen «subió» contra cuántas dicen «bajó». En 50 hay empate.'
+    cocina: 'Preguntar en la once si el pan de la esquina está más caro que el mes pasado.'
+    seRompe: 'No dice cuánto subió, solo para qué lado se inclina la mesa.'
+  - termino: 'Traspaso parcial y absorción vía márgenes'
+    explicacion: 'Suben el precio menos de lo que les subió el costo y pagan la diferencia con su ganancia.'
+    cocina: 'La señora de las sopaipillas que no puede cobrar mucho más.'
+datasets:
+  - nombre: 'Costos, precios y márgenes de las empresas (índice de difusión)'
+    archivo: 'informe-de-percepciones-de-negocios-ipn-noviembre-2026/costos-precios-margenes.csv'
+    descripcion: 'Gráfico 3 del informe, trimestral 2021-2026. Valores leídos de los vectores del PDF, con una precisión de ±0,5 puntos.'
+  - nombre: 'Preocupaciones de las empresas para los próximos doce meses'
+    archivo: 'informe-de-percepciones-de-negocios-ipn-noviembre-2026/preocupaciones.csv'
+    descripcion: 'Gráfico 8 del informe: porcentaje de empresas «muy preocupadas», julio y octubre 2026.'
+  - nombre: 'Expectativas de inflación a doce meses (media y mediana)'
+    archivo: 'informe-de-percepciones-de-negocios-ipn-noviembre-2026/expectativas-inflacion.csv'
+    descripcion: 'Gráfico 24 del informe, mensual 2023-2026, Encuesta de Determinantes y Expectativas de Precios.'
+estado: 'publicada'
+limitaciones:
+  - 'Responde una sola pregunta: deja fuera empleo, crédito, inversión y el detalle por zona del informe.'
+  - 'Las cifras de los gráficos se leyeron de los vectores del PDF, no de la planilla del Banco Central; pueden diferir en medio punto.'
+  - 'El ejemplo de $100.000 usa la mediana de lo que esperan las empresas, no un pronóstico del Banco Central.'
+---
+
+import {
+  Pregunta,
+  Crudo,
+  Picar,
+  Cocinar,
+  Paso,
+  Analogia,
+  Emplatar,
+  Pag,
+} from '../../../components/plato';
+import Olla from './visuales/Olla.astro';
+import Preocupaciones from './visuales/Preocupaciones.astro';
+import CostosPreciosMargenes from './visuales/CostosPreciosMargenes.astro';
+import Sopaipillas from './visuales/Sopaipillas.astro';
+import DosLados from './visuales/DosLados.astro';
+import Expectativas from './visuales/Expectativas.astro';
+import Carros from './visuales/Carros.astro';
+
+<Pregunta>
+  El Banco Central le pregunta cada tres meses a las empresas cómo les va <Pag n={2} />. En
+  noviembre, 867 empresas contestaron su encuesta y 37 gerentes conversaron con su equipo <Pag
+  n={[25, 30, 34]} />. Lo que contaron explica por qué la feria sale más cara aunque los locales
+  estén vacíos.
+</Pregunta>
+
+<Crudo>
+  Así llega el original: un informe de 41 páginas con 27 gráficos. Leerlo entero toma cerca de una
+  hora. Y no está escrito para ti: habla de «absorción vía márgenes» y de «índices de difusión».
+</Crudo>
+
+<Picar>
+  <Paso>
+    Para tu pregunta sirven cuatro trozos del informe. Qué les sube a las empresas, cuánto de eso
+    te cobran, qué esperan y qué creen que pasará con los precios <Pag n={[6, 7, 8, 22]} />.
+  </Paso>
+  <Paso>
+    Lo demás, como el crédito, la inversión o el detalle por zona, queda para otros artículos.
+    Nos quedamos con seis ingredientes.
+  </Paso>
+</Picar>
+
+<Cocinar>
+  <Paso titulo="Lo que les sube a las empresas" termino="combustibles">
+    <Fragment slot="visual">
+      <Olla />
+      <Preocupaciones />
+    </Fragment>
+
+    A las empresas les sigue subiendo casi todo lo que necesitan para funcionar. El primero de la
+    lista es el combustible, por el conflicto en Medio Oriente que se ha alargado <Pag n={[3, 8]} />.
+    Es lo que más les preocupa: encabeza la lista de inquietudes para el próximo año <Pag n={11} />.
+
+    <Analogia indice={0} />
+
+    Por eso sube el diésel, pero también los fletes, los fertilizantes y, por el transporte, las
+    carnes, frutas y verduras <Pag n={6} />. Un gerente lo resume así: «Cuando suben los
+    combustibles, sube todo» <Pag n={7} />.
+
+    Y tener trabajadores también sale más caro. Las empresas lo atribuyen al aumento de la
+    cotización previsional desde agosto y a la jornada laboral más corta <Pag n={6} />.
+  </Paso>
+
+  <Paso titulo="Cómo leer el gráfico" termino="índice de difusión">
+    <Fragment slot="visual">
+      <CostosPreciosMargenes />
+    </Fragment>
+
+    El Banco Central no mide cuánto subieron los costos, sino hacia dónde se inclinan las
+    respuestas. Si más empresas dicen «subió» que «bajó», el índice pasa de 50. En 50 hay empate
+    <Pag n={5} />.
+
+    <Analogia indice={1} />
+
+    Con esa regla, el gráfico dice todo. Los costos llevan años sobre 50, los precios de venta
+    rondan el empate y las ganancias están bajo 50 <Pag n={7} />.
+  </Paso>
+
+  <Paso titulo="Por qué no te cobran todo" termino="absorción vía márgenes">
+    <Fragment slot="visual">
+      <Sopaipillas />
+    </Fragment>
+
+    Cuando una empresa sube su precio para cubrir lo que le subió a ella, eso se llama traspasar
+    el costo. Hoy lo hacen solo en parte, porque la venta está débil y la competencia es dura
+    <Pag n={7} />.
+
+    <Analogia indice={2} />
+
+    Así que sube un poco y el resto lo pone de su bolsillo. Eso es lo que el informe llama
+    «absorción vía márgenes». Según las empresas, es su principal estrategia <Pag n={7} />.
+  </Paso>
+
+  <Paso titulo="Dónde lo notas tú" termino="traspaso">
+    <Fragment slot="visual">
+      <DosLados />
+    </Fragment>
+
+    La parte que sí te traspasan aparece en lugares concretos. Algunos restaurantes subieron
+    precios por el alza de los alimentos. El comercio lo hizo en productos que se distinguen de la
+    competencia <Pag n={7} />. En lo demás, los precios se mantienen y abundan los descuentos para
+    no vender menos <Pag n={7} />.
+
+    Por eso la sensación es rara. Tú ves alzas en la feria y en el restaurante. El gerente ve cómo
+    se achica lo que gana por venta. Las dos cosas son ciertas al mismo tiempo.
+  </Paso>
+
+  <Paso titulo="Lo que viene" termino="expectativas de inflación">
+    <Fragment slot="visual">
+      <Expectativas />
+    </Fragment>
+
+    Las empresas no esperan alivio pronto. Creen que sus costos seguirán altos y que podrán
+    traspasar poco a precios. El conflicto en Medio Oriente seguiría empujando el petróleo
+    <Pag n={8} />.
+
+    La respuesta del medio en la encuesta de precios, la mediana, es una inflación de 4,0% en los
+    próximos doce meses <Pag n={22} />. Para el año siguiente es 3,5% <Pag n={23} />. Y la mitad
+    de las empresas cree que la inflación tardará más de dos años en volver a lo normal
+    <Pag n={23} />.
+  </Paso>
+</Cocinar>
+
+<Emplatar>
+  <Fragment slot="visual">
+    <Carros />
+  </Fragment>
+
+  Si las empresas aciertan, una compra que hoy te cuesta $100.000 costaría unos $104.000 en un
+  año. Es lo que espera la empresa del medio en la encuesta, no un pronóstico del Banco Central
+  <Pag n={[2, 22]} />.
+</Emplatar>

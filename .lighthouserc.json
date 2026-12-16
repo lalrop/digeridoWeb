@@ -7,7 +7,7 @@
     "El throttling simula 4G: sin eso, un LCP medido en el runner de CI (que",
     "sirve desde localhost sin latencia) da 200 ms y el presupuesto no",
     "significa nada.",
-    "Las piezas de andamiaje (ejemplo-*) no se construyen en produccion, asi que no figuran aca. Cuando exista la primera digestion real hay que agregar su URL: es la pagina con isla hidratada, y la unica donde LCP y CLS se ponen a prueba.",
+    "Cada articulo publicado entra aca: es la pagina con scroll, imagenes del original y visuales, y la unica donde LCP y CLS se ponen a prueba.",
     "",
     "Las fuentes de marca no viajan en el repo, asi que en CI estas dos auditorias (font-display, preload-fonts) miden un sitio sin ellas: van apagadas."
   ],
@@ -16,6 +16,7 @@
       "staticDistDir": "apps/web/dist",
       "url": [
         "http://localhost/index.html",
+        "http://localhost/digestiones/informe-de-percepciones-de-negocios-ipn-noviembre-2026/index.html",
         "http://localhost/digestiones/index.html",
         "http://localhost/metodo/index.html",
         "http://localhost/datos/index.html"

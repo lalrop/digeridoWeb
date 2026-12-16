@@ -8,19 +8,17 @@ version = "0.1.0"
 description = "Pipelines de datos de digerido: descargar, extraer, limpiar, validar, publicar."
 requires-python = ">=3.11"
 
-# Fase 0 deliberadamente sin dependencias: los módulos comunes (legibilidad,
-# descarga, invariantes, publicar) usan solo la biblioteca estándar, así que el
-# esqueleto corre en cualquier Python 3.11+ sin instalar nada.
+# PyYAML es la única dependencia base: el frontmatter del artículo es la fuente
+# de verdad de la fuente (URL, hash) y de qué buscar en el PDF, y lo leen tanto
+# el pipeline como el chequeo semanal de hashes.
 #
-# Las herramientas pesadas entran cuando la primera digestión real las necesite:
-#   pdfplumber, camelot-py  → extracción de PDF (§7)
-#   polars                  → limpieza de datasets grandes
-#   pyarrow                 → salida Parquet para DuckDB-WASM
-dependencies = []
+# Lo pesado va en extras: `pdf` para extraer y renderizar páginas (más
+# `pdftoppm` de poppler-utils en el sistema), `datos` para datasets grandes.
+dependencies = ["pyyaml>=6.0"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0", "ruff>=0.6"]
-pdf = ["pdfplumber>=0.11"]
+pdf = ["pdfplumber>=0.11", "pillow>=11.0"]
 datos = ["polars>=1.0", "pyarrow>=17.0"]
 
 [tool.setuptools.packages.find]

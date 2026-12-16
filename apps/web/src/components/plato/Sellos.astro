@@ -1,0 +1,46 @@
+---
+/**
+ * Los sellos negros: octágono negro, texto blanco, como los del etiquetado de
+ * alimentos. Solo aparecen los que el pipeline midió como activos.
+ *
+ * Entran en El crudo con un golpe y se quedan en una esquina mientras dura el
+ * recorrido; cada uno cae cuando termina la etapa que lo resuelve. Cada sello
+ * es un botón: al tocarlo muestra la cifra real.
+ *
+ * Con movimiento reducido no caen: quedan tachados al resolverse.
+ */
+import { NOMBRE_ETAPA } from '../../lib/etapas';
+import { platoDe } from './contexto';
+
+const { medicion } = platoDe(Astro.locals, 'Sellos');
+const activos = medicion.sellos.filter((s) => s.activo);
+---
+
+{
+  activos.length > 0 && (
+    <div class="sellos" role="group" aria-label="Sellos del documento original">
+      {activos.map((s, i) => (
+        <div class="sello" data-sello={s.id} data-cae-en={s.caeEn} style={`--i:${i}`}>
+          <button
+            type="button"
+            class="sello__cara"
+            popovertarget={`sello-${s.id}`}
+            aria-label={`${s.texto}: ${s.detalle}. Cae en ${NOMBRE_ETAPA[s.caeEn]}.`}
+          >
+            <span>{s.texto.replace('ALTO EN ', 'ALTO EN\n')}</span>
+          </button>
+          <div class="sello__cifra" id={`sello-${s.id}`} popover>
+            <strong>{s.texto}</strong>
+            <span>{s.detalle}</span>
+            <span class="sello__regla">
+              Aparece con {s.id === 'jerga' ? 'menos de' : s.id === 'paginas' ? 'más de' : ''}{' '}
+              {s.umbral}
+              {s.id === 'paginas' ? ' minutos' : s.id === 'jerga' ? ' de 100' : ' o más'}.
+              Cae en {NOMBRE_ETAPA[s.caeEn]}.
+            </span>
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}

@@ -6,7 +6,7 @@
  * que esto es una publicación. La home de una publicación tiene una pieza
  * arriba, no doce iguales.
  */
-import TarjetaDigestion from '../components/TarjetaDigestion.astro';
+import TarjetaPlato from '../components/TarjetaPlato.astro';
 import Base from '../layouts/Base.astro';
 import { destacada, digestionesPublicas } from '../lib/digestiones';
 
@@ -36,8 +36,8 @@ const resto = digestiones.filter((d) => d.id !== principal?.id);
           El problema no es la disponibilidad. Es la <strong>digestibilidad</strong>.
         </p>
         <p class="tesis__cierre">
-          <strong>digerido</strong> toma un documento público a la vez y responde una sola
-          pregunta: <em>¿qué dice realmente y por qué debería importarme?</em>
+          <strong>digerido</strong> toma un documento público, crudo, y lo cocina hasta que
+          responde <em>una sola pregunta</em>. Del crudo al plato, con la etiqueta a la vista.
         </p>
       </div>
     </div>
@@ -48,7 +48,7 @@ const resto = digestiones.filter((d) => d.id !== principal?.id);
       <section class="destacada">
         <div class="contenedor">
           <h2 class="versalita rotulo">Última digestión</h2>
-          <TarjetaDigestion digestion={principal} destacada />
+          <TarjetaPlato digestion={principal} destacada />
         </div>
       </section>
     )
@@ -61,7 +61,7 @@ const resto = digestiones.filter((d) => d.id !== principal?.id);
           <h2 class="versalita rotulo">Anteriores</h2>
           <div class="rejilla">
             {resto.map((d) => (
-              <TarjetaDigestion digestion={d} />
+              <TarjetaPlato digestion={d} />
             ))}
           </div>
         </div>
@@ -74,8 +74,7 @@ const resto = digestiones.filter((d) => d.id !== principal?.id);
       <section class="vacio">
         <div class="contenedor--angosto">
           <p class="utilidad">
-            Todavía no hay digestiones publicadas. La Fase 1 del proyecto produce una sola pieza,
-            terminada y compartible sin disculpas — antes que seis a medias.
+            Todavía no hay platos servidos.
           </p>
         </div>
       </section>

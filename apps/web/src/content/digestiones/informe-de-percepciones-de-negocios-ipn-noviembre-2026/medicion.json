@@ -1,0 +1,1305 @@
+{
+  "generado": "pipelines/informe-de-percepciones-de-negocios-ipn-noviembre-2026",
+  "sha256": "713181d517d301a75d5bd4f1c0e09a31ab2cfc9ea8f41dbfd309f9681d8e8775",
+  "sellos": [
+    {
+      "id": "siglas",
+      "texto": "ALTO EN SIGLAS",
+      "valor": 4,
+      "umbral": 10,
+      "activo": false,
+      "caeEn": "picar",
+      "detalle": "4 siglas sin definir"
+    },
+    {
+      "id": "jerga",
+      "texto": "ALTO EN JERGA",
+      "valor": 51,
+      "umbral": 50,
+      "activo": false,
+      "caeEn": "cocinar",
+      "detalle": "legibilidad 51 de 100"
+    },
+    {
+      "id": "paginas",
+      "texto": "ALTO EN PÁGINAS",
+      "valor": 54,
+      "umbral": 45,
+      "activo": true,
+      "caeEn": "etiqueta",
+      "detalle": "54 minutos de lectura"
+    },
+    {
+      "id": "remisiones",
+      "texto": "ALTO EN REMISIONES",
+      "valor": 2,
+      "umbral": 10,
+      "activo": false,
+      "caeEn": "cocinar",
+      "detalle": "2 remisiones a otras normas"
+    }
+  ],
+  "paginasOriginal": 41,
+  "palabrasOriginal": 10852,
+  "minutosOriginal": 54,
+  "legibilidadOriginal": 51,
+  "legibilidad": {
+    "indice": 51,
+    "nivel": "bastante difícil",
+    "palabras": 7214,
+    "frases": 305,
+    "silabas": 15888,
+    "silabasPorPalabra": 2.202,
+    "palabrasPorFrase": 23.65
+  },
+  "siglasSinDefinir": [
+    {
+      "sigla": "IPC",
+      "veces": 1
+    },
+    {
+      "sigla": "IVA",
+      "veces": 1
+    },
+    {
+      "sigla": "PIB",
+      "veces": 1
+    },
+    {
+      "sigla": "UF",
+      "veces": 1
+    }
+  ],
+  "remisiones": [
+    "Ley de Reconstrucción",
+    "Ley de Reconstrucción"
+  ],
+  "medidoEl": "2026-12-16",
+  "paginas": {
+    "6": {
+      "src": "/data/informe-de-percepciones-de-negocios-ipn-noviembre-2026/crudo/p6.avif",
+      "ancho": 1400,
+      "alto": 1812
+    },
+    "7": {
+      "src": "/data/informe-de-percepciones-de-negocios-ipn-noviembre-2026/crudo/p7.avif",
+      "ancho": 1400,
+      "alto": 1812
+    },
+    "8": {
+      "src": "/data/informe-de-percepciones-de-negocios-ipn-noviembre-2026/crudo/p8.avif",
+      "ancho": 1400,
+      "alto": 1812
+    },
+    "22": {
+      "src": "/data/informe-de-percepciones-de-negocios-ipn-noviembre-2026/crudo/p22.avif",
+      "ancho": 1400,
+      "alto": 1812
+    }
+  },
+  "fondo": {
+    "src": "/data/informe-de-percepciones-de-negocios-ipn-noviembre-2026/crudo/p7-fondo.avif",
+    "ancho": 500,
+    "alto": 648
+  },
+  "crudo": {
+    "pagina": 7,
+    "terminos": [
+      {
+        "texto": "traspaso de costos a precios finales",
+        "cajas": [
+          [
+            0.8199,
+            0.1432,
+            0.0865,
+            0.0126
+          ],
+          [
+            0.3704,
+            0.1583,
+            0.1659,
+            0.0126
+          ]
+        ]
+      },
+      {
+        "texto": "absorción vía márgenes",
+        "cajas": [
+          [
+            0.4871,
+            0.1886,
+            0.1882,
+            0.0126
+          ]
+        ]
+      },
+      {
+        "texto": "índice de difusión",
+        "cajas": [
+          [
+            0.3747,
+            0.4675,
+            0.1103,
+            0.0114
+          ]
+        ]
+      }
+    ]
+  },
+  "picar": [
+    {
+      "pagina": 6,
+      "caja": [
+        0.3706,
+        0.6284,
+        0.5418,
+        0.1944
+      ]
+    },
+    {
+      "pagina": 7,
+      "caja": [
+        0.3704,
+        0.1432,
+        0.5407,
+        0.2701
+      ]
+    },
+    {
+      "pagina": 8,
+      "caja": [
+        0.3704,
+        0.1432,
+        0.5418,
+        0.2095
+      ]
+    },
+    {
+      "pagina": 22,
+      "caja": [
+        0.3705,
+        0.4982,
+        0.5418,
+        0.1187
+      ]
+    }
+  ],
+  "graficos": {
+    "costos": [
+      {
+        "serie": "costos",
+        "periodo": "2021-01",
+        "valor": 64.1
+      },
+      {
+        "serie": "costos",
+        "periodo": "2021-04",
+        "valor": 67.7
+      },
+      {
+        "serie": "costos",
+        "periodo": "2021-07",
+        "valor": 73.1
+      },
+      {
+        "serie": "costos",
+        "periodo": "2021-10",
+        "valor": 75
+      },
+      {
+        "serie": "costos",
+        "periodo": "2022-01",
+        "valor": 79.4
+      },
+      {
+        "serie": "costos",
+        "periodo": "2022-04",
+        "valor": 80.1
+      },
+      {
+        "serie": "costos",
+        "periodo": "2022-07",
+        "valor": 80.3
+      },
+      {
+        "serie": "costos",
+        "periodo": "2022-10",
+        "valor": 73
+      },
+      {
+        "serie": "costos",
+        "periodo": "2023-01",
+        "valor": 76.8
+      },
+      {
+        "serie": "costos",
+        "periodo": "2023-04",
+        "valor": 74.7
+      },
+      {
+        "serie": "costos",
+        "periodo": "2023-07",
+        "valor": 69.9
+      },
+      {
+        "serie": "costos",
+        "periodo": "2023-10",
+        "valor": 73.4
+      },
+      {
+        "serie": "costos",
+        "periodo": "2024-01",
+        "valor": 69.7
+      },
+      {
+        "serie": "costos",
+        "periodo": "2024-04",
+        "valor": 70.1
+      },
+      {
+        "serie": "costos",
+        "periodo": "2024-07",
+        "valor": 68.7
+      },
+      {
+        "serie": "costos",
+        "periodo": "2024-10",
+        "valor": 68.3
+      },
+      {
+        "serie": "costos",
+        "periodo": "2025-01",
+        "valor": 71.5
+      },
+      {
+        "serie": "costos",
+        "periodo": "2025-04",
+        "valor": 69.3
+      },
+      {
+        "serie": "costos",
+        "periodo": "2025-07",
+        "valor": 67.1
+      },
+      {
+        "serie": "costos",
+        "periodo": "2025-10",
+        "valor": 68.4
+      },
+      {
+        "serie": "costos",
+        "periodo": "2026-01",
+        "valor": 67.2
+      },
+      {
+        "serie": "costos",
+        "periodo": "2026-04",
+        "valor": 73.8
+      },
+      {
+        "serie": "costos",
+        "periodo": "2026-07",
+        "valor": 73.2
+      },
+      {
+        "serie": "costos",
+        "periodo": "2026-10",
+        "valor": 69.7
+      },
+      {
+        "serie": "insumos",
+        "periodo": "2021-01",
+        "valor": 34.3
+      },
+      {
+        "serie": "insumos",
+        "periodo": "2021-04",
+        "valor": 31.8
+      },
+      {
+        "serie": "insumos",
+        "periodo": "2021-07",
+        "valor": 28.3
+      },
+      {
+        "serie": "insumos",
+        "periodo": "2021-10",
+        "valor": 30
+      },
+      {
+        "serie": "insumos",
+        "periodo": "2022-01",
+        "valor": 32.1
+      },
+      {
+        "serie": "insumos",
+        "periodo": "2022-04",
+        "valor": 32.5
+      },
+      {
+        "serie": "insumos",
+        "periodo": "2022-07",
+        "valor": 36.8
+      },
+      {
+        "serie": "insumos",
+        "periodo": "2022-10",
+        "valor": 45.9
+      },
+      {
+        "serie": "insumos",
+        "periodo": "2023-01",
+        "valor": 43.2
+      },
+      {
+        "serie": "insumos",
+        "periodo": "2023-04",
+        "valor": 45.1
+      },
+      {
+        "serie": "insumos",
+        "periodo": "2023-07",
+        "valor": 48.3
+      },
+      {
+        "serie": "insumos",
+        "periodo": "2023-10",
+        "valor": 47.1
+      },
+      {
+        "serie": "insumos",
+        "periodo": "2024-01",
+        "valor": 50.4
+      },
+      {
+        "serie": "insumos",
+        "periodo": "2024-04",
+        "valor": 49.1
+      },
+      {
+        "serie": "insumos",
+        "periodo": "2024-07",
+        "valor": 48.8
+      },
+      {
+        "serie": "insumos",
+        "periodo": "2024-10",
+        "valor": 49.1
+      },
+      {
+        "serie": "insumos",
+        "periodo": "2025-01",
+        "valor": 50.8
+      },
+      {
+        "serie": "insumos",
+        "periodo": "2025-04",
+        "valor": 47.6
+      },
+      {
+        "serie": "insumos",
+        "periodo": "2025-07",
+        "valor": 48.4
+      },
+      {
+        "serie": "insumos",
+        "periodo": "2025-10",
+        "valor": 47.8
+      },
+      {
+        "serie": "insumos",
+        "periodo": "2026-01",
+        "valor": 50.9
+      },
+      {
+        "serie": "insumos",
+        "periodo": "2026-04",
+        "valor": 47.8
+      },
+      {
+        "serie": "insumos",
+        "periodo": "2026-07",
+        "valor": 48.8
+      },
+      {
+        "serie": "insumos",
+        "periodo": "2026-10",
+        "valor": 48.2
+      },
+      {
+        "serie": "margenes",
+        "periodo": "2021-01",
+        "valor": 32
+      },
+      {
+        "serie": "margenes",
+        "periodo": "2021-04",
+        "valor": 29
+      },
+      {
+        "serie": "margenes",
+        "periodo": "2021-07",
+        "valor": 33.3
+      },
+      {
+        "serie": "margenes",
+        "periodo": "2021-10",
+        "valor": 36.8
+      },
+      {
+        "serie": "margenes",
+        "periodo": "2022-01",
+        "valor": 36.5
+      },
+      {
+        "serie": "margenes",
+        "periodo": "2022-04",
+        "valor": 34.8
+      },
+      {
+        "serie": "margenes",
+        "periodo": "2022-07",
+        "valor": 24.8
+      },
+      {
+        "serie": "margenes",
+        "periodo": "2022-10",
+        "valor": 33.3
+      },
+      {
+        "serie": "margenes",
+        "periodo": "2023-01",
+        "valor": 28.5
+      },
+      {
+        "serie": "margenes",
+        "periodo": "2023-04",
+        "valor": 29
+      },
+      {
+        "serie": "margenes",
+        "periodo": "2023-07",
+        "valor": 28.1
+      },
+      {
+        "serie": "margenes",
+        "periodo": "2023-10",
+        "valor": 27.6
+      },
+      {
+        "serie": "margenes",
+        "periodo": "2024-01",
+        "valor": 37.8
+      },
+      {
+        "serie": "margenes",
+        "periodo": "2024-04",
+        "valor": 35.1
+      },
+      {
+        "serie": "margenes",
+        "periodo": "2024-07",
+        "valor": 37.7
+      },
+      {
+        "serie": "margenes",
+        "periodo": "2024-10",
+        "valor": 37.5
+      },
+      {
+        "serie": "margenes",
+        "periodo": "2025-01",
+        "valor": 39.8
+      },
+      {
+        "serie": "margenes",
+        "periodo": "2025-04",
+        "valor": 32.7
+      },
+      {
+        "serie": "margenes",
+        "periodo": "2025-07",
+        "valor": 30.7
+      },
+      {
+        "serie": "margenes",
+        "periodo": "2025-10",
+        "valor": 36.4
+      },
+      {
+        "serie": "margenes",
+        "periodo": "2026-01",
+        "valor": 38.8
+      },
+      {
+        "serie": "margenes",
+        "periodo": "2026-04",
+        "valor": 36
+      },
+      {
+        "serie": "margenes",
+        "periodo": "2026-07",
+        "valor": 30.1
+      },
+      {
+        "serie": "margenes",
+        "periodo": "2026-10",
+        "valor": 35
+      },
+      {
+        "serie": "precios",
+        "periodo": "2021-07",
+        "valor": 54.5
+      },
+      {
+        "serie": "precios",
+        "periodo": "2021-10",
+        "valor": 56.9
+      },
+      {
+        "serie": "precios",
+        "periodo": "2022-01",
+        "valor": 61.9
+      },
+      {
+        "serie": "precios",
+        "periodo": "2022-04",
+        "valor": 61.2
+      },
+      {
+        "serie": "precios",
+        "periodo": "2022-07",
+        "valor": 59.5
+      },
+      {
+        "serie": "precios",
+        "periodo": "2022-10",
+        "valor": 57.2
+      },
+      {
+        "serie": "precios",
+        "periodo": "2023-01",
+        "valor": 53.3
+      },
+      {
+        "serie": "precios",
+        "periodo": "2023-04",
+        "valor": 50.6
+      },
+      {
+        "serie": "precios",
+        "periodo": "2023-07",
+        "valor": 49.7
+      },
+      {
+        "serie": "precios",
+        "periodo": "2023-10",
+        "valor": 50.5
+      },
+      {
+        "serie": "precios",
+        "periodo": "2024-01",
+        "valor": 53.3
+      },
+      {
+        "serie": "precios",
+        "periodo": "2024-04",
+        "valor": 51.3
+      },
+      {
+        "serie": "precios",
+        "periodo": "2024-07",
+        "valor": 51.7
+      },
+      {
+        "serie": "precios",
+        "periodo": "2024-10",
+        "valor": 51.2
+      },
+      {
+        "serie": "precios",
+        "periodo": "2025-01",
+        "valor": 52
+      },
+      {
+        "serie": "precios",
+        "periodo": "2025-04",
+        "valor": 48.6
+      },
+      {
+        "serie": "precios",
+        "periodo": "2025-07",
+        "valor": 46.8
+      },
+      {
+        "serie": "precios",
+        "periodo": "2025-10",
+        "valor": 50.1
+      },
+      {
+        "serie": "precios",
+        "periodo": "2026-01",
+        "valor": 49.4
+      },
+      {
+        "serie": "precios",
+        "periodo": "2026-04",
+        "valor": 53.7
+      },
+      {
+        "serie": "precios",
+        "periodo": "2026-07",
+        "valor": 49.7
+      },
+      {
+        "serie": "precios",
+        "periodo": "2026-10",
+        "valor": 53
+      },
+      {
+        "serie": "ventas",
+        "periodo": "2021-01",
+        "valor": 42.5
+      },
+      {
+        "serie": "ventas",
+        "periodo": "2021-04",
+        "valor": 38.4
+      },
+      {
+        "serie": "ventas",
+        "periodo": "2021-07",
+        "valor": 44.1
+      },
+      {
+        "serie": "ventas",
+        "periodo": "2021-10",
+        "valor": 50
+      },
+      {
+        "serie": "ventas",
+        "periodo": "2022-01",
+        "valor": 52.4
+      },
+      {
+        "serie": "ventas",
+        "periodo": "2022-04",
+        "valor": 47.8
+      },
+      {
+        "serie": "ventas",
+        "periodo": "2022-07",
+        "valor": 37.7
+      },
+      {
+        "serie": "ventas",
+        "periodo": "2022-10",
+        "valor": 42.1
+      },
+      {
+        "serie": "ventas",
+        "periodo": "2023-01",
+        "valor": 38.8
+      },
+      {
+        "serie": "ventas",
+        "periodo": "2023-04",
+        "valor": 38.1
+      },
+      {
+        "serie": "ventas",
+        "periodo": "2023-07",
+        "valor": 32.1
+      },
+      {
+        "serie": "ventas",
+        "periodo": "2023-10",
+        "valor": 35.4
+      },
+      {
+        "serie": "ventas",
+        "periodo": "2024-01",
+        "valor": 44.3
+      },
+      {
+        "serie": "ventas",
+        "periodo": "2024-04",
+        "valor": 43.4
+      },
+      {
+        "serie": "ventas",
+        "periodo": "2024-07",
+        "valor": 41.4
+      },
+      {
+        "serie": "ventas",
+        "periodo": "2024-10",
+        "valor": 42.8
+      },
+      {
+        "serie": "ventas",
+        "periodo": "2025-01",
+        "valor": 46.6
+      },
+      {
+        "serie": "ventas",
+        "periodo": "2025-04",
+        "valor": 41.6
+      },
+      {
+        "serie": "ventas",
+        "periodo": "2025-07",
+        "valor": 38.4
+      },
+      {
+        "serie": "ventas",
+        "periodo": "2025-10",
+        "valor": 40
+      },
+      {
+        "serie": "ventas",
+        "periodo": "2026-01",
+        "valor": 47.4
+      },
+      {
+        "serie": "ventas",
+        "periodo": "2026-04",
+        "valor": 44.5
+      },
+      {
+        "serie": "ventas",
+        "periodo": "2026-07",
+        "valor": 37.4
+      },
+      {
+        "serie": "ventas",
+        "periodo": "2026-10",
+        "valor": 42.4
+      }
+    ],
+    "preocupaciones": [
+      {
+        "situacion": "Capacidad de cubrir todos sus costos",
+        "levantamiento": "2026-07",
+        "porcentaje": 39
+      },
+      {
+        "situacion": "Situación política nacional",
+        "levantamiento": "2026-07",
+        "porcentaje": 38.6
+      },
+      {
+        "situacion": "Precio del dólar",
+        "levantamiento": "2026-07",
+        "porcentaje": 28
+      },
+      {
+        "situacion": "Situación política internacional",
+        "levantamiento": "2026-07",
+        "porcentaje": 43.9
+      },
+      {
+        "situacion": "Situación económica internacional",
+        "levantamiento": "2026-07",
+        "porcentaje": 45
+      },
+      {
+        "situacion": "Situación económica nacional",
+        "levantamiento": "2026-07",
+        "porcentaje": 59.8
+      },
+      {
+        "situacion": "Precio de los combustibles",
+        "levantamiento": "2026-07",
+        "porcentaje": 57.6
+      },
+      {
+        "situacion": "Capacidad de cubrir todos sus costos",
+        "levantamiento": "2026-10",
+        "porcentaje": 38.4
+      },
+      {
+        "situacion": "Situación política nacional",
+        "levantamiento": "2026-10",
+        "porcentaje": 44.5
+      },
+      {
+        "situacion": "Precio del dólar",
+        "levantamiento": "2026-10",
+        "porcentaje": 46.1
+      },
+      {
+        "situacion": "Situación política internacional",
+        "levantamiento": "2026-10",
+        "porcentaje": 54.3
+      },
+      {
+        "situacion": "Situación económica internacional",
+        "levantamiento": "2026-10",
+        "porcentaje": 55.3
+      },
+      {
+        "situacion": "Situación económica nacional",
+        "levantamiento": "2026-10",
+        "porcentaje": 66.6
+      },
+      {
+        "situacion": "Precio de los combustibles",
+        "levantamiento": "2026-10",
+        "porcentaje": 71.8
+      }
+    ],
+    "expectativas": [
+      {
+        "serie": "media",
+        "periodo": "2023-01",
+        "valor": 7.8
+      },
+      {
+        "serie": "media",
+        "periodo": "2023-02",
+        "valor": 7.3
+      },
+      {
+        "serie": "media",
+        "periodo": "2023-03",
+        "valor": 7
+      },
+      {
+        "serie": "media",
+        "periodo": "2023-04",
+        "valor": 7
+      },
+      {
+        "serie": "media",
+        "periodo": "2023-05",
+        "valor": 7.2
+      },
+      {
+        "serie": "media",
+        "periodo": "2023-06",
+        "valor": 7.1
+      },
+      {
+        "serie": "media",
+        "periodo": "2023-07",
+        "valor": 6.3
+      },
+      {
+        "serie": "media",
+        "periodo": "2023-08",
+        "valor": 6
+      },
+      {
+        "serie": "media",
+        "periodo": "2023-09",
+        "valor": 5.6
+      },
+      {
+        "serie": "media",
+        "periodo": "2023-10",
+        "valor": 5.7
+      },
+      {
+        "serie": "media",
+        "periodo": "2023-11",
+        "valor": 5.2
+      },
+      {
+        "serie": "media",
+        "periodo": "2023-12",
+        "valor": 5.1
+      },
+      {
+        "serie": "media",
+        "periodo": "2024-01",
+        "valor": 4.4
+      },
+      {
+        "serie": "media",
+        "periodo": "2024-02",
+        "valor": 4.3
+      },
+      {
+        "serie": "media",
+        "periodo": "2024-03",
+        "valor": 4.2
+      },
+      {
+        "serie": "media",
+        "periodo": "2024-04",
+        "valor": 4.2
+      },
+      {
+        "serie": "media",
+        "periodo": "2024-05",
+        "valor": 4.2
+      },
+      {
+        "serie": "media",
+        "periodo": "2024-06",
+        "valor": 4.2
+      },
+      {
+        "serie": "media",
+        "periodo": "2024-07",
+        "valor": 4.2
+      },
+      {
+        "serie": "media",
+        "periodo": "2024-08",
+        "valor": 4.2
+      },
+      {
+        "serie": "media",
+        "periodo": "2024-09",
+        "valor": 4.2
+      },
+      {
+        "serie": "media",
+        "periodo": "2024-10",
+        "valor": 4.2
+      },
+      {
+        "serie": "media",
+        "periodo": "2024-11",
+        "valor": 4.2
+      },
+      {
+        "serie": "media",
+        "periodo": "2024-12",
+        "valor": 4.3
+      },
+      {
+        "serie": "media",
+        "periodo": "2025-01",
+        "valor": 4.3
+      },
+      {
+        "serie": "media",
+        "periodo": "2025-02",
+        "valor": 4.3
+      },
+      {
+        "serie": "media",
+        "periodo": "2025-03",
+        "valor": 4.2
+      },
+      {
+        "serie": "media",
+        "periodo": "2025-04",
+        "valor": 4.2
+      },
+      {
+        "serie": "media",
+        "periodo": "2025-05",
+        "valor": 4.1
+      },
+      {
+        "serie": "media",
+        "periodo": "2025-06",
+        "valor": 4.2
+      },
+      {
+        "serie": "media",
+        "periodo": "2025-07",
+        "valor": 4.1
+      },
+      {
+        "serie": "media",
+        "periodo": "2025-08",
+        "valor": 4
+      },
+      {
+        "serie": "media",
+        "periodo": "2025-09",
+        "valor": 3.9
+      },
+      {
+        "serie": "media",
+        "periodo": "2025-10",
+        "valor": 3.8
+      },
+      {
+        "serie": "media",
+        "periodo": "2025-11",
+        "valor": 3.7
+      },
+      {
+        "serie": "media",
+        "periodo": "2025-12",
+        "valor": 3.6
+      },
+      {
+        "serie": "media",
+        "periodo": "2026-01",
+        "valor": 3.4
+      },
+      {
+        "serie": "media",
+        "periodo": "2026-02",
+        "valor": 3.3
+      },
+      {
+        "serie": "media",
+        "periodo": "2026-03",
+        "valor": 3.5
+      },
+      {
+        "serie": "media",
+        "periodo": "2026-04",
+        "valor": 4
+      },
+      {
+        "serie": "media",
+        "periodo": "2026-05",
+        "valor": 4.2
+      },
+      {
+        "serie": "media",
+        "periodo": "2026-06",
+        "valor": 4.2
+      },
+      {
+        "serie": "media",
+        "periodo": "2026-07",
+        "valor": 4
+      },
+      {
+        "serie": "media",
+        "periodo": "2026-08",
+        "valor": 3.9
+      },
+      {
+        "serie": "media",
+        "periodo": "2026-09",
+        "valor": 3.9
+      },
+      {
+        "serie": "mediana",
+        "periodo": "2023-01",
+        "valor": 7
+      },
+      {
+        "serie": "mediana",
+        "periodo": "2023-02",
+        "valor": 7
+      },
+      {
+        "serie": "mediana",
+        "periodo": "2023-03",
+        "valor": 7
+      },
+      {
+        "serie": "mediana",
+        "periodo": "2023-04",
+        "valor": 7
+      },
+      {
+        "serie": "mediana",
+        "periodo": "2023-05",
+        "valor": 7
+      },
+      {
+        "serie": "mediana",
+        "periodo": "2023-06",
+        "valor": 7
+      },
+      {
+        "serie": "mediana",
+        "periodo": "2023-07",
+        "valor": 6
+      },
+      {
+        "serie": "mediana",
+        "periodo": "2023-08",
+        "valor": 5
+      },
+      {
+        "serie": "mediana",
+        "periodo": "2023-09",
+        "valor": 5
+      },
+      {
+        "serie": "mediana",
+        "periodo": "2023-10",
+        "valor": 5
+      },
+      {
+        "serie": "mediana",
+        "periodo": "2023-11",
+        "valor": 5
+      },
+      {
+        "serie": "mediana",
+        "periodo": "2023-12",
+        "valor": 5
+      },
+      {
+        "serie": "mediana",
+        "periodo": "2024-01",
+        "valor": 4
+      },
+      {
+        "serie": "mediana",
+        "periodo": "2024-02",
+        "valor": 4
+      },
+      {
+        "serie": "mediana",
+        "periodo": "2024-03",
+        "valor": 4
+      },
+      {
+        "serie": "mediana",
+        "periodo": "2024-04",
+        "valor": 4
+      },
+      {
+        "serie": "mediana",
+        "periodo": "2024-05",
+        "valor": 4
+      },
+      {
+        "serie": "mediana",
+        "periodo": "2024-06",
+        "valor": 4
+      },
+      {
+        "serie": "mediana",
+        "periodo": "2024-07",
+        "valor": 4
+      },
+      {
+        "serie": "mediana",
+        "periodo": "2024-08",
+        "valor": 4
+      },
+      {
+        "serie": "mediana",
+        "periodo": "2024-09",
+        "valor": 4
+      },
+      {
+        "serie": "mediana",
+        "periodo": "2024-10",
+        "valor": 4
+      },
+      {
+        "serie": "mediana",
+        "periodo": "2024-11",
+        "valor": 4
+      },
+      {
+        "serie": "mediana",
+        "periodo": "2024-12",
+        "valor": 4
+      },
+      {
+        "serie": "mediana",
+        "periodo": "2025-01",
+        "valor": 4
+      },
+      {
+        "serie": "mediana",
+        "periodo": "2025-02",
+        "valor": 4
+      },
+      {
+        "serie": "mediana",
+        "periodo": "2025-03",
+        "valor": 4
+      },
+      {
+        "serie": "mediana",
+        "periodo": "2025-04",
+        "valor": 4
+      },
+      {
+        "serie": "mediana",
+        "periodo": "2025-05",
+        "valor": 4
+      },
+      {
+        "serie": "mediana",
+        "periodo": "2025-06",
+        "valor": 4
+      },
+      {
+        "serie": "mediana",
+        "periodo": "2025-07",
+        "valor": 4
+      },
+      {
+        "serie": "mediana",
+        "periodo": "2025-08",
+        "valor": 4
+      },
+      {
+        "serie": "mediana",
+        "periodo": "2025-09",
+        "valor": 4
+      },
+      {
+        "serie": "mediana",
+        "periodo": "2025-10",
+        "valor": 4
+      },
+      {
+        "serie": "mediana",
+        "periodo": "2025-11",
+        "valor": 4
+      },
+      {
+        "serie": "mediana",
+        "periodo": "2025-12",
+        "valor": 3.5
+      },
+      {
+        "serie": "mediana",
+        "periodo": "2026-01",
+        "valor": 3.5
+      },
+      {
+        "serie": "mediana",
+        "periodo": "2026-02",
+        "valor": 3
+      },
+      {
+        "serie": "mediana",
+        "periodo": "2026-03",
+        "valor": 3.3
+      },
+      {
+        "serie": "mediana",
+        "periodo": "2026-04",
+        "valor": 4
+      },
+      {
+        "serie": "mediana",
+        "periodo": "2026-05",
+        "valor": 4
+      },
+      {
+        "serie": "mediana",
+        "periodo": "2026-06",
+        "valor": 4
+      },
+      {
+        "serie": "mediana",
+        "periodo": "2026-07",
+        "valor": 4
+      },
+      {
+        "serie": "mediana",
+        "periodo": "2026-08",
+        "valor": 4
+      },
+      {
+        "serie": "mediana",
+        "periodo": "2026-09",
+        "valor": 4
+      }
+    ]
+  }
+}

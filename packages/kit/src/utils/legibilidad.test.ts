@@ -10,7 +10,12 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  contarSilabas, detectarSiglas, frases, legibilidad, tiempoLectura,
+  contarSilabas,
+  detectarSiglas,
+  fernandezHuerta,
+  frases,
+  legibilidad,
+  tiempoLectura,
 } from './legibilidad.js';
 
 describe('contarSilabas', () => {
@@ -68,6 +73,10 @@ describe('frases', () => {
     expect(frases('Primer párrafo\n\nSegundo párrafo')).toHaveLength(2);
   });
 
+  it('NO corta en URLs ni en fechas abreviadas', () => {
+    expect(frases('Visita coleccion.bcentral.cl para más. Dato de Oct.26 listo.')).toHaveLength(2);
+  });
+
   it('ignora fragmentos vacíos', () => {
     expect(frases('Hola...  ¿Qué tal?  ')).toHaveLength(2);
   });
@@ -89,6 +98,20 @@ describe('legibilidad', () => {
     const r = legibilidad(burocracia);
     expect(r.indice).toBeLessThan(40);
     expect(r.nivel).toMatch(/difícil/);
+  });
+
+  it('usa Fernández-Huerta corregido: acortar oraciones SUBE el índice', () => {
+    const larga =
+      'La empresa traspasa una parte del costo al precio y absorbe el resto con ' +
+      'su margen porque la demanda sigue débil y la competencia es intensa.';
+    const cortas =
+      'La empresa traspasa una parte del costo al precio. Absorbe el resto con ' +
+      'su margen. La demanda sigue débil y la competencia es intensa.';
+    expect(legibilidad(cortas).indice).toBeGreaterThan(legibilidad(larga).indice);
+  });
+
+  it('fórmula: 2,20 sílabas/palabra y 24,8 palabras/frase dan 49,3', () => {
+    expect(fernandezHuerta(2.204, 24.8)).toBeCloseTo(49.3, 1);
   });
 
   it('el índice está recortado a 0–100', () => {
@@ -125,14 +148,14 @@ describe('legibilidad', () => {
 
 describe('detectarSiglas', () => {
   it('cuenta las no definidas', () => {
-    const r = detectarSiglas('El informe de la SUBDERE menciona el FNDR y el PMU.');
+    const r = detectarSiglas('El informe de la CORFO menciona el FNDR y el PMU.');
     expect(r.sinDefinir).toBe(3);
     expect(r.total).toBe(3);
   });
 
   it('reconoce "Expansión (SIGLA)" como definida', () => {
-    const r = detectarSiglas('La Subsecretaría de Desarrollo Regional (SUBDERE) informó.');
-    expect(r.encontradas.find((s) => s.sigla === 'SUBDERE')?.definida).toBe(true);
+    const r = detectarSiglas('La Corporación de Fomento de la Producción (CORFO) informó.');
+    expect(r.encontradas.find((s) => s.sigla === 'CORFO')?.definida).toBe(true);
     expect(r.sinDefinir).toBe(0);
   });
 
@@ -141,9 +164,15 @@ describe('detectarSiglas', () => {
     expect(r.encontradas.find((s) => s.sigla === 'FNDR')?.definida).toBe(true);
   });
 
-  it('no cuenta siglas de dominio público', () => {
+  it('cuenta siglas conocidas si el documento no las define', () => {
+    // La guía mide lo que el documento explica, no lo que el lector sabe.
     const r = detectarSiglas('El IVA y el PIB subieron según el INE.');
-    expect(r.sinDefinir).toBe(0);
+    expect(r.sinDefinir).toBe(3);
+  });
+
+  it('una palabra larga en mayúsculas no es sigla (regla de 2 a 6 letras)', () => {
+    const r = detectarSiglas('NOVIEMBRE 2026\n\nLa CORFO informó.');
+    expect(r.encontradas.map((s) => s.sigla)).toEqual(['CORFO']);
   });
 
   it('no confunde numerales romanos con siglas', () => {
@@ -153,8 +182,8 @@ describe('detectarSiglas', () => {
   });
 
   it('acumula frecuencia y ordena por ella', () => {
-    const r = detectarSiglas('SUBDERE, SUBDERE y SUBDERE contra un solo FNDR.');
-    expect(r.encontradas[0]).toMatchObject({ sigla: 'SUBDERE', veces: 3 });
+    const r = detectarSiglas('CORFO, CORFO y CORFO contra un solo FNDR.');
+    expect(r.encontradas[0]).toMatchObject({ sigla: 'CORFO', veces: 3 });
     expect(r.total).toBe(2);
   });
 
@@ -162,20 +191,25 @@ describe('detectarSiglas', () => {
     // Bug real encontrado corriendo el pipeline: "INFORME DE EJECUCIÓN
     // PRESUPUESTARIA SINTÉTICO" aportaba 4 siglas sin definir, e inflaba una
     // cifra destacada de la Etiqueta Nutricional.
-    const r = detectarSiglas('INFORME DE EJECUCIÓN PRESUPUESTARIA SINTÉTICO\n\nLa SUBDERE informó.');
+    const r = detectarSiglas('INFORME DE EJECUCIÓN PRESUPUESTARIA SINTÉTICO\n\nLa CORFO informó.');
     const siglas = r.encontradas.map((s) => s.sigla);
-    expect(siglas).toEqual(['SUBDERE']);
+    expect(siglas).toEqual(['CORFO']);
     expect(r.sinDefinir).toBe(1);
   });
 
   it('sigue detectando una sigla suelta dentro de una frase', () => {
-    const r = detectarSiglas('La SUBDERE informó al FNDR sobre el PMU.');
+    const r = detectarSiglas('La CORFO informó al FNDR sobre el PMU.');
     expect(r.total).toBe(3);
   });
 
   it('descarta palabras con tilde: una sigla no lleva tilde', () => {
     const r = detectarSiglas('La palabra EJECUCIÓN no es una sigla.');
     expect(r.encontradas.map((s) => s.sigla)).not.toContain('EJECUCIÓN');
+  });
+
+  it('una cifra pegada no es parte de la sigla', () => {
+    const r = detectarSiglas('Viviendas de hasta UF6.000 en la zona.');
+    expect(r.encontradas.map((s) => s.sigla)).toEqual(['UF']);
   });
 
   it('descarta preposiciones en mayúscula', () => {

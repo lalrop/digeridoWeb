@@ -1,0 +1,102 @@
+---
+/**
+ * Paso 1 · Gráfico 8 del informe, redibujado con una sola barra en color: el
+ * precio de los combustibles, la más larga.
+ */
+import medicion from '../medicion.json';
+
+type Fila = { situacion: string; levantamiento: string; porcentaje: number };
+const filas = (medicion.graficos.preocupaciones as Fila[])
+  .filter((f) => f.levantamiento === '2026-10')
+  .sort((a, b) => b.porcentaje - a.porcentaje);
+
+const max = 80;
+const alto = 30;
+const izq = 400;
+const ancho = 330;
+const destacada = 'Precio de los combustibles';
+const pct = (v: number) => `${Math.round(v)}%`;
+const combustible = filas.find((f) => f.situacion === destacada);
+const deCada10 = combustible ? Math.round(combustible.porcentaje / 10) : 0;
+---
+
+<div class="preocupa">
+  <p class="preocupa__titulo">
+    Empresas «muy preocupadas» por cada tema, octubre 2026
+  </p>
+  <svg viewBox={`0 0 780 ${filas.length * alto + 10}`} role="img"
+    aria-label={`El precio de los combustibles encabeza las preocupaciones de las empresas: ${combustible ? pct(combustible.porcentaje) : ''}, cerca de ${deCada10} de cada 10.`}>
+    {
+      filas.map((f, i) => {
+        const w = (f.porcentaje / max) * ancho;
+        const esta = f.situacion === destacada;
+        return (
+          <g transform={`translate(0 ${i * alto})`} class:list={['preocupa__fila', { esta }]} style={`--i:${i}`}>
+            <text x={izq - 10} y={alto / 2 + 5} text-anchor="end" class="preocupa__rotulo">{f.situacion}</text>
+            <rect x={izq} y="6" width={w} height={alto - 12} class="preocupa__barra" />
+            <text x={izq + w + 8} y={alto / 2 + 5} class="preocupa__valor">{pct(f.porcentaje)}</text>
+          </g>
+        );
+      })
+    }
+  </svg>
+  <p class="preocupa__fuente">Encuesta de Percepciones de Negocios, gráfico 8 del informe (p. 11).</p>
+</div>
+
+<style>
+  .preocupa {
+    width: 100%;
+    max-width: 40rem;
+    display: grid;
+    gap: var(--espacio-xs);
+  }
+
+  .preocupa__titulo {
+    font-family: var(--fuente-display);
+    font-size: var(--tipo-sm);
+    font-weight: var(--peso-semi);
+  }
+
+  .preocupa__fuente {
+    font-family: var(--fuente-utilidad);
+    font-size: var(--tipo-3xs);
+    color: var(--color-sello);
+  }
+
+  svg {
+    width: 100%;
+    height: auto;
+  }
+
+  .preocupa__rotulo,
+  .preocupa__valor {
+    font-family: var(--fuente-utilidad);
+    font-size: 14px;
+    fill: var(--color-tinta-suave);
+  }
+
+  .preocupa__barra {
+    fill: var(--viz-contexto);
+    opacity: 0.45;
+    transform-box: fill-box;
+    transform-origin: left;
+    transition: scale var(--duracion-lenta) var(--curva-salida);
+    transition-delay: calc(var(--i) * 70ms + 900ms);
+  }
+
+  .esta .preocupa__barra {
+    fill: var(--viz-destacado);
+    opacity: 1;
+  }
+
+  .esta .preocupa__rotulo,
+  .esta .preocupa__valor {
+    fill: var(--color-tinta);
+    font-weight: 700;
+  }
+
+  :global(.plato[data-modo='vivo'] .paso__visual:not(.activo)) .preocupa__barra {
+    scale: 0 1;
+    transition-delay: 0ms;
+  }
+</style>

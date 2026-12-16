@@ -1,0 +1,129 @@
+---
+/**
+ * Paso 4 · Pantalla partida. A la izquierda tu lado: la feria y el restaurante
+ * con etiquetas que suben. A la derecha la empresa: la caja con un letrero de
+ * descuento y la ganancia que se achica. Las dos mitades se mueven a la vez.
+ */
+---
+
+<div class="lados" role="img"
+  aria-label="Dos lados a la vez: tú ves precios que suben en la feria y en el restaurante; la empresa ve descuentos y una ganancia por venta que se achica.">
+  <div class="lado lado--tuyo">
+    <p class="lado__titulo">Tu lado</p>
+    <svg viewBox="0 0 260 220" aria-hidden="true">
+      <!-- cajón de feria -->
+      <circle cx="40" cy="120" r="16" fill="var(--color-bilis)" />
+      <circle cx="72" cy="116" r="15" fill="#5C8A3A" />
+      <circle cx="102" cy="121" r="16" fill="#C23B22" />
+      <rect x="18" y="132" width="110" height="50" rx="4" fill="var(--color-tinta)" />
+      <!-- plato -->
+      <ellipse cx="195" cy="168" rx="52" ry="14" fill="var(--color-papel-alto)" stroke="var(--color-tinta)" stroke-width="4" />
+      <path d="M170 160c6-18 44-18 50 0z" fill="#B86B2B" />
+      <!-- etiquetas de precio que suben -->
+      <g class="lado__etiqueta" style="--i:0">
+        <path d="M50 60h46l12 14-12 14H50z" fill="var(--color-papel-alto)" stroke="var(--color-tinta)" stroke-width="3" />
+        <text x="76" y="79" text-anchor="middle" class="lado__flecha">$ ↑</text>
+      </g>
+      <g class="lado__etiqueta" style="--i:1">
+        <path d="M170 74h46l12 14-12 14h-46z" fill="var(--color-papel-alto)" stroke="var(--color-tinta)" stroke-width="3" />
+        <text x="196" y="93" text-anchor="middle" class="lado__flecha">$ ↑</text>
+      </g>
+    </svg>
+    <p class="lado__pie">Alzas en la feria y en el restaurante</p>
+  </div>
+  <div class="lado lado--empresa">
+    <p class="lado__titulo">El lado de la empresa</p>
+    <svg viewBox="0 0 260 220" aria-hidden="true">
+      <!-- caja registradora -->
+      <rect x="30" y="110" width="120" height="72" rx="6" fill="var(--color-tinta)" />
+      <rect x="44" y="84" width="72" height="30" rx="3" fill="var(--color-tinta-suave)" />
+      <rect x="52" y="92" width="56" height="14" fill="var(--color-enzima)" />
+      <g fill="var(--color-papel)">
+        <rect x="48" y="124" width="16" height="10" /><rect x="72" y="124" width="16" height="10" /><rect x="96" y="124" width="16" height="10" />
+        <rect x="48" y="142" width="16" height="10" /><rect x="72" y="142" width="16" height="10" /><rect x="96" y="142" width="16" height="10" />
+      </g>
+      <!-- letrero de descuento -->
+      <g class="lado__descuento">
+        <rect x="60" y="22" width="110" height="36" rx="3" fill="var(--color-bilis)" />
+        <text x="115" y="46" text-anchor="middle" class="lado__letrero">DESCUENTO</text>
+      </g>
+      <!-- ganancia que se achica -->
+      <text x="178" y="104" class="lado__mini">ganancia</text>
+      <rect x="182" y="112" width="40" height="70" fill="var(--color-borde)" />
+      <rect class="lado__ganancia" x="182" y="112" width="40" height="70" fill="var(--viz-destacado)" />
+    </svg>
+    <p class="lado__pie">Descuentos y ganancia que se achica</p>
+  </div>
+</div>
+
+<style>
+  .lados {
+    width: 100%;
+    max-width: 42rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border: 2px solid var(--color-tinta);
+    background: var(--color-papel-alto);
+  }
+
+  .lado {
+    padding: var(--espacio-md);
+    display: grid;
+    gap: var(--espacio-xs);
+    align-content: start;
+  }
+
+  .lado + .lado {
+    border-inline-start: 2px dashed var(--color-tinta);
+  }
+
+  .lado__titulo {
+    font-family: var(--fuente-display);
+    font-weight: var(--peso-semi);
+    font-size: var(--tipo-sm);
+  }
+
+  .lado__pie,
+  .lado__mini {
+    font-family: var(--fuente-utilidad);
+    font-size: var(--tipo-3xs);
+    color: var(--color-sello);
+    fill: var(--color-sello);
+  }
+
+  .lado__mini {
+    font-size: 12px;
+  }
+
+  svg {
+    width: 100%;
+    height: auto;
+  }
+
+  .lado__flecha,
+  .lado__letrero {
+    font-family: var(--fuente-utilidad);
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .lado__letrero {
+    fill: white;
+    font-size: 14px;
+    letter-spacing: 0.06em;
+  }
+
+  .lado__etiqueta {
+    translate: 0 calc((1 - var(--progreso, 1)) * 40px);
+  }
+
+  .lado__ganancia {
+    transform-box: fill-box;
+    transform-origin: bottom;
+    scale: 1 calc(1 - var(--progreso, 1) * 0.7);
+  }
+
+  .lado__descuento {
+    opacity: clamp(0.2, var(--progreso, 1) * 2, 1);
+  }
+</style>

@@ -1,0 +1,117 @@
+---
+/**
+ * Paso 1 · El combustible es como el gas de la cocina: de la llama salen
+ * flechas hacia lo que encarece. Se encienden de a uno al activarse el paso.
+ */
+const destinos = [
+  { x: 470, y: 50, rotulo: 'fletes', icono: 'camion' },
+  { x: 470, y: 150, rotulo: 'fertilizantes', icono: 'saco' },
+  { x: 470, y: 250, rotulo: 'carne, fruta y verdura', icono: 'cajon' },
+] as const;
+---
+
+<svg class="olla" viewBox="0 0 800 310" role="img"
+  aria-label="Una olla sobre la llama del combustible; de la llama salen flechas hacia los fletes, los fertilizantes y la carne, fruta y verdura.">
+  <!-- Olla -->
+  <g class="olla__olla">
+    <rect x="70" y="95" width="150" height="95" rx="10" fill="var(--color-tinta)" />
+    <rect x="58" y="88" width="174" height="14" rx="5" fill="var(--color-tinta)" />
+    <rect x="40" y="118" width="22" height="10" rx="4" fill="var(--color-tinta)" />
+    <rect x="228" y="118" width="22" height="10" rx="4" fill="var(--color-tinta)" />
+    <path class="olla__vapor" d="M110 78c-8-14 8-20 0-34M145 78c-8-14 8-20 0-34M180 78c-8-14 8-20 0-34"
+      fill="none" stroke="var(--color-borde-fuerte)" stroke-width="4" stroke-linecap="round" />
+  </g>
+  <!-- Llama -->
+  <g class="olla__llama">
+    <path d="M100 250c0-30 25-36 25-62 18 18 22 30 22 44 8-10 8-22 6-30 20 16 32 32 32 50 0 22-20 36-42 36h-2c-22 0-41-16-41-38z"
+      fill="var(--color-bilis)" />
+    <path d="M128 262c0-14 10-18 12-30 10 10 14 18 14 28 0 10-8 16-14 16s-12-6-12-14z" fill="#F6B03C" />
+  </g>
+  <rect x="60" y="282" width="170" height="10" rx="3" fill="var(--color-tinta)" />
+  <text x="145" y="306" text-anchor="middle" class="olla__rotulo">combustible</text>
+
+  {
+    destinos.map((d, i) => (
+      <g class="olla__destino" style={`--i:${i}`}>
+        <path d={`M200 245 C 320 245, 330 ${d.y + 30}, ${d.x - 30} ${d.y + 30}`} fill="none"
+          stroke="var(--color-bilis)" stroke-width="3" stroke-dasharray="6 6" pathLength="100" />
+        <polygon points={`${d.x - 32},${d.y + 22} ${d.x - 18},${d.y + 30} ${d.x - 32},${d.y + 38}`}
+          fill="var(--color-bilis)" />
+        <g transform={`translate(${d.x} ${d.y})`}>
+          {d.icono === 'camion' && (
+            <>
+              <rect x="0" y="10" width="64" height="38" rx="3" fill="var(--color-tinta)" />
+              <path d="M64 22h22l14 14v12H64z" fill="var(--color-tinta)" />
+              <circle cx="18" cy="52" r="8" fill="var(--color-papel)" stroke="var(--color-tinta)" stroke-width="4" />
+              <circle cx="80" cy="52" r="8" fill="var(--color-papel)" stroke="var(--color-tinta)" stroke-width="4" />
+            </>
+          )}
+          {d.icono === 'saco' && (
+            <>
+              <path d="M18 6h40l-6 10c16 8 22 22 22 34 0 8-6 12-14 12H16C8 62 2 58 2 50c0-12 6-26 22-34z"
+                fill="var(--color-tinta)" />
+              <text x="38" y="46" text-anchor="middle" fill="var(--color-papel)" class="olla__mini">NPK</text>
+            </>
+          )}
+          {d.icono === 'cajon' && (
+            <>
+              <circle cx="20" cy="14" r="12" fill="var(--color-bilis)" />
+              <circle cx="44" cy="12" r="11" fill="#5C8A3A" />
+              <circle cx="66" cy="15" r="12" fill="#C23B22" />
+              <rect x="0" y="24" width="90" height="34" rx="3" fill="var(--color-tinta)" />
+              <path d="M8 36h74M8 47h74" stroke="var(--color-papel)" stroke-width="2" />
+            </>
+          )}
+          <text x="110" y="40" class="olla__rotulo">{d.rotulo}</text>
+        </g>
+      </g>
+    ))
+  }
+</svg>
+
+<style>
+  .olla {
+    width: 100%;
+    max-width: 46rem;
+    height: auto;
+    overflow: visible;
+  }
+
+  .olla__rotulo {
+    font-family: var(--fuente-utilidad);
+    font-size: 17px;
+    fill: var(--color-tinta);
+  }
+
+  .olla__mini {
+    font-family: var(--fuente-utilidad);
+    font-size: 13px;
+  }
+
+  .olla__destino {
+    transition: opacity var(--duracion-lenta);
+    transition-delay: calc(var(--i) * 450ms + 200ms);
+  }
+
+  .olla__llama {
+    transform-origin: 140px 285px;
+    animation: titilar 1.6s ease-in-out infinite alternate;
+  }
+
+  @keyframes titilar {
+    to {
+      scale: 1.04 0.94;
+    }
+  }
+
+  :global(.plato[data-modo='vivo'] .paso__visual:not(.activo)) .olla__destino {
+    opacity: 0.12;
+    transition-delay: 0ms;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .olla__llama {
+      animation: none;
+    }
+  }
+</style>

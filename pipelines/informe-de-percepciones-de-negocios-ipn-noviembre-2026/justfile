@@ -1,0 +1,33 @@
+# Pipeline de la digestión `informe-de-percepciones-de-negocios-ipn-noviembre-2026`.
+#
+# Correr desde la raíz:  just -f pipelines/informe-de-percepciones-de-negocios-ipn-noviembre-2026/justfile todo
+
+raiz := justfile_directory() / "../.."
+py := "python3"
+mod := "pipelines.informe-de-percepciones-de-negocios-ipn-noviembre-2026"
+
+default:
+    @just --list --unsorted -f "{{ justfile() }}"
+
+# Pipeline completo: registrar → extraer → validar → publicar.
+todo: registrar extraer validar test publicar
+
+# El PDF se baja a mano (bcentral.cl bloquea las descargas automáticas).
+registrar:
+    cd "{{ raiz }}" && {{ py }} -m {{ mod }}.00_registrar
+
+extraer:
+    cd "{{ raiz }}" && {{ py }} -m {{ mod }}.10_extraer
+
+validar:
+    cd "{{ raiz }}" && {{ py }} -m {{ mod }}.20_validar
+
+publicar:
+    cd "{{ raiz }}" && {{ py }} -m {{ mod }}.30_publicar
+
+test:
+    cd "{{ raiz }}" && {{ py }} -m pytest pipelines/informe-de-percepciones-de-negocios-ipn-noviembre-2026/tests -q
+
+# Borra intermedios, conserva el PDF.
+limpiar-cache:
+    rm -rf "{{ justfile_directory() }}/interim"
