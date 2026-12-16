@@ -132,6 +132,7 @@ Estas reglas están puestas donde fallan solas:
 | Entre 2 y 4 analogías; hasta 6 términos subrayados y 6 párrafos en Picar | Mismo esquema |
 | Toda pieza publicada declara limitaciones | Mismo esquema, solo para `estado: publicada` |
 | El artículo cita el PDF que se midió | `plato()` en `lib/digestiones.ts` compara el sha256 de `medicion.json` con el del frontmatter |
+| El primer párrafo nombra el documento original, con nombre completo y sigla | `plato()` falla si `<Pregunta>` no contiene «`fuente.nombre` (`fuente.sigla`)» |
 | Un subrayado cae sobre la palabra | `plato()` falla si un término no tiene caja en `medicion.json` |
 | Los sellos se miden, no se eligen | `pipelines/_common/sellos.py`; la etiqueta mide el digerido con las mismas reglas |
 | La paleta funciona bajo deuteranopía y protanopía | `packages/tokens/src/color.test.ts`, en CI |

@@ -179,6 +179,18 @@ respuesta: 'Porque a las empresas les suben el combustible y los sueldos y te co
 El build falla sin las dos. Si la respuesta no sale en una frase, todavía no hay
 artículo.
 
+En `fuente` van también el nombre completo del documento, sin fecha ni
+edición, y su sigla:
+
+```yaml
+fuente:
+  titulo: 'Informe de Percepciones de Negocios, noviembre 2026'
+  nombre: 'Informe de Percepciones de Negocios'
+  sigla: 'IPN'
+```
+
+El primer párrafo bajo el título los usa (ver Paso 7).
+
 ---
 
 ## Paso 5 · Elegir qué mostrar del crudo
@@ -257,7 +269,7 @@ El cuerpo del MDX ya trae las etapas. Los componentes leen el frontmatter y la
 medición solos; tú escribes el texto:
 
 ```mdx
-<Pregunta>La promesa: quién publica esto y qué vas a sacar.</Pregunta>
+<Pregunta>En el Informe de Percepciones de Negocios (IPN), la promesa: quién publica esto y qué vas a sacar.</Pregunta>
 
 <Crudo>Así llega el original…</Crudo>
 
@@ -287,10 +299,16 @@ antes y después, su fuente y sus datos.
 
 **Reglas de texto:**
 
+- **El primer párrafo nombra el documento original**, con su nombre completo y
+  su sigla entre paréntesis, tal como están en `fuente.nombre` y
+  `fuente.sigla`: «En el Informe de Percepciones de Negocios (IPN), el Banco
+  Central…». Así el lector sabe desde la primera línea qué se está digiriendo.
+  Si el `<Pregunta>` no contiene «Nombre (SIGLA)», el build falla.
 - Cada sección abre con su respuesta parcial.
 - Una idea por párrafo: máximo tres frases, cada una de menos de 25 palabras.
 - Cifras a escala humana («7 de cada 10», no «71,8%» a secas).
-- Sin siglas. Tuteo, español de Chile.
+- Sin siglas. La única excepción es la del documento, que queda definida en el
+  primer párrafo. Tuteo, español de Chile.
 - Toda cifra dura lleva su página: `<Pag n={7} />` o `<Pag n={[6, 7]} />`.
 - Cocinar tiene **seis pasos o menos**.
 
@@ -404,6 +422,7 @@ python3 scripts/revalidar_fuentes.py
 | «medicion.json se midió sobre otro PDF» | El sha256 del frontmatter no es el del PDF medido | Vuelve a registrar y a correr el pipeline |
 | ««término» no tiene caja en medicion.json» | El término no aparece tal cual en la página | Cópialo exacto del PDF (mayúsculas, tildes, guiones) y corre el pipeline |
 | «los párrafos de Picar no coinciden» | Cambiaste `picar.parrafos` después de correr el pipeline | Vuelve a correrlo |
+| «el primer párrafo (<Pregunta>) debe nombrar el documento como «…»» | El `<Pregunta>` no dice el nombre completo y la sigla tal como están en el frontmatter | Escribe «Nombre (SIGLA)» exacto, igual que `fuente.nombre` y `fuente.sigla` |
 | La pregunta no pasa el esquema | Falta ¿?, o pasa de 90 caracteres | Acórtala: es el título |
 | La respuesta no pasa el esquema | Tiene más de una frase | Una sola oración, sin punto seguido |
 | Sale ALTO EN JERGA en la columna Digerido | Tu texto mide bajo 50 | Frases más cortas, palabras más simples |

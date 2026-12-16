@@ -79,6 +79,10 @@ autores: ['digerido']
 temas: ['economia']
 fuente:
   titulo: ${yaml(titulo)}
+  # TODO: el nombre completo del documento, sin fecha ni edición, y su sigla.
+  # El primer párrafo bajo el título los nombra así: «Nombre (SIGLA)».
+  nombre: 'TODO nombre del documento'
+  sigla: 'TODO'
   organismo: 'TODO'
   # TODO: la URL DIRECTA del PDF: los enlaces (p. N) abren esa página.
   url: 'https://example.org/TODO.pdf'
@@ -136,14 +140,17 @@ import Ejemplo from './visuales/Ejemplo.astro';
   - Primero el sentido, después la estructura. Cada sección abre con su
     respuesta parcial.
   - Una idea por párrafo: máximo tres frases, cada una de menos de 25 palabras.
-  - Cifras a escala humana. Sin siglas. Tuteo, español de Chile.
+  - El primer párrafo (<Pregunta>) nombra el documento con su nombre completo y
+    su sigla, igual que fuente.nombre y fuente.sigla: «Nombre (SIGLA)». Si no,
+    el build falla.
+  - Cifras a escala humana. Sin siglas, salvo la del documento. Tuteo, español de Chile.
   - Toda cifra lleva su página: <Pag n={7} /> o <Pag n={[6, 7]} />.
   - Cocinar tiene máximo seis pasos.
   - La etiqueta (etapa 6) la pone el layout. No la escribas acá.
 */}
 
 <Pregunta>
-  TODO: la promesa. Quién publica el documento, cada cuánto y qué vas a sacar de él.
+  En el TODO nombre del documento (TODO), TODO: la promesa. Quién publica el documento, cada cuánto y qué vas a sacar de él.
 </Pregunta>
 
 <Crudo>
@@ -582,7 +589,9 @@ const checklist = `# Checklist — ${titulo}
 
 - [ ] Cada sección abre con su respuesta parcial.
 - [ ] Párrafos de máximo tres frases; frases de menos de 25 palabras.
-- [ ] Cifras a escala humana. Cero siglas. Tuteo.
+- [ ] El primer párrafo nombra el documento: «Nombre completo (SIGLA)», igual
+      que \`fuente.nombre\` y \`fuente.sigla\`.
+- [ ] Cifras a escala humana. Cero siglas, salvo la del documento. Tuteo.
 - [ ] Toda cifra dura lleva su página con \`<Pag n={…} />\`.
 - [ ] Entre dos y cuatro analogías: literal primero, cocina chilena después, y
       dónde se rompen.

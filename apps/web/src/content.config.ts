@@ -32,6 +32,15 @@ const TEMAS = [
 const fuente = z
   .object({
     titulo: z.string().min(1),
+    /**
+     * El nombre completo del documento, sin fecha ni edición, y su sigla. El
+     * primer párrafo bajo el título los nombra así: «Nombre (SIGLA)». Es la
+     * única sigla del artículo, y queda definida al usarla.
+     */
+    nombre: z.string().min(3),
+    sigla: z
+      .string()
+      .regex(/^[A-ZÁÉÍÓÚÑ0-9-]{2,10}$/, 'la sigla va en mayúsculas, sin puntos ni espacios'),
     organismo: z.string().min(1),
     url: z.url(),
     fechaPublicacion: z.coerce.date(),

@@ -36,8 +36,10 @@ pregunta cuál.
 Seis etapas, siempre las mismas. Las escribes con los componentes de
 `apps/web/src/components/plato`:
 
-1. `<Pregunta>`: la promesa. Quién publica el documento, cada cuánto, qué vas a
-   sacar de él. La pregunta misma viene del frontmatter.
+1. `<Pregunta>`: la promesa. Abre nombrando el documento con su nombre completo
+   y su sigla, igual que `fuente.nombre` y `fuente.sigla` («En el Informe de
+   Percepciones de Negocios (IPN), …»; si no, el build falla). Luego quién lo
+   publica, cada cuánto, qué vas a sacar de él. La pregunta misma viene del frontmatter.
 2. `<Crudo>`: así llega el original. Cuántas páginas, cuánto toma leerlo y qué
    jerga usa.
 3. `<Picar>` con dos `<Paso>`: qué trozos sirven para la pregunta, y qué queda
@@ -59,7 +61,10 @@ Seis etapas, siempre las mismas. Las escribes con los componentes de
 - **Una idea por párrafo:** máximo tres frases, cada una de menos de 25
   palabras.
 - **Cifras a escala humana:** «7 de cada 10» antes que «71,8%».
+- **El primer párrafo nombra el documento original**: «Nombre completo (SIGLA)»,
+  como en `fuente.nombre` y `fuente.sigla`.
 - **Sin siglas.** Ni las conocidas: IVA, PIB e IPC también se dicen en palabras.
+  La única excepción es la sigla del documento, definida en el primer párrafo.
 - **Tuteo, español de Chile.**
 - **Toda cifra dura lleva su página** con `<Pag n={7} />` o `<Pag n={[6, 7]} />`
   (página impresa, no la del PDF).
