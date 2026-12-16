@@ -130,6 +130,16 @@ export async function plato(digestion: Digestion): Promise<Plato> {
     throw new Error(`${digestion.id}: los párrafos de Picar no coinciden con medicion.json`);
   }
 
+  // El primer párrafo bajo el título nombra el documento que se digiere, con
+  // su nombre completo y su sigla: «Informe de Percepciones de Negocios (IPN)».
+  const apertura = /<Pregunta[^>]*>([\s\S]*?)<\/Pregunta>/.exec(digestion.body ?? '')?.[1] ?? '';
+  const nombrado = `${d.fuente.nombre} (${d.fuente.sigla})`;
+  if (!prosaDigerida(apertura).replace(/\s+/g, ' ').includes(nombrado)) {
+    throw new Error(
+      `${digestion.id}: el primer párrafo (<Pregunta>) debe nombrar el documento como «${nombrado}»`,
+    );
+  }
+
   const prosa = prosaDigerida(digestion.body ?? '');
   const n = palabras(prosa).length;
   const url = d.fuente.url;
