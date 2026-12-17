@@ -21,6 +21,9 @@
     padding-block: var(--espacio-3xl);
     border-block-start: 1px solid var(--color-borde);
     display: grid;
+    /* Una columna que no crece más que la etapa: con `auto`, el ancho natural
+       de la página del original (500 px) ensanchaba todo en celular. */
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--espacio-xl);
   }
 
@@ -49,6 +52,7 @@
   .etapa__escena {
     position: relative;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     justify-items: center;
     gap: var(--espacio-xl);
   }
@@ -587,6 +591,21 @@
 
   .etiqueta td {
     white-space: nowrap;
+  }
+
+  /* En celular las tres columnas no caben con el aire de escritorio: menos
+     relleno y el texto puede partirse, para que la tabla no ensanche la
+     página. */
+  @media (width < 30rem) {
+    .etiqueta caption,
+    .etiqueta th,
+    .etiqueta td {
+      padding-inline: var(--espacio-xs);
+    }
+
+    .etiqueta td {
+      white-space: normal;
+    }
   }
 
   .etiqueta td:last-child {
