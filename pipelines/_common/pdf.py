@@ -1,10 +1,8 @@
 """Lo que el recorrido "del crudo al plato" necesita sacar de un PDF.
 
 * Texto completo y texto del cuerpo, para medir los sellos.
-* Páginas renderizadas como AVIF, para las etapas La pregunta, El crudo y Picar.
-  En el navegador no se carga ningún PDF.
-* Cajas de las frases que se subrayan o se iluminan, en fracciones de la página
-  (0 a 1): así no dependen de la resolución con que se renderizó.
+* La página de fondo de La pregunta, renderizada como AVIF. En el navegador no
+  se carga ningún PDF.
 
 Necesita ``pdfplumber`` (extra ``pdf`` de pyproject), ``pdftoppm`` (poppler) y
 Pillow con soporte AVIF.
@@ -70,9 +68,19 @@ def renderizar_pagina(
         base = Path(tmp) / "p"
         subprocess.run(
             [
-                "pdftoppm", "-png", "-f", str(pagina), "-l", str(pagina),
-                "-scale-to-x", str(ancho), "-scale-to-y", "-1", "-singlefile",
-                str(pdf_path), str(base),
+                "pdftoppm",
+                "-png",
+                "-f",
+                str(pagina),
+                "-l",
+                str(pagina),
+                "-scale-to-x",
+                str(ancho),
+                "-scale-to-y",
+                "-1",
+                "-singlefile",
+                str(pdf_path),
+                str(base),
             ],
             check=True,
         )
@@ -82,58 +90,3 @@ def renderizar_pagina(
                 rgb = rgb.filter(ImageFilter.GaussianBlur(desenfoque))
             rgb.save(destino, format="AVIF", quality=calidad)
             return {"ancho": rgb.width, "alto": rgb.height, "bytes": destino.stat().st_size}
-
-
-def _patron_flexible(frase: str) -> str:
-    """La frase como regex que tolera saltos de línea y guiones de corte."""
-    palabras = [re.escape(p) for p in frase.split()]
-    return r"[\s\-]+".join(palabras)
-
-
-def cajas_de_frase(pagina: pdfplumber.page.Page, frase: str) -> list[list[float]]:
-    """Cajas [x, y, ancho, alto] de la PRIMERA aparición de ``frase``.
-
-    Una frase que cruza dos líneas da dos cajas, una por línea, para que el
-    subrayado siga al texto y no tape el renglón entero. Si la frase no está,
-    lanza: un subrayado en el lugar equivocado es peor que ninguno.
-    """
-    resultados = pagina.search(_patron_flexible(frase), regex=True, return_chars=True)
-    if not resultados:
-        raise ValueError(f"no encontré «{frase}» en la página {pagina.page_number}")
-
-    por_linea: dict[int, list[dict[str, Any]]] = {}
-    for c in resultados[0]["chars"]:
-        por_linea.setdefault(round(c["top"]), []).append(c)
-
-    w, h = float(pagina.width), float(pagina.height)
-    cajas = []
-    for chars in por_linea.values():
-        x0 = min(c["x0"] for c in chars)
-        x1 = max(c["x1"] for c in chars)
-        top = min(c["top"] for c in chars)
-        bottom = max(c["bottom"] for c in chars)
-        cajas.append([round(x0 / w, 4), round(top / h, 4), round((x1 - x0) / w, 4),
-                      round((bottom - top) / h, 4)])
-    return sorted(cajas, key=lambda c: (c[1], c[0]))
-
-
-def caja_de_parrafo(pagina: pdfplumber.page.Page, inicio: str, fin: str) -> list[float]:
-    """Una sola caja que cubre desde ``inicio`` hasta ``fin`` (incluidos).
-
-    Para iluminar el párrafo que sirve en la etapa Picar.
-    """
-    a = cajas_de_frase(pagina, inicio)
-    b = cajas_de_frase(pagina, fin)
-    w, h = float(pagina.width), float(pagina.height)
-    # El párrafo empieza en el borde de su columna: todo lo que está a la
-    # izquierda a la misma altura (un testimonio) no es parte de él.
-    izquierda = a[0][0] * w - 1
-    y0 = a[0][1] * h
-    y1 = max(c[1] + c[3] for c in b) * h
-    chars = [
-        c for c in pagina.chars
-        if c["x0"] >= izquierda and c["top"] >= y0 - 1 and c["bottom"] <= y1 + 1
-    ]
-    x0 = min(c["x0"] for c in chars)
-    x1 = max(c["x1"] for c in chars)
-    return [round(x0 / w, 4), round(y0 / h, 4), round((x1 - x0) / w, 4), round((y1 - y0) / h, 4)]

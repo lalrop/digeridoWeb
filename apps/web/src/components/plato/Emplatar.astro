@@ -1,6 +1,6 @@
 ---
 /**
- * Etapa 5 · Emplatar. La respuesta en una frase grande y el caso concreto del
+ * Etapa 3 · Emplatar. La respuesta en una frase grande y el caso concreto del
  * lector. La frase sale del frontmatter (`respuesta`), así es la misma que se
  * comparte y que valida el esquema.
  */
@@ -13,9 +13,13 @@ const { digestion } = platoDe(Astro.locals, 'Emplatar');
 <Etapa id="emplatar" centrada>
   <div slot="escena" class="emplatar__escena">
     <p class="emplatar__respuesta">{digestion.data.respuesta}</p>
-    <figure class="emplatar__caso">
-      <slot name="visual" />
-    </figure>
+    {
+      Astro.slots.has('visual') && (
+        <figure class="emplatar__caso">
+          <slot name="visual" />
+        </figure>
+      )
+    }
   </div>
   <slot />
 </Etapa>

@@ -5,9 +5,12 @@
  * cada etapa es un bloque quieto, los visuales van sobre su texto y los sellos
  * quedan tachados en la etiqueta. Con él (`data-modo="vivo"`):
  *
- * - Cada etapa pega su escena (sticky) y el texto pasa al lado o por debajo.
- * - Los visuales de cada `<Paso>` se mudan al panel pegado de su etapa y se
+ * - En escritorio, cada etapa pega su escena (sticky) y el texto pasa al lado;
+ *   los visuales de cada `<Paso>` se mudan al panel pegado de su etapa y se
  *   muestran de a uno.
+ * - En celular no se pega nada: cada visual se queda dentro de su paso, entre
+ *   los párrafos, y se activa al llegar a él (y sigue activo después). Si la
+ *   pantalla cambia de ancho, los visuales se mudan de vuelta.
  * - `.plato[data-etapa]` dice la etapa actual; el termómetro y los sellos la
  *   leen desde CSS.
  * - Cada sello cae cuando termina la etapa que lo resuelve, y vuelve a su
@@ -17,10 +20,13 @@
  * No usa scrollama ni un motor de animación: un solo `scroll` con
  * `requestAnimationFrame` y transiciones CSS.
  */
-const ETAPAS = ['pregunta', 'crudo', 'picar', 'cocinar', 'emplatar', 'etiqueta'] as const;
+import { ETAPAS } from '../../lib/etapas';
 
 /** Línea de disparo: una etapa o paso se activa cuando su borde superior la cruza. */
 const DISPARO = 0.55;
+
+/** Bajo este ancho no hay panel pegado (el mismo corte que recorrido.css). */
+const ANGOSTA = '(max-width: 59.99rem)';
 
 const limitar = (v: number) => Math.min(1, Math.max(0, v));
 
@@ -32,24 +38,38 @@ export function iniciarRecorrido(elemento: HTMLElement | null): void {
 
   const etapas = [...raiz.querySelectorAll<HTMLElement>('[data-etapa-id]')];
   const sellos = [...raiz.querySelectorAll<HTMLElement>('.sello')];
+  const angosta = matchMedia(ANGOSTA);
 
-  // Los visuales de cada paso se mudan al panel pegado de su etapa.
+  // Cada visual, con su paso y el panel pegado de su etapa.
+  const visuales: Array<{ visual: HTMLElement; paso: HTMLElement; panel: HTMLElement }> = [];
   for (const etapa of etapas) {
     // El panel puede ser la escena misma o un contenedor marcado dentro de ella.
     const marco = etapa.querySelector<HTMLElement>(':scope > .etapa__escena');
-    const escena = marco?.querySelector<HTMLElement>('[data-panel]') ?? marco;
+    const panel = marco?.querySelector<HTMLElement>('[data-panel]') ?? marco;
     const pasos = [...etapa.querySelectorAll<HTMLElement>(':scope > .etapa__texto > .paso')];
     if (import.meta.env.DEV && pasos.length > 6) {
       console.warn(`[recorrido] ${etapa.dataset.etapaId}: ${pasos.length} pasos; la guía fija 6.`);
     }
     pasos.forEach((paso, i) => {
       const visual = paso.querySelector<HTMLElement>(':scope > .paso__visual');
-      if (visual && escena) {
+      if (visual && panel) {
         visual.dataset.paso = String(i);
-        escena.append(visual);
+        visuales.push({ visual, paso, panel });
       }
     });
   }
+
+  // En escritorio, al panel pegado; en celular, dentro de su paso.
+  function colocar() {
+    for (const { visual, paso, panel } of visuales) {
+      if (angosta.matches) {
+        if (visual.parentElement !== paso) paso.prepend(visual);
+      } else if (visual.parentElement !== panel) {
+        panel.append(visual);
+      }
+    }
+  }
+  colocar();
 
   raiz.dataset.modo = 'vivo';
 
@@ -86,10 +106,20 @@ export function iniciarRecorrido(elemento: HTMLElement | null): void {
     });
 
     for (const e of etapas) e.classList.toggle('activa', e === etapa);
+    // Entre los párrafos, los visuales de las etapas ya pasadas quedan
+    // completos aunque el lector haya saltado (con el termómetro, por ejemplo).
+    if (angosta.matches) {
+      etapas.slice(0, indice).forEach((e) => {
+        for (const v of e.querySelectorAll<HTMLElement>('.paso__visual')) v.classList.add('activo');
+      });
+    }
     etapa.dataset.paso = String(paso);
     etapa.style.setProperty('--progreso', progresoPaso.toFixed(3));
+    // En el panel se ve solo el del paso actual; entre los párrafos, cada uno
+    // se activa al llegar a él y sigue activo.
     for (const v of etapa.querySelectorAll<HTMLElement>('.paso__visual')) {
-      v.classList.toggle('activo', v.dataset.paso === String(paso));
+      const n = Number(v.dataset.paso);
+      v.classList.toggle('activo', angosta.matches ? n <= paso : n === paso);
     }
 
     const id = ETAPAS[indice] ?? 'pregunta';
@@ -123,6 +153,10 @@ export function iniciarRecorrido(elemento: HTMLElement | null): void {
   };
   addEventListener('scroll', programar, { passive: true });
   addEventListener('resize', programar);
+  angosta.addEventListener('change', () => {
+    colocar();
+    programar();
+  });
   actualizar();
 
   // Si el lector activa movimiento reducido con la página abierta, todo vuelve

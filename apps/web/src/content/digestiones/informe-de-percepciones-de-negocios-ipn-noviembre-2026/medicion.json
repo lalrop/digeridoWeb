@@ -8,7 +8,7 @@
       "valor": 4,
       "umbral": 10,
       "activo": false,
-      "caeEn": "picar",
+      "caeEn": "cocinar",
       "detalle": "4 siglas sin definir"
     },
     {
@@ -75,115 +75,12 @@
     "Ley de Reconstrucción"
   ],
   "medidoEl": "2026-12-16",
-  "paginas": {
-    "6": {
-      "src": "/data/informe-de-percepciones-de-negocios-ipn-noviembre-2026/crudo/p6.avif",
-      "ancho": 1400,
-      "alto": 1812
-    },
-    "7": {
-      "src": "/data/informe-de-percepciones-de-negocios-ipn-noviembre-2026/crudo/p7.avif",
-      "ancho": 1400,
-      "alto": 1812
-    },
-    "8": {
-      "src": "/data/informe-de-percepciones-de-negocios-ipn-noviembre-2026/crudo/p8.avif",
-      "ancho": 1400,
-      "alto": 1812
-    },
-    "22": {
-      "src": "/data/informe-de-percepciones-de-negocios-ipn-noviembre-2026/crudo/p22.avif",
-      "ancho": 1400,
-      "alto": 1812
-    }
-  },
   "fondo": {
+    "pagina": 7,
     "src": "/data/informe-de-percepciones-de-negocios-ipn-noviembre-2026/crudo/p7-fondo.avif",
     "ancho": 500,
     "alto": 648
   },
-  "crudo": {
-    "pagina": 7,
-    "terminos": [
-      {
-        "texto": "traspaso de costos a precios finales",
-        "cajas": [
-          [
-            0.8199,
-            0.1432,
-            0.0865,
-            0.0126
-          ],
-          [
-            0.3704,
-            0.1583,
-            0.1659,
-            0.0126
-          ]
-        ]
-      },
-      {
-        "texto": "absorción vía márgenes",
-        "cajas": [
-          [
-            0.4871,
-            0.1886,
-            0.1882,
-            0.0126
-          ]
-        ]
-      },
-      {
-        "texto": "índice de difusión",
-        "cajas": [
-          [
-            0.3747,
-            0.4675,
-            0.1103,
-            0.0114
-          ]
-        ]
-      }
-    ]
-  },
-  "picar": [
-    {
-      "pagina": 6,
-      "caja": [
-        0.3706,
-        0.6284,
-        0.5418,
-        0.1944
-      ]
-    },
-    {
-      "pagina": 7,
-      "caja": [
-        0.3704,
-        0.1432,
-        0.5407,
-        0.2701
-      ]
-    },
-    {
-      "pagina": 8,
-      "caja": [
-        0.3704,
-        0.1432,
-        0.5418,
-        0.2095
-      ]
-    },
-    {
-      "pagina": 22,
-      "caja": [
-        0.3705,
-        0.4982,
-        0.5418,
-        0.1187
-      ]
-    }
-  ],
   "graficos": {
     "costos": [
       {

@@ -9,8 +9,6 @@
  * HTML sale en el build y se lee completo sin JavaScript.
  */
 export { default as Pregunta } from './Pregunta.astro';
-export { default as Crudo } from './Crudo.astro';
-export { default as Picar } from './Picar.astro';
 export { default as Cocinar } from './Cocinar.astro';
 export { default as Paso } from './Paso.astro';
 export { default as Analogia } from './Analogia.astro';

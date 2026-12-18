@@ -3,10 +3,10 @@
 
 Único paso que escribe dentro de apps/web:
 
-* public/data/<slug>/crudo/p<N>.avif: las páginas que muestran La pregunta,
-  El crudo y Picar, renderizadas desde el PDF (en el navegador no se carga PDF);
+* public/data/<slug>/crudo/p<N>-fondo.avif: la página de fondo de La pregunta,
+  renderizada desde el PDF (en el navegador no se carga PDF);
 * public/data/<slug>/<grafico>.csv|json: los datos, para descargar;
-* src/content/digestiones/<slug>/medicion.json: sellos, páginas, cajas y series.
+* src/content/digestiones/<slug>/medicion.json: sellos, fondo y series.
   Lo lee el artículo; nadie lo edita a mano.
 """
 
@@ -30,29 +30,21 @@ def cargar(nombre: str) -> Any:
 def main() -> int:
     fm = leer_frontmatter(SLUG)
     desfase = fm["fuente"]["desfasePaginas"]
-    sellos, cajas, graficos = cargar("sellos.json"), cargar("cajas.json"), cargar("graficos.json")
-
-    numeros = sorted({cajas["crudo"]["pagina"], *(p["pagina"] for p in cajas["picar"])})
-    paginas = {}
-    for n in numeros:
-        archivo = f"{SLUG}/crudo/p{n}.avif"
-        info = renderizar_pagina(PDF, n + desfase, DIR_DATOS / archivo)
-        paginas[str(n)] = {"src": f"/data/{archivo}", "ancho": info["ancho"], "alto": info["alto"]}
-        log.info("página %d → %s (%.0f KB)", n, archivo, info["bytes"] / 1024)
+    sellos, graficos = cargar("sellos.json"), cargar("graficos.json")
 
     for nombre, filas in graficos.items():
         publicar_csv(filas, f"{SLUG}/{nombre}.csv")
         publicar_json({"filas": filas}, f"{SLUG}/{nombre}.json")
 
-    # El fondo de La pregunta: la página del crudo chica y ya desenfocada
-    # (~1 KB, 0,03 bits por píxel). Bajo 0,05 Chrome no la toma como LCP; la nítida llega en
-    # El crudo.
-    n = cajas["crudo"]["pagina"]
+    # El fondo de La pregunta: una página del informe, la que pide el frontmatter,
+    # chica y ya desenfocada (~1 KB, 0,03 bits por píxel). Bajo 0,05 Chrome no la
+    # toma como LCP.
+    n = fm["fondo"]["pagina"]
     archivo = f"{SLUG}/crudo/p{n}-fondo.avif"
     info = renderizar_pagina(
         PDF, n + desfase, DIR_DATOS / archivo, ancho=500, calidad=25, desenfoque=5
     )
-    fondo = {"src": f"/data/{archivo}", "ancho": info["ancho"], "alto": info["alto"]}
+    fondo = {"pagina": n, "src": f"/data/{archivo}", "ancho": info["ancho"], "alto": info["alto"]}
     log.info("fondo de la pregunta → %s (%.0f KB)", archivo, info["bytes"] / 1024)
 
     medicion = {
@@ -72,10 +64,7 @@ def main() -> int:
                 "medidoEl",
             )
         },
-        "paginas": paginas,
         "fondo": fondo,
-        "crudo": cajas["crudo"],
-        "picar": cajas["picar"],
         "graficos": redondear(graficos),
     }
     destino = RAIZ / "apps/web/src/content/digestiones" / SLUG / "medicion.json"

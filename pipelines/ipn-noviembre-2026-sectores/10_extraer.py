@@ -2,7 +2,7 @@
 """Paso 10 — extraer.
 
 El PDF es el mismo del primer artículo del IPN de noviembre 2026: la medición
-del original y la búsqueda de cajas se reusan de ese pipeline.
+del original se reúsa de ese pipeline.
 
 Lo propio de este artículo es una tabla de sectores: cómo les va según el
 informe (mejor, mixto o peor) y la frase que lo dice. El informe no trae cifras
@@ -121,7 +121,6 @@ def main() -> int:
         medicion["medidoEl"] = date.today().isoformat()
         salida = {
             "sellos.json": medicion,
-            "cajas.json": ipn.cajas(pdf, fm),
             "graficos.json": {"sectores": sectores(pdf, fm["fuente"]["desfasePaginas"])},
         }
 
@@ -129,7 +128,7 @@ def main() -> int:
         (INTERMEDIO / nombre).write_text(
             json.dumps(datos, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
         )
-    log.info("sellos, cajas y tabla de sectores extraídos")
+    log.info("sellos y tabla de sectores extraídos")
     return 0
 
 

@@ -15,7 +15,7 @@ config = importlib.import_module("pipelines.ipn-noviembre-2026-empleo.config")
 validar = importlib.import_module("pipelines.ipn-noviembre-2026-empleo.20_validar")
 
 pytestmark = pytest.mark.skipif(
-    not (config.INTERMEDIO / "cajas.json").exists(),
+    not (config.INTERMEDIO / "sellos.json").exists(),
     reason="corre 10_extraer.py primero (interim/ no está en el repo)",
 )
 

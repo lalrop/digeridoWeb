@@ -8,7 +8,7 @@
  * Lo que escribe una persona va en el frontmatter. Lo que se mide va en
  * `medicion.json`, que escribe el pipeline (paso 30) junto al MDX. Las dos
  * colecciones se cruzan en `src/lib/digestiones.ts`, y el build falla si falta
- * la medición o si un término del frontmatter no tiene su caja en la página.
+ * la medición o si no se midió sobre el mismo PDF y la misma página de fondo.
  */
 import { glob } from 'astro/loaders';
 import { defineCollection, z } from 'astro:content';
@@ -118,27 +118,9 @@ const digestiones = defineCollection({
 
     fuente,
 
-    /** La página que se muestra en El crudo y los términos que se subrayan. */
-    crudo: z.object({
+    /** La página del original (impresa) que queda desenfocada detrás de La pregunta. */
+    fondo: z.object({
       pagina: z.number().int().positive(),
-      terminos: z.array(z.string().min(2)).min(1).max(6),
-    }),
-
-    /** Los trozos que sirven para la pregunta y los ingredientes que se pican. */
-    picar: z.object({
-      parrafos: z
-        .array(
-          z.object({
-            pagina: z.number().int().positive(),
-            /** Primeras palabras del párrafo, tal cual en el PDF. */
-            inicio: z.string().min(5),
-            /** Últimas palabras del párrafo, tal cual en el PDF. */
-            fin: z.string().min(5),
-          }),
-        )
-        .min(1)
-        .max(6),
-      ingredientes: z.array(z.string().min(2)).min(1).max(8),
     }),
 
     /** Entre dos y cuatro por artículo (Guía, "Analogías de cocina"). */
@@ -169,9 +151,6 @@ const digestiones = defineCollection({
     }
   }),
 });
-
-/** Una caja en fracciones de la página: [x, y, ancho, alto], de 0 a 1. */
-const caja = z.tuple([z.number(), z.number(), z.number(), z.number()]);
 
 /**
  * Lo que midió el pipeline. Lo escribe `30_publicar.py`; nadie lo edita a mano.
@@ -215,14 +194,8 @@ const mediciones = defineCollection({
     }),
     siglasSinDefinir: z.array(z.object({ sigla: z.string(), veces: z.number() })),
     remisiones: z.array(z.string()),
-    paginas: z.record(z.string(), imagen),
-    /** La página del crudo chica y desenfocada, para el fondo de La pregunta. */
-    fondo: imagen,
-    crudo: z.object({
-      pagina: z.number(),
-      terminos: z.array(z.object({ texto: z.string(), cajas: z.array(caja).min(1) })),
-    }),
-    picar: z.array(z.object({ pagina: z.number(), caja })),
+    /** Una página del original, chica y desenfocada, para el fondo de La pregunta. */
+    fondo: imagen.extend({ pagina: z.number().int().positive() }),
     /** Series de los gráficos, por nombre. Cada artículo decide cuáles usa. */
     graficos: z.record(
       z.string(),

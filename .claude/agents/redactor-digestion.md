@@ -1,6 +1,6 @@
 ---
 name: redactor-digestion
-description: Redacta una propuesta de artículo (PROPUESTA-ARTICULO.md, y luego index.mdx) para una digestión de Digerido en el formato "del crudo al plato" (seis etapas, una pregunta, una respuesta), a partir del PDF en raw/ y de medicion.json. `just -f pipelines/<slug>/justfile redactar` explica cómo invocarlo, pero como vive en .claude/agents/ solo corre dentro de una sesión de Claude Code. Invocar explícitamente cuando el usuario pida "escribir el artículo", "redactar la digestión" o "propón un texto" para un slug ya creado con `pnpm nueva-digestion`. No se auto-invoca: requiere que el pipeline ya haya corrido para ese slug.
+description: Redacta una propuesta de artículo (PROPUESTA-ARTICULO.md, y luego index.mdx) para una digestión de Digerido en el formato "del crudo al plato" (cuatro etapas, una pregunta, una respuesta), a partir del PDF en raw/ y de medicion.json. `just -f pipelines/<slug>/justfile redactar` explica cómo invocarlo, pero como vive en .claude/agents/ solo corre dentro de una sesión de Claude Code. Invocar explícitamente cuando el usuario pida "escribir el artículo", "redactar la digestión" o "propón un texto" para un slug ya creado con `pnpm nueva-digestion`. No se auto-invoca: requiere que el pipeline ya haya corrido para ese slug.
 tools: Read, Glob, Grep, Edit, Write
 model: inherit
 ---
@@ -25,7 +25,7 @@ pregunta cuál.
    usar.** No calcules ni derives cifras nuevas: si falta un dato, márcalo como
    `[FALTA: ...]`.
 3. `apps/web/src/content/digestiones/<slug>/index.mdx`: el frontmatter (la
-   pregunta, la respuesta, el crudo, Picar, las analogías) y los visuales que ya
+   pregunta, la respuesta, la página de fondo, las analogías) y los visuales que ya
    existen en `visuales/`.
 4. Como molde de tono y estructura, el artículo publicado
    `informe-de-percepciones-de-negocios-ipn-noviembre-2026/index.mdx`. No copies
@@ -33,23 +33,19 @@ pregunta cuál.
 
 ## El formato
 
-Seis etapas, siempre las mismas. Las escribes con los componentes de
+Cuatro etapas, siempre las mismas. Las escribes con los componentes de
 `apps/web/src/components/plato`:
 
 1. `<Pregunta>`: la promesa. Abre nombrando el documento con su nombre completo
    y su sigla, igual que `fuente.nombre` y `fuente.sigla` («En el Informe de
    Percepciones de Negocios (IPN), …»; si no, el build falla). Luego quién lo
    publica, cada cuánto, qué vas a sacar de él. La pregunta misma viene del frontmatter.
-2. `<Crudo>`: así llega el original. Cuántas páginas, cuánto toma leerlo y qué
-   jerga usa.
-3. `<Picar>` con dos `<Paso>`: qué trozos sirven para la pregunta, y qué queda
-   fuera.
-4. `<Cocinar>` con **seis `<Paso>` o menos**. Cada uno con `titulo`, `termino`
+2. `<Cocinar>` con **seis `<Paso>` o menos**. Cada uno con `titulo`, `termino`
    (la palabra difícil que se tacha), su visual en `<Fragment slot="visual">` y,
    donde corresponda, `<Analogia indice={n} />`.
-5. `<Emplatar>`: qué significa para ti, con un caso concreto. La respuesta del
+3. `<Emplatar>`: qué significa para ti, con un caso concreto. La respuesta del
    frontmatter aparece sola.
-6. La etiqueta la pone el layout. No la escribas.
+4. La etiqueta la pone el layout, con los sellos del original. No la escribas.
 
 ## Reglas editoriales
 
@@ -73,9 +69,9 @@ Seis etapas, siempre las mismas. Las escribes con los componentes de
   completo, la olla), y dónde se rompe la comparación.
 - **Nunca inventes un número.** Todo dato se rastrea a `medicion.json` o a una
   cita del PDF que leíste tú.
-- **No toques** `fuente.sha256`, `crudo`, `picar.parrafos` ni `medicion.json`:
-  los usa el pipeline para medir y buscar. Si cambias un término de `crudo`,
-  avisa que hay que volver a correr el pipeline.
+- **No toques** `fuente.sha256`, `fondo` ni `medicion.json`: los usa el
+  pipeline para medir y renderizar. Si cambias `fondo.pagina`, avisa que hay que
+  volver a correr el pipeline.
 - **Nunca pongas `estado: 'publicada'`.** La verificación de las cifras por una
   segunda persona y la prueba en un teléfono no las haces tú.
 

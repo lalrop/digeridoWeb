@@ -1,8 +1,8 @@
 ---
 /**
- * Etapa 1 · La pregunta. Portada con la pregunta como título sobre la página
- * original desenfocada; al bajar, el desenfoque se aclara y deja ver la página
- * que aparece en la etapa siguiente.
+ * Etapa 1 · La pregunta. Portada con la pregunta como título sobre una página
+ * del original desenfocada; al bajar, el desenfoque se aclara y deja ver el
+ * documento del que sale todo.
  */
 import { fechaISO, formatoFecha } from '@digerido/kit/utils';
 
@@ -15,7 +15,7 @@ const d = digestion.data;
 
 <header class="etapa etapa--pregunta" id="etapa-pregunta" data-etapa-id="pregunta" data-paso="0">
   <div class="pregunta__fondo" aria-hidden="true">
-    <Pagina n={d.crudo.pagina} alt="" fondo />
+    <Pagina />
   </div>
   <div class="pregunta__interior">
     <p class="pregunta__kicker">

@@ -19,27 +19,9 @@ fuente:
   formato: 'pdf'
   # La p. 25 del informe impreso es la p. 27 del PDF.
   desfasePaginas: 2
-crudo:
+# La página del informe impreso que queda desenfocada detrás de La pregunta.
+fondo:
   pagina: 25
-  terminos:
-    - 'macrozona'
-    - 'EPN'
-    - 'EDEP'
-picar:
-  parrafos:
-    - { pagina: 26, inicio: 'En general, las empresas reportan un desempeño', fin: 'algunas líneas de productos frutícolas.' }
-    - { pagina: 28, inicio: 'En el comercio minorista, el consenso apunta', fin: 'afectando sus ventas del tercer trimestre.' }
-    - { pagina: 31, inicio: 'Una parte importante de los entrevistados de la', fin: 'contracción en los márgenes de ganancia.' }
-    - { pagina: 31, inicio: 'Así, se consolida la percepción de un 2026', fin: 'indicadores de actividad y empleo.' }
-    - { pagina: 35, inicio: 'La evaluación de los entrevistados sobre el', fin: 'y márgenes más estrechos.' }
-    - { pagina: 35, inicio: 'La mayoría de los entrevistados prevé una mejora', fin: 'parte de la edificación de viviendas.' }
-  ingredientes:
-    - 'macrozona'
-    - 'lluvias de julio'
-    - 'minería'
-    - 'demanda interna'
-    - 'estacionalidad'
-    - 'márgenes'
 analogias:
   - termino: 'Macrozona'
     explicacion: 'Un grupo de regiones vecinas que el informe analiza junto.'
@@ -62,8 +44,6 @@ limitaciones:
 
 import {
   Pregunta,
-  Crudo,
-  Picar,
   Cocinar,
   Paso,
   Analogia,
@@ -75,28 +55,13 @@ import Lluvia from './visuales/Lluvia.astro';
 import Carro from './visuales/Carro.astro';
 import CasiCero from './visuales/CasiCero.astro';
 import TresPlatos from './visuales/TresPlatos.astro';
+import Esperanzas from './visuales/Esperanzas.astro';
 
 <Pregunta>
   En el Informe de Percepciones de Negocios (IPN), el Banco Central le pregunta cada tres meses
-  a las empresas cómo les va <Pag n={2} />. La mitad del informe cuenta la historia por zonas:
+  a las empresas cómo les va <Pag n={2} />. Un tercio del informe cuenta la historia por zonas:
   el norte, el centro y el sur <Pag n={[25, 30, 34]} />.
 </Pregunta>
-
-<Crudo>
-  Así llega el original: catorce páginas, un capítulo por zona, con la misma estructura repetida
-  tres veces. Lo llama «macrozona» y cita sus encuestas por sus iniciales.
-</Crudo>
-
-<Picar>
-  <Paso>
-    Para tu pregunta sirven seis trozos: cómo les fue y qué esperan en cada zona
-    <Pag n={[26, 28, 31, 35]} />.
-  </Paso>
-  <Paso>
-    Lo demás, como el crédito o el empleo en cada zona, queda para otros artículos. Nos quedamos
-    con seis ingredientes.
-  </Paso>
-</Picar>
 
 <Cocinar>
   <Paso titulo="Un país en tres zonas" termino="macrozona">
@@ -175,10 +140,14 @@ import TresPlatos from './visuales/TresPlatos.astro';
 </Cocinar>
 
 <Emplatar>
-  Si vives fuera de Santiago, esta es la parte del informe que habla de tu zona. En el norte, la
-  minería sostiene las ganas para los próximos años <Pag n={28} />. En el sur, el verano y algunos
-  productos de exportación <Pag n={37} />.
+  <Fragment slot="visual">
+    <Esperanzas />
+  </Fragment>
 
-  En el centro, todo depende de que mejoren la actividad y el empleo, de los cambios en las leyes
-  y de lo que pase en Medio Oriente <Pag n={31} />.
+  Vivas donde vivas, el informe tiene una parte sobre tu zona, y cada una mira lo que viene con
+  una esperanza distinta. En el norte, la minería sostiene las ganas para los próximos años
+  <Pag n={28} />. En el sur, el verano y algunos productos de exportación <Pag n={37} />.
+
+  En el centro, que incluye Santiago, todo depende de que mejoren la actividad y el empleo, de los
+  cambios en las leyes y de lo que pase en Medio Oriente <Pag n={31} />.
 </Emplatar>

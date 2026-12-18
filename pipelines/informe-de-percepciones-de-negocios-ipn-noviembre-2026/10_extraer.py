@@ -5,8 +5,6 @@ Saca del PDF todo lo que el artículo necesita, sin corregir nada (validar es el
 paso 20):
 
 * Las mediciones de los cuatro sellos.
-* Las cajas de los términos de El crudo y de los párrafos de Picar, según lo que
-  pide el frontmatter.
 * Los datos de los gráficos 3, 8 y 24. El Banco Central publica una planilla con
   estas series, pero no estaba a mano: se leen de los vectores del PDF. Cada
   marcador y cada barra es una figura con coordenadas exactas, y los ejes dan la
@@ -22,17 +20,11 @@ from typing import Any
 
 import pdfplumber
 
-from pipelines._common.frontmatter import leer_frontmatter
 from pipelines._common.log import log
-from pipelines._common.pdf import (
-    caja_de_parrafo,
-    cajas_de_frase,
-    texto_completo,
-    texto_filtrado,
-)
+from pipelines._common.pdf import texto_completo, texto_filtrado
 from pipelines._common.sellos import medir_sellos
 
-from .config import INTERMEDIO, PDF, SLUG
+from .config import INTERMEDIO, PDF
 
 # ── Texto del cuerpo ─────────────────────────────────────────────────────────
 # La prosa del informe va en Frutiger Light de 10 pt (y en Roman dorado las
@@ -58,9 +50,11 @@ def es_prosa(c: dict[str, Any]) -> bool:
     if round(c["size"], 1) > 10.0 or "LightCn" in c["fontname"]:
         return False  # títulos e índice
     # Títulos de gráfico: Light 9 dorado, en mayúsculas, sin itálica.
-    if round(c["size"], 1) == 9.0 and "Italic" not in c["fontname"] and str(
-        c["non_stroking_color"]
-    ) == DORADO:
+    if (
+        round(c["size"], 1) == 9.0
+        and "Italic" not in c["fontname"]
+        and str(c["non_stroking_color"]) == DORADO
+    ):
         return False
     return not ("Bold" in c["fontname"] and str(c["non_stroking_color"]) == DORADO)
 
@@ -120,8 +114,10 @@ def grafico_3(pdf: pdfplumber.PDF) -> list[dict[str, Any]]:
     paso = (x["26"][0] - x["21"][0]) / 20  # 5 años × 4 trimestres
     # Fin del eje X: la línea horizontal negra a la altura del cero.
     fin_eje = max(
-        ln["x1"] for ln in p.lines
-        if abs(ln["top"] - ln["bottom"]) < 0.1 and abs(ln["top"] - y["0"][1]) < 6
+        ln["x1"]
+        for ln in p.lines
+        if abs(ln["top"] - ln["bottom"]) < 0.1
+        and abs(ln["top"] - y["0"][1]) < 6
         and _color(ln, "stroking_color") == (0.0, 0.0, 0.0)
     )
 
@@ -197,25 +193,8 @@ def grafico_24(pdf: pdfplumber.PDF) -> list[dict[str, Any]]:
     return filas
 
 
-# ── Cajas para El crudo y Picar ──────────────────────────────────────────────
-def cajas(pdf: pdfplumber.PDF, fm: dict[str, Any]) -> dict[str, Any]:
-    desfase = fm["fuente"]["desfasePaginas"]
-    crudo = fm["crudo"]
-    pag_crudo = crudo["pagina"] + desfase
-    p = pdf.pages[pag_crudo - 1]
-    terminos = [{"texto": t, "cajas": cajas_de_frase(p, t)} for t in crudo["terminos"]]
-
-    parrafos = []
-    for par in fm["picar"]["parrafos"]:
-        pag = par["pagina"] + desfase
-        caja = caja_de_parrafo(pdf.pages[pag - 1], par["inicio"], par["fin"])
-        parrafos.append({"pagina": par["pagina"], "caja": caja})
-    return {"crudo": {"pagina": crudo["pagina"], "terminos": terminos}, "picar": parrafos}
-
-
 def main() -> int:
     INTERMEDIO.mkdir(parents=True, exist_ok=True)
-    fm = leer_frontmatter(SLUG)
 
     with pdfplumber.open(PDF) as pdf:
         completo = texto_completo(pdf)
@@ -230,7 +209,6 @@ def main() -> int:
 
         salida = {
             "sellos.json": medicion,
-            "cajas.json": cajas(pdf, fm),
             "grafico-3.json": grafico_3(pdf),
             "grafico-8.json": grafico_8(pdf),
             "grafico-24.json": grafico_24(pdf),

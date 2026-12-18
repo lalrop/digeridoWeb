@@ -3,11 +3,11 @@
 
 Único paso que escribe dentro de ``apps/web``:
 
-* ``public/data/<slug>/crudo/p<N>.avif``: las páginas que muestran La pregunta,
-  El crudo y Picar, renderizadas desde el PDF.
+* public/data/<slug>/crudo/p<N>-fondo.avif: la página de fondo de La pregunta,
+  renderizada desde el PDF (en el navegador no se carga PDF);
 * ``public/data/<slug>/*.csv|json``: los datos de los gráficos, para descargar.
-* ``src/content/digestiones/<slug>/medicion.json``: sellos, páginas, cajas y
-  series. Lo lee el artículo; nadie lo edita a mano.
+* ``src/content/digestiones/<slug>/medicion.json``: sellos, fondo y series. Lo
+  lee el artículo; nadie lo edita a mano.
 """
 
 from __future__ import annotations
@@ -36,17 +36,8 @@ def cargar(nombre: str) -> Any:
 def main() -> int:
     fm = leer_frontmatter(SLUG)
     desfase = fm["fuente"]["desfasePaginas"]
-    sellos, cajas = cargar("sellos.json"), cargar("cajas.json")
+    sellos = cargar("sellos.json")
     g3, g8, g24 = cargar("grafico-3.json"), cargar("grafico-8.json"), cargar("grafico-24.json")
-
-    # Páginas: la de El crudo (también fondo de La pregunta) y las de Picar.
-    numeros = sorted({cajas["crudo"]["pagina"], *(p["pagina"] for p in cajas["picar"])})
-    paginas = {}
-    for n in numeros:
-        archivo = f"{SLUG}/crudo/p{n}.avif"
-        info = renderizar_pagina(PDF, n + desfase, DIR_DATOS / archivo)
-        paginas[str(n)] = {"src": f"/data/{archivo}", "ancho": info["ancho"], "alto": info["alto"]}
-        log.info("página %d del informe → %s (%.0f KB)", n, archivo, info["bytes"] / 1024)
 
     # Datos descargables. Un decimal: la lectura de los vectores no da más.
     for nombre, filas in [
@@ -57,28 +48,35 @@ def main() -> int:
         publicar_csv(filas, f"{SLUG}/{nombre}.csv")
         publicar_json({"filas": filas}, f"{SLUG}/{nombre}.json")
 
-    # El fondo de La pregunta: la página del crudo chica y ya desenfocada
-    # (~1 KB, 0,03 bits por píxel). Bajo 0,05 Chrome no la toma como LCP; la nítida llega en
-    # El crudo.
-    n = cajas["crudo"]["pagina"]
+    # El fondo de La pregunta: una página del informe, la que pide el frontmatter,
+    # chica y ya desenfocada (~1 KB, 0,03 bits por píxel). Bajo 0,05 Chrome no la
+    # toma como LCP.
+    n = fm["fondo"]["pagina"]
     archivo = f"{SLUG}/crudo/p{n}-fondo.avif"
     info = renderizar_pagina(
         PDF, n + desfase, DIR_DATOS / archivo, ancho=500, calidad=25, desenfoque=5
     )
-    fondo = {"src": f"/data/{archivo}", "ancho": info["ancho"], "alto": info["alto"]}
+    fondo = {"pagina": n, "src": f"/data/{archivo}", "ancho": info["ancho"], "alto": info["alto"]}
     log.info("fondo de la pregunta → %s (%.0f KB)", archivo, info["bytes"] / 1024)
 
     medicion = {
         "generado": "pipelines/" + SLUG,
         "sha256": fm["fuente"]["sha256"],
-        **{k: sellos[k] for k in (
-            "sellos", "paginasOriginal", "palabrasOriginal", "minutosOriginal",
-            "legibilidadOriginal", "legibilidad", "siglasSinDefinir", "remisiones", "medidoEl",
-        )},
-        "paginas": paginas,
+        **{
+            k: sellos[k]
+            for k in (
+                "sellos",
+                "paginasOriginal",
+                "palabrasOriginal",
+                "minutosOriginal",
+                "legibilidadOriginal",
+                "legibilidad",
+                "siglasSinDefinir",
+                "remisiones",
+                "medidoEl",
+            )
+        },
         "fondo": fondo,
-        "crudo": cajas["crudo"],
-        "picar": cajas["picar"],
         "graficos": redondear({"costos": g3, "preocupaciones": g8, "expectativas": g24}),
     }
     destino = RAIZ / "apps/web/src/content/digestiones" / SLUG / "medicion.json"

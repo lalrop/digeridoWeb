@@ -23,28 +23,9 @@ fuente:
   formato: 'pdf'
   # La p. 7 del informe impreso es la p. 9 del PDF.
   desfasePaginas: 2
-# Lo que se muestra en El crudo. Las páginas son las del informe impreso; el
-# pipeline encuentra las cajas de cada término y las escribe en medicion.json.
-crudo:
+# La página del informe impreso que queda desenfocada detrás de La pregunta.
+fondo:
   pagina: 7
-  terminos:
-    - 'traspaso de costos a precios finales'
-    - 'absorción vía márgenes'
-    - 'índice de difusión'
-# Los trozos del informe que sirven para la pregunta (etapa Picar).
-picar:
-  parrafos:
-    - { pagina: 6, inicio: 'La percepción sobre los costos permanece', fin: 'preocupación por el valor del dólar.' }
-    - { pagina: 7, inicio: 'En este contexto, hay empresas que relatan', fin: 'sostener o mejorar los márgenes.' }
-    - { pagina: 8, inicio: 'Las expectativas de costos para los próximos', fin: 'se mantendría limitado.' }
-    - { pagina: 22, inicio: 'Las expectativas de inflación a doce meses de la', fin: 'combustibles de septiembre y octubre.' }
-  ingredientes:
-    - 'combustibles'
-    - 'cotización previsional'
-    - 'índice de difusión'
-    - 'traspaso'
-    - 'márgenes'
-    - 'expectativas de inflación'
 analogias:
   - termino: 'Costos que arrastra el combustible'
     explicacion: 'El petróleo está en el transporte, los fertilizantes y los insumos.'
@@ -75,8 +56,6 @@ limitaciones:
 
 import {
   Pregunta,
-  Crudo,
-  Picar,
   Cocinar,
   Paso,
   Analogia,
@@ -97,22 +76,6 @@ import Carros from './visuales/Carros.astro';
   n={[25, 30, 34]} />. Lo que contaron explica por qué la feria sale más cara aunque los locales
   estén vacíos.
 </Pregunta>
-
-<Crudo>
-  Así llega el original: un informe de 41 páginas con 27 gráficos. Leerlo entero toma cerca de una
-  hora. Y no está escrito para ti: habla de «absorción vía márgenes» y de «índices de difusión».
-</Crudo>
-
-<Picar>
-  <Paso>
-    Para tu pregunta sirven cuatro trozos del informe. Qué les sube a las empresas, cuánto de eso
-    te cobran, qué esperan y qué creen que pasará con los precios <Pag n={[6, 7, 8, 22]} />.
-  </Paso>
-  <Paso>
-    Lo demás, como el crédito, la inversión o el detalle por zona, queda para otros artículos.
-    Nos quedamos con seis ingredientes.
-  </Paso>
-</Picar>
 
 <Cocinar>
   <Paso titulo="Lo que les sube a las empresas" termino="combustibles">

@@ -23,7 +23,6 @@ def cargar(nombre: str) -> Any:
 def problemas() -> list[str]:
     g = cargar("graficos.json")
     g10, g11, g12 = g["dotacion-actual"], g["dotacion-esperada"], g["contrataciones"]
-    cajas = cargar("cajas.json")
     p: list[str] = []
 
     p += en_rango(g10, "valor", 0, 100) + en_rango(g11, "valor", 0, 100)
@@ -45,11 +44,6 @@ def problemas() -> list[str]:
     if not 40 <= frenan <= 60:
         p.append(f"gráfico 12: «cerca de la mitad» retrasa o cancela (p. 13), leí {frenan:.1f}%")
 
-    todas = [c for t in cajas["crudo"]["terminos"] for c in t["cajas"]]
-    todas += [par["caja"] for par in cajas["picar"]]
-    for x, y, w, h in todas:
-        if not (min(x, y) >= 0 and x + w <= 1 and y + h <= 1 and w > 0 and h > 0):
-            p.append(f"caja fuera de la página: {[x, y, w, h]}")
     return p
 
 

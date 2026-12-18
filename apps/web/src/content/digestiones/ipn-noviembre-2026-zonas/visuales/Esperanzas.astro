@@ -1,0 +1,67 @@
+---
+/**
+ * Emplatar · Qué espera cada zona para lo que viene, de norte a sur: la minería
+ * en el norte (p. 28), una larga lista de condiciones en el centro (p. 31) y
+ * el verano en el sur (p. 37).
+ */
+const zonas = [
+  { nombre: 'norte', espera: 'la minería', icono: 'pico' },
+  { nombre: 'centro', espera: 'que todo mejore', icono: 'duda' },
+  { nombre: 'sur', espera: 'el verano', icono: 'sol' },
+] as const;
+---
+
+<svg class="esperanzas" viewBox="0 0 600 220" role="img"
+  aria-label="Lo que espera cada zona: en el norte, la minería; en el centro, que mejoren la actividad, el empleo, las leyes y lo que pase en Medio Oriente; en el sur, el verano.">
+  {
+    zonas.map((z, i) => (
+      <g transform={`translate(${30 + i * 190} 10)`}>
+        {z.icono === 'pico' && (
+          <g transform="rotate(-35 75 92)">
+            <path d="M30 60q40-40 90 0" fill="none" stroke="var(--color-tinta)" stroke-width="10" stroke-linecap="round" />
+            <line x1="75" y1="44" x2="75" y2="140" stroke="var(--color-tinta)" stroke-width="10" stroke-linecap="round" />
+          </g>
+        )}
+        {z.icono === 'duda' && (
+          <>
+            <path d="M50 60a25 25 0 1 1 25 25v18" fill="none" stroke="var(--color-tinta)" stroke-width="10" stroke-linecap="round" />
+            <circle cx="75" cy="128" r="7" fill="var(--color-tinta)" />
+          </>
+        )}
+        {z.icono === 'sol' && (
+          <>
+            <circle cx="75" cy="88" r="32" fill="var(--color-bilis)" />
+            {Array.from({ length: 8 }, (_, k) => {
+              const a = (k * Math.PI) / 4;
+              return <line x1={75 + Math.cos(a) * 44} y1={88 + Math.sin(a) * 44} x2={75 + Math.cos(a) * 56} y2={88 + Math.sin(a) * 56}
+                stroke="var(--color-bilis)" stroke-width="6" stroke-linecap="round" />;
+            })}
+          </>
+        )}
+        <text x="75" y="178" text-anchor="middle" class="esperanzas__zona">{z.nombre}</text>
+        <text x="75" y="202" text-anchor="middle" class="esperanzas__espera">{z.espera}</text>
+      </g>
+    ))
+  }
+</svg>
+
+<style>
+  .esperanzas {
+    width: 100%;
+    max-width: 36rem;
+    height: auto;
+  }
+
+  .esperanzas__zona {
+    font-family: var(--fuente-display);
+    font-size: 20px;
+    font-weight: 700;
+    fill: var(--color-tinta);
+  }
+
+  .esperanzas__espera {
+    font-family: var(--fuente-utilidad);
+    font-size: 16px;
+    fill: var(--color-tinta-suave);
+  }
+</style>

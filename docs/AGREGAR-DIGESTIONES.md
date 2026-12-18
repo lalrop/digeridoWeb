@@ -4,27 +4,27 @@ Guía paso a paso, sin dar nada por sabido. Al final vas a tener un artículo
 publicado en **https://digerido.cl**, con sus datos descargables en
 **https://digerido.cl/datos/** (la Despensa).
 
-Cada artículo toma **un** documento público y responde **una** pregunta, en seis
-etapas de scroll: la pregunta, el crudo, picar, cocinar, emplatar y la etiqueta.
-La forma de cada etapa ya está hecha; lo que escribes es el texto, la elección
-de qué mostrar del original y los visuales de Cocinar.
+Cada artículo toma **un** documento público y responde **una** pregunta, en
+cuatro etapas de scroll: la pregunta, cocinar, emplatar y la etiqueta. La forma
+de cada etapa ya está hecha; lo que escribes es el texto, la página del
+original que va de fondo y los visuales de Cocinar.
 
 ---
 
 ## El camino completo, de un vistazo
 
 ```
-pnpm nueva-digestion "Título del documento"   → MDX con las seis etapas + pipeline
+pnpm nueva-digestion "Título del documento"   → MDX con sus etapas + pipeline
         ↓
 dejar el PDF en pipelines/<slug>/raw/          → just … registrar (da el sha256)
         ↓
 leer el crudo; escribir pregunta y respuesta   (antes que cualquier otra cosa)
         ↓
-elegir la página del crudo, los términos y los párrafos de Picar (frontmatter)
+elegir la página de fondo de La pregunta (fondo.pagina en el frontmatter)
         ↓
 just -f pipelines/<slug>/justfile todo         → 10 extraer · 20 validar · 30 publicar
         ↓
-30_publicar.py escribe   apps/web/public/data/<slug>/crudo/p<N>.avif   (páginas)
+30_publicar.py escribe   apps/web/public/data/<slug>/crudo/p<N>-fondo.avif   (fondo)
                          apps/web/public/data/<slug>/*.csv|json        (datos)
                          apps/web/src/content/digestiones/<slug>/medicion.json
         ↓
@@ -125,14 +125,14 @@ pregunta, que escribes después. Crea:
 
 ```
 apps/web/src/content/digestiones/<slug>/
-  index.mdx               frontmatter + las seis etapas con TODOs
+  index.mdx               frontmatter + las etapas con TODOs
   visuales/Ejemplo.astro  un visual de muestra para Cocinar
 pipelines/<slug>/
   config.py               ruta del PDF
   00_registrar.py         hash del PDF contra el frontmatter
-  10_extraer.py           sellos, cajas de subrayado y datos de los gráficos
+  10_extraer.py           sellos y datos de los gráficos
   20_validar.py           lo extraído contra el documento
-  30_publicar.py          páginas en AVIF, datos y medicion.json
+  30_publicar.py          página de fondo en AVIF, datos y medicion.json
   tests/                  los chequeos de 20 en pytest
   justfile, CHECKLIST.md
 ```
@@ -193,22 +193,14 @@ El primer párrafo bajo el título los usa (ver Paso 7).
 
 ---
 
-## Paso 5 · Elegir qué mostrar del crudo
+## Paso 5 · Elegir el fondo y las analogías
 
-Tres bloques del frontmatter le dicen al pipeline qué buscar en el PDF:
+Dos bloques del frontmatter: la página del original que queda desenfocada
+detrás de La pregunta, y las analogías de Cocinar.
 
 ```yaml
-crudo:
+fondo:
   pagina: 7                 # página impresa, no del PDF
-  terminos:                 # hasta seis, EXACTOS como en el PDF
-    - 'absorción vía márgenes'
-picar:
-  parrafos:                 # hasta seis: primeras y últimas palabras
-    - pagina: 6
-      inicio: 'En la mayoría de las'
-      fin: 'de los alimentos.'
-  ingredientes:             # lo que cae en la tabla de picar (hasta ocho)
-    - 'combustibles'
 analogias:                  # entre dos y cuatro
   - termino: 'margen'
     explicacion: 'Lo que le queda a la empresa después de pagar lo que vende.'
@@ -235,29 +227,26 @@ Escribe en `interim/`:
   Para que la legibilidad mida solo la prosa, completa `es_cuerpo()`: qué
   caracteres son texto del cuerpo (por fuente, tamaño o color), sin títulos,
   notas al pie ni rótulos de gráficos.
-- **`cajas.json`**: dónde está cada término y cada párrafo en la página, como
-  fracciones del ancho y el alto. Si un término no aparece tal cual, el build
-  falla: un subrayado que no cae sobre la palabra es peor que ninguno.
 - **`graficos.json`**: nombre → filas. Mejor desde la planilla del organismo; si
   no la hay, pdfplumber da los vectores del PDF (`page.rects`, `page.curves`) y
   los rótulos de los ejes dan la escala.
 
 | Sello | Aparece cuando | Cae en |
 |---|---|---|
-| ALTO EN SIGLAS | 10 o más siglas sin definir | Picar |
+| ALTO EN SIGLAS | 10 o más siglas sin definir | Cocinar |
 | ALTO EN JERGA | Fernández-Huerta corregido bajo 50 | Cocinar |
 | ALTO EN PÁGINAS | más de 45 minutos a 200 palabras por minuto | La etiqueta |
 | ALTO EN REMISIONES | 10 o más remisiones a otras normas | Cocinar |
 
 ### 20 — validar
 
-Rangos, duplicados, cajas dentro de la página y **al menos una cifra que el
+Rangos, duplicados y **al menos una cifra que el
 informe escribe en el texto**, cruzada con lo que se leyó del gráfico. Si algo
 no cuadra, se detiene.
 
 ### 30 — publicar
 
-Renderiza a AVIF las páginas que usa el artículo, publica los datos en
+Renderiza a AVIF la página de fondo, publica los datos en
 `public/data/<slug>/` y escribe `medicion.json` junto al MDX. Ese archivo no se
 edita a mano: si el sha256 no coincide con el del frontmatter, el build falla.
 
@@ -270,13 +259,6 @@ medición solos; tú escribes el texto:
 
 ```mdx
 <Pregunta>En el Informe de Percepciones de Negocios (IPN), la promesa: quién publica esto y qué vas a sacar.</Pregunta>
-
-<Crudo>Así llega el original…</Crudo>
-
-<Picar>
-  <Paso>Qué trozos sirven.</Paso>
-  <Paso>Qué queda fuera.</Paso>
-</Picar>
 
 <Cocinar>
   <Paso titulo="Lo que les sube a las empresas" termino="combustibles">
@@ -294,7 +276,7 @@ medición solos; tú escribes el texto:
 </Emplatar>
 ```
 
-La etiqueta (etapa 6) la pone el layout: así ningún artículo se publica sin su
+La etiqueta (etapa 4) la pone el layout, con los sellos del original: así ningún artículo se publica sin su
 antes y después, su fuente y sus datos.
 
 **Reglas de texto:**
@@ -335,9 +317,12 @@ just verificar           # lo mismo que corre CI
 Revisa el recorrido en tres modos:
 
 - **Escritorio:** la escena a la derecha, pegada; el texto pasa a la izquierda.
-- **Celular:** la escena en el 55% superior; el texto pasa por debajo.
+- **Celular:** nada queda pegado. Cada gráfico o dibujo de Cocinar y Emplatar
+  aparece una vez, entre los párrafos de su paso, y el texto usa todo el ancho.
+  No debe haber scroll hacia los lados.
 - **Movimiento reducido** (`prefers-reduced-motion`): las etapas quedan
-  apiladas y quietas, y los sellos aparecen tachados en la etiqueta.
+  apiladas y quietas, y los sellos aparecen sobre la etiqueta, tachados en su
+  columna Original.
 
 Y lo que ninguna prueba reemplaza, en el `CHECKLIST.md` del pipeline: las cifras
 verificadas contra el original por una segunda persona, y una prueba en un
@@ -420,8 +405,7 @@ python3 scripts/revalidar_fuentes.py
 |---|---|---|
 | «falta medicion.json» | El pipeline no corrió para ese artículo | `just -f pipelines/<slug>/justfile todo` |
 | «medicion.json se midió sobre otro PDF» | El sha256 del frontmatter no es el del PDF medido | Vuelve a registrar y a correr el pipeline |
-| ««término» no tiene caja en medicion.json» | El término no aparece tal cual en la página | Cópialo exacto del PDF (mayúsculas, tildes, guiones) y corre el pipeline |
-| «los párrafos de Picar no coinciden» | Cambiaste `picar.parrafos` después de correr el pipeline | Vuelve a correrlo |
+| «el fondo de La pregunta es la p. N, pero medicion.json trae la p. M» | Cambiaste `fondo.pagina` después de correr el pipeline | Vuelve a correrlo |
 | «el primer párrafo (<Pregunta>) debe nombrar el documento como «…»» | El `<Pregunta>` no dice el nombre completo y la sigla tal como están en el frontmatter | Escribe «Nombre (SIGLA)» exacto, igual que `fuente.nombre` y `fuente.sigla` |
 | La pregunta no pasa el esquema | Falta ¿?, o pasa de 90 caracteres | Acórtala: es el título |
 | La respuesta no pasa el esquema | Tiene más de una frase | Una sola oración, sin punto seguido |
