@@ -13,24 +13,26 @@ const oct = Object.fromEntries(
 );
 const atrasa = oct['Las retrasará'] ?? 0;
 const cancela = oct['Fueron canceladas'] ?? 0;
-const deDiez = (v: number) => Math.round(v / 10);
-// Se redondea el total que frena (cerca de la mitad) y no cada parte por
-// separado: 24,5% y 24,6% darían 2 + 2 = 4 carpetas de 10.
-const nCancela = deDiez(cancela);
-const nAtrasa = deDiez(cancela + atrasa) - nCancela;
-const carpetas = Array.from({ length: 10 }, (_, i) =>
+// De cada cuatro, como lo dice el texto: 24,6% y 24,5% son una carpeta cada
+// una. De cada diez obligaba a elegir entre 2 + 2 (menos de la mitad) y 2 + 3
+// (partes distintas para dos cifras casi iguales).
+const TOTAL = 4;
+const deCuatro = (v: number) => Math.round((v / 100) * TOTAL);
+const nCancela = deCuatro(cancela);
+const nAtrasa = deCuatro(atrasa);
+const carpetas = Array.from({ length: TOTAL }, (_, i) =>
   i < nCancela ? 'cancela' : i < nCancela + nAtrasa ? 'atrasa' : 'sigue',
 );
 const pct = (v: number) => `${Math.round(v)}%`;
 ---
 
 <div class="carpetas">
-  <p class="carpetas__titulo">De cada 10 empresas preocupadas, ¿qué pasa con sus contrataciones?</p>
-  <svg viewBox="0 0 760 200" role="img"
-    aria-label={`De cada 10 empresas preocupadas, cerca de ${nCancela} canceló contrataciones (${pct(cancela)}) y cerca de ${nAtrasa} las atrasará (${pct(atrasa)}).`}>
+  <p class="carpetas__titulo">De cada 4 empresas preocupadas, ¿qué pasa con sus contrataciones?</p>
+  <svg viewBox="0 0 760 220" role="img"
+    aria-label={`De cada ${TOTAL} empresas preocupadas, ${nCancela} canceló contrataciones (${pct(cancela)}) y ${nAtrasa} las atrasará (${pct(atrasa)}). Las otras no las cancelaron ni las atrasarán.`}>
     {
       carpetas.map((c, i) => (
-        <g transform={`translate(${i * 74 + 10} 30)`} class:list={['carpetas__una', c]} style={`--i:${i}`}>
+        <g transform={`translate(${i * 190 + 40} 14) scale(1.3)`} class:list={['carpetas__una', c]} style={`--i:${i}`}>
           <path d="M0 14h22l8-10h30v100H0z" class="carpetas__papel" />
           {c === 'cancela' && <path d="M6 30l48 60M54 30L6 90" class="carpetas__tacha" />}
           {c === 'atrasa' && (
@@ -42,8 +44,8 @@ const pct = (v: number) => `${Math.round(v)}%`;
         </g>
       ))
     }
-    <text x="10" y="170" class="carpetas__rotulo">canceladas: {pct(cancela)}</text>
-    <text x="230" y="170" class="carpetas__rotulo">las atrasará: {pct(atrasa)}</text>
+    <text x="79" y="184" text-anchor="middle" class="carpetas__rotulo">canceladas<tspan x="79" dy="1.15em">{pct(cancela)}</tspan></text>
+    <text x="269" y="184" text-anchor="middle" class="carpetas__rotulo">atrasadas<tspan x="269" dy="1.15em">{pct(atrasa)}</tspan></text>
   </svg>
   <p class="carpetas__fuente">Encuesta de Percepciones de Negocios, octubre 2026. Gráfico 12 del informe (p. 14).</p>
 </div>
@@ -104,7 +106,7 @@ const pct = (v: number) => `${Math.round(v)}%`;
 
   .carpetas__rotulo {
     font-family: var(--fuente-utilidad);
-    font-size: 16px;
+    font-size: 22px;
     fill: var(--color-tinta);
   }
 

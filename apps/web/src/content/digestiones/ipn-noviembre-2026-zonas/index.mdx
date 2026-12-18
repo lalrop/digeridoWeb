@@ -75,10 +75,11 @@ import Lluvia from './visuales/Lluvia.astro';
 import Carro from './visuales/Carro.astro';
 import CasiCero from './visuales/CasiCero.astro';
 import TresPlatos from './visuales/TresPlatos.astro';
+import Esperanzas from './visuales/Esperanzas.astro';
 
 <Pregunta>
   En el Informe de Percepciones de Negocios (IPN), el Banco Central le pregunta cada tres meses
-  a las empresas cómo les va <Pag n={2} />. La mitad del informe cuenta la historia por zonas:
+  a las empresas cómo les va <Pag n={2} />. Un tercio del informe cuenta la historia por zonas:
   el norte, el centro y el sur <Pag n={[25, 30, 34]} />.
 </Pregunta>
 
@@ -175,10 +176,14 @@ import TresPlatos from './visuales/TresPlatos.astro';
 </Cocinar>
 
 <Emplatar>
-  Si vives fuera de Santiago, esta es la parte del informe que habla de tu zona. En el norte, la
-  minería sostiene las ganas para los próximos años <Pag n={28} />. En el sur, el verano y algunos
-  productos de exportación <Pag n={37} />.
+  <Fragment slot="visual">
+    <Esperanzas />
+  </Fragment>
 
-  En el centro, todo depende de que mejoren la actividad y el empleo, de los cambios en las leyes
-  y de lo que pase en Medio Oriente <Pag n={31} />.
+  Vivas donde vivas, el informe tiene una parte sobre tu zona, y cada una mira lo que viene con
+  una esperanza distinta. En el norte, la minería sostiene las ganas para los próximos años
+  <Pag n={28} />. En el sur, el verano y algunos productos de exportación <Pag n={37} />.
+
+  En el centro, que incluye Santiago, todo depende de que mejoren la actividad y el empleo, de los
+  cambios en las leyes y de lo que pase en Medio Oriente <Pag n={31} />.
 </Emplatar>

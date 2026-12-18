@@ -3,8 +3,16 @@
  * Shell HTML común. Todo lo que toca el `<head>` vive acá y en ningún otro
  * lugar: es la única forma de que el presupuesto de §8 sea auditable.
  */
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import '../styles/base.css';
 import '../styles/layout.css';
+
+// La fuente de titulares no viaja en el repo (ver README). Si no está en
+// public/fuentes/ al construir, precargarla solo deja un 404 en la consola.
+// El build corre desde apps/web, así que la ruta es relativa a ese directorio.
+const FUENTE_TITULARES = '/fuentes/archivo-expanded-var.woff2';
+const hayFuenteTitulares = existsSync(join(process.cwd(), 'public', FUENTE_TITULARES));
 
 interface Props {
   titulo: string;
@@ -48,16 +56,14 @@ const tituloCompleto = titulo === 'digerido' ? titulo : `${titulo} · digerido`;
       Precargar las tres compite con el LCP en vez de ayudarlo.
 
       Los archivos van en public/fuentes/ y no están en el repo: se agregan al
-      instalar el proyecto (ver README). El @font-face con `swap` hace que la
+      instalar el proyecto (ver README). Sin el archivo, no se precarga nada. El @font-face con `swap` hace que la
       página sea legible con la fuente de sistema mientras cargan.
     */}
-    <link
-      rel="preload"
-      href="/fuentes/archivo-expanded-var.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
+    {
+      hayFuenteTitulares && (
+        <link rel="preload" href={FUENTE_TITULARES} as="font" type="font/woff2" crossorigin />
+      )
+    }
 
     <meta property="og:type" content={tipo} />
     <meta property="og:title" content={titulo} />
