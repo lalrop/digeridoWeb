@@ -160,6 +160,12 @@ portada del sitio: los enlaces «(p. 7)» abren esa página del PDF) y el
 `desfasePaginas` (página del PDF menos página impresa, por las portadas sin
 número).
 
+`fuente.titulo` es también el nombre del tag que lleva el artículo bajo la
+pregunta. El tag lleva a `/documentos/<slug-del-título>/`, donde están todas
+las digestiones del mismo PDF (mismo sha256). Si el documento ya tiene otras
+digestiones, copia su `fuente.titulo` tal cual: el build falla si un mismo PDF
+aparece con dos títulos.
+
 ---
 
 ## Paso 4 · Pregunta y respuesta, antes que el artículo
@@ -407,6 +413,7 @@ python3 scripts/revalidar_fuentes.py
 | «medicion.json se midió sobre otro PDF» | El sha256 del frontmatter no es el del PDF medido | Vuelve a registrar y a correr el pipeline |
 | «el fondo de La pregunta es la p. N, pero medicion.json trae la p. M» | Cambiaste `fondo.pagina` después de correr el pipeline | Vuelve a correrlo |
 | «el primer párrafo (<Pregunta>) debe nombrar el documento como «…»» | El `<Pregunta>` no dice el nombre completo y la sigla tal como están en el frontmatter | Escribe «Nombre (SIGLA)» exacto, igual que `fuente.nombre` y `fuente.sigla` |
+| «El mismo documento (sha256 …) tiene dos títulos» | Dos digestiones del mismo PDF escriben distinto `fuente.titulo` | Usa exactamente el mismo título en todas |
 | La pregunta no pasa el esquema | Falta ¿?, o pasa de 90 caracteres | Acórtala: es el título |
 | La respuesta no pasa el esquema | Tiene más de una frase | Una sola oración, sin punto seguido |
 | Sale ALTO EN JERGA en la columna Digerido | Tu texto mide bajo 50 | Frases más cortas, palabras más simples |

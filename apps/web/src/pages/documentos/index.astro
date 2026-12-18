@@ -1,0 +1,73 @@
+---
+/**
+ * /documentos/ — los documentos originales digeridos, cada uno con cuántas
+ * preguntas se respondieron a partir de él.
+ */
+import { formatoFecha, numero } from '@digerido/kit/utils';
+
+import Base from '../../layouts/Base.astro';
+import { digestionesConRuta } from '../../lib/digestiones';
+import { documentos } from '../../lib/documentos';
+
+const lista = documentos(await digestionesConRuta());
+---
+
+<Base
+  titulo="Documentos"
+  descripcion="Los documentos públicos originales que digerido ha digerido, con todas las preguntas que responde cada uno."
+>
+  <div class="contenedor--angosto cabeza">
+    <h1>Documentos</h1>
+    <p class="bajada">Cada documento original da para varias preguntas. Acá están agrupadas por documento.</p>
+
+    {
+      lista.length > 0 ? (
+        <ul class="documentos">
+          {lista.map((doc) => (
+            <li>
+              <a href={`/documentos/${doc.slug}/`}>{doc.titulo}</a>
+              <span class="utilidad">
+                {doc.organismo} · {formatoFecha(doc.fechaPublicacion)} ·{' '}
+                {doc.digestiones.length === 1 ? 'una pregunta' : `${numero(doc.digestiones.length)} preguntas`}
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="utilidad">Todavía no hay documentos digeridos.</p>
+      )
+    }
+  </div>
+</Base>
+
+<style>
+  .cabeza {
+    padding-block: var(--espacio-3xl);
+  }
+
+  .bajada {
+    margin-block-start: var(--espacio-md);
+    font-size: var(--tipo-lg);
+    line-height: var(--interlinea-corta);
+    color: var(--color-tinta-suave);
+  }
+
+  .documentos {
+    list-style: none;
+    padding: 0;
+    margin-block-start: var(--espacio-2xl);
+    display: grid;
+    gap: var(--espacio-lg);
+  }
+
+  .documentos li {
+    display: grid;
+    gap: var(--espacio-3xs);
+    padding-block-end: var(--espacio-lg);
+    border-block-end: 1px solid var(--color-borde);
+  }
+
+  .documentos a {
+    font-size: var(--tipo-lg);
+  }
+</style>

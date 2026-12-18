@@ -548,6 +548,7 @@ const checklist = `# Checklist — ${titulo}
 - [ ] Con movimiento reducido, las etapas se leen apiladas y los sellos
       aparecen sobre la etiqueta, y tachados en su columna Original.
 - [ ] En el celular, cada visual aparece entre los párrafos de su paso, el texto usa todo el ancho y no hay scroll hacia los lados.
+- [ ] El tag del documento, bajo la pregunta, lleva a `/documentos/…/`. Si el PDF ya tiene otras digestiones, `fuente.titulo` es idéntico al de ellas.
 - [ ] Hay al menos una limitación declarada.
 `;
 

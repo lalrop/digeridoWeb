@@ -9,6 +9,13 @@
  *   celular no se pega nada: cada visual va dentro de su paso, entre los
  *   párrafos, y el texto tiene la pantalla entera.
  */
+
+/* El mismo orden de capas que `styles/base.css`. Esta hoja llega al navegador
+   antes que la base: sin esta línea, `components` quedaba declarada primero,
+   `base` le ganaba y su `* { margin: 0 }` borraba el `margin-inline: auto` de
+   las etapas, que quedaban pegadas al borde izquierdo. */
+@layer tokens, base, layout, components, utilities;
+
 @layer components {
   .plato {
     position: relative;
@@ -192,6 +199,56 @@
     letter-spacing: var(--tracking-versalita);
     text-transform: uppercase;
     color: var(--color-tinta-suave);
+  }
+
+  /* Tag del documento original: lleva a todas sus digestiones. */
+  .pregunta__documento {
+    margin-block-start: var(--espacio-md);
+    display: flex;
+    justify-content: center;
+  }
+
+  .pregunta__documento .tag-documento {
+    max-width: min(100%, 19rem);
+    text-wrap: balance;
+  }
+
+  @media (min-width: 40rem) {
+    .pregunta__documento .tag-documento {
+      max-width: 100%;
+    }
+  }
+
+  .etiqueta__documento {
+    margin-block-start: var(--espacio-md);
+  }
+
+  .tag-documento {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--espacio-2xs);
+    max-width: 100%;
+    padding: var(--espacio-3xs) var(--espacio-sm);
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    background: var(--color-papel);
+    color: var(--color-tinta);
+    font-family: var(--fuente-utilidad);
+    font-size: var(--tipo-2xs);
+    line-height: 1.3;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+
+  .tag-documento::before {
+    content: '#';
+    color: var(--color-tinta-suave);
+  }
+
+  .tag-documento:hover,
+  .tag-documento:focus-visible {
+    background: var(--color-tinta);
+    color: var(--color-papel);
   }
 
   .pregunta__titulo {
@@ -672,6 +729,12 @@
       grid-row: 2;
       padding-block: var(--espacio-lg) 45vh;
       gap: 60vh;
+    }
+
+    /* Emplatar y La etiqueta, centradas: el mismo resguardo a la izquierda que
+       las otras etapas, para no pasar por debajo del termómetro fijo. */
+    .plato[data-modo='vivo'] .etapa--centrada {
+      width: min(64rem, 100% - 2 * max(7.5rem, 8vw));
     }
   }
 
