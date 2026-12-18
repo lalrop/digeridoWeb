@@ -6,6 +6,7 @@
  */
 import { fechaISO, formatoFecha } from '@digerido/kit/utils';
 
+import { rutaDocumento } from '../../lib/documentos';
 import { platoDe } from './contexto';
 import Pagina from './Pagina.astro';
 
@@ -23,6 +24,11 @@ const d = digestion.data;
       <time datetime={fechaISO(d.fecha)}>{formatoFecha(d.fecha)}</time>
     </p>
     <h1 class="pregunta__titulo">{d.pregunta}</h1>
+    <p class="pregunta__documento">
+      <a class="tag-documento" href={rutaDocumento(d.fuente)}>
+        <span class="sr-only">Todas las preguntas del documento </span>{d.fuente.titulo}
+      </a>
+    </p>
     <div class="pregunta__promesa">
       <slot />
     </div>

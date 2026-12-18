@@ -14,6 +14,7 @@ import Descarga from '@digerido/kit/ui/Descarga.svelte';
 import { fechaISO, formatoFecha, numero } from '@digerido/kit/utils';
 
 import { digestionesPublicas, medirDataset } from '../../lib/digestiones';
+import { rutaDocumento } from '../../lib/documentos';
 import { platoDe } from './contexto';
 import Etapa from './Etapa.astro';
 import Sellos from './Sellos.astro';
@@ -148,6 +149,11 @@ const filas = [
             </li>
           ))}
         </ul>
+        <p class="etiqueta__documento">
+          <a class="tag-documento" href={rutaDocumento(d.fuente)}>
+            <span class="sr-only">Todas las preguntas del documento </span>{d.fuente.titulo}
+          </a>
+        </p>
       </div>
     )
   }
