@@ -2,8 +2,8 @@
 """Paso 10 — extraer.
 
 El PDF es el mismo del primer artículo del IPN de noviembre 2026, así que la
-medición del original (sellos, legibilidad) y la búsqueda de cajas se reusan
-de ese pipeline. Lo propio de este artículo son los gráficos de empleo:
+medición del original (sellos, legibilidad) se reúsa de ese pipeline. Lo
+propio de este artículo son los gráficos de empleo:
 
 * Gráfico 10 (p. 12): percepción de la dotación actual, trimestral 2021-2026,
   respecto de un año y de tres meses atrás.
@@ -23,12 +23,11 @@ from typing import Any
 
 import pdfplumber
 
-from pipelines._common.frontmatter import leer_frontmatter
 from pipelines._common.log import log
 from pipelines._common.pdf import texto_completo, texto_filtrado
 from pipelines._common.sellos import medir_sellos
 
-from .config import INTERMEDIO, PDF, SLUG
+from .config import INTERMEDIO, PDF
 
 ipn = importlib.import_module(
     "pipelines.informe-de-percepciones-de-negocios-ipn-noviembre-2026.10_extraer"
@@ -102,7 +101,6 @@ def grafico_12(pdf: pdfplumber.PDF) -> list[dict[str, Any]]:
 
 def main() -> int:
     INTERMEDIO.mkdir(parents=True, exist_ok=True)
-    fm = leer_frontmatter(SLUG)
 
     with pdfplumber.open(PDF) as pdf:
         informe = range(ipn.PRIMERA_PAGINA_DEL_INFORME, len(pdf.pages))
@@ -115,7 +113,6 @@ def main() -> int:
         medicion["medidoEl"] = date.today().isoformat()
         salida = {
             "sellos.json": medicion,
-            "cajas.json": ipn.cajas(pdf, fm),
             "graficos.json": {
                 "dotacion-actual": grafico_10(pdf),
                 "dotacion-esperada": grafico_11(pdf),
@@ -127,7 +124,7 @@ def main() -> int:
         (INTERMEDIO / nombre).write_text(
             json.dumps(datos, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
         )
-    log.info("sellos, cajas y gráficos 10, 11 y 12 extraídos")
+    log.info("sellos y gráficos 10, 11 y 12 extraídos")
     return 0
 
 

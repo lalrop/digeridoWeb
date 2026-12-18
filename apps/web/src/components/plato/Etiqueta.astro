@@ -1,7 +1,10 @@
 ---
 /**
- * Etapa 6 · La etiqueta. Cae el último sello y queda la etiqueta del plato:
+ * Etapa 4 · La etiqueta. Cae el último sello y queda la etiqueta del plato:
  * el original al lado del artículo, medidos con los mismos instrumentos.
+ *
+ * Los sellos del original viven acá. Con movimiento, se despegan a una esquina
+ * de la pantalla desde Cocinar y caen aquí; sin él, quedan sobre la tabla.
  *
  * Es una tabla HTML real (la leen los lectores de pantalla). Los números
  * cuentan hacia arriba al llegar, si hay movimiento; sin él, ya están.
@@ -13,6 +16,7 @@ import { fechaISO, formatoFecha, numero } from '@digerido/kit/utils';
 import { digestionesPublicas, medirDataset } from '../../lib/digestiones';
 import { platoDe } from './contexto';
 import Etapa from './Etapa.astro';
+import Sellos from './Sellos.astro';
 
 const { digestion, medicion, digerido } = platoDe(Astro.locals, 'Etiqueta');
 const d = digestion.data;
@@ -64,6 +68,8 @@ const filas = [
 
 <Etapa id="etiqueta" centrada>
   <div slot="escena" class="etiqueta__escena">
+    {activos.length > 0 && <p class="etiqueta__rotulo-sellos">Así llegó el original:</p>}
+    <Sellos />
     <table class="etiqueta">
       <caption>
         <span class="etiqueta__marca">Etiqueta del plato</span>

@@ -19,26 +19,9 @@ fuente:
   formato: 'pdf'
   # La p. 12 del informe impreso es la p. 14 del PDF.
   desfasePaginas: 2
-crudo:
+# La página del informe impreso que queda desenfocada detrás de La pregunta.
+fondo:
   pagina: 12
-  terminos:
-    - 'dotaciones'
-    - 'disponibilidad de trabajadores'
-    - 'rotación'
-picar:
-  parrafos:
-    - { pagina: 12, inicio: 'En general, las dotaciones se mantienen', fin: 'y minería, entre otros.' }
-    - { pagina: 13, inicio: 'La expectativa de la dotación para los próximos', fin: 'próximos doce meses (Gráfico 12).' }
-    - { pagina: 28, inicio: 'Las expectativas de contratación se mantienen', fin: 'nuevos proyectos el próximo año.' }
-    - { pagina: 32, inicio: 'Las empresas perciben mayor disponibilidad de', fin: 'antes de efectuar nuevas contrataciones.' }
-    - { pagina: 36, inicio: 'Hacia adelante, la mayoría de los entrevistados', fin: 'recuperación de la actividad y la inversión.' }
-  ingredientes:
-    - 'dotación'
-    - 'disponibilidad de trabajadores'
-    - 'rotación'
-    - 'brechas de habilidades'
-    - 'dotación esperada'
-    - 'contrataciones canceladas'
 analogias:
   - termino: 'Dotación estable'
     explicacion: 'La empresa mantiene a su equipo: no despide mucho, pero tampoco suma gente.'
@@ -67,8 +50,6 @@ limitaciones:
 
 import {
   Pregunta,
-  Crudo,
-  Picar,
   Cocinar,
   Paso,
   Analogia,
@@ -87,22 +68,6 @@ import Temporada from './visuales/Temporada.astro';
   a las empresas cómo les va <Pag n={2} />. En noviembre también les preguntó por su gente: a
   quién tienen, a quién piensan contratar y por qué no.
 </Pregunta>
-
-<Crudo>
-  Así llega el original: el capítulo de empleo son tres páginas con tres gráficos, y lo demás está
-  repartido en las secciones de cada zona. Habla de «dotaciones» y de «rotación», no de personas.
-</Crudo>
-
-<Picar>
-  <Paso>
-    Para tu pregunta sirven cinco trozos. Qué pasa hoy con los equipos, qué esperan para el
-    próximo año y qué dicen el norte, el centro y el sur <Pag n={[12, 13, 28, 32, 36]} />.
-  </Paso>
-  <Paso>
-    Lo demás, como los costos o el crédito, queda para otros artículos. Nos quedamos con seis
-    ingredientes.
-  </Paso>
-</Picar>
 
 <Cocinar>
   <Paso titulo="Los equipos no se mueven" termino="dotaciones">

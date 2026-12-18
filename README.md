@@ -12,15 +12,14 @@ disponibilidad. Es la **digestibilidad**.
 y cada artículo sigue el formato **«Del crudo al plato»**: toma un documento
 público y responde **una** pregunta, con la respuesta al final en una sola frase.
 
-El recorrido tiene seis etapas de scroll, siempre las mismas:
+El recorrido tiene cuatro etapas de scroll, siempre las mismas:
 
-1. **La pregunta**: el fondo es la página del original, borrosa, que se aclara.
-2. **El crudo**: la página real con la jerga subrayada. Caen los sellos.
-3. **Picar**: los párrafos que importan caen en una tabla de picar.
-4. **Cocinar**: un panel pegado por idea, máximo seis, con analogías de cocina.
-5. **Emplatar**: la respuesta y tu caso concreto.
-6. **La etiqueta**: el original contra el plato, como una tabla nutricional,
-   con el enlace al documento y los datos para descargar.
+1. **La pregunta**: el fondo es una página del original, borrosa, que se aclara.
+2. **Cocinar**: un panel pegado por idea, máximo seis, con analogías de cocina.
+3. **Emplatar**: la respuesta y tu caso concreto.
+4. **La etiqueta**: el original contra el plato, como una tabla nutricional,
+   con los sellos del original, el enlace al documento y los datos para
+   descargar.
 
 Los **sellos** son octógonos negros, como los de los envases, medidos por el
 pipeline sobre el PDF: ALTO EN SIGLAS (10 o más sin definir), ALTO EN JERGA
@@ -84,15 +83,15 @@ infra/nginx/         Configuración de producción
 archivos que escribe `30_publicar.py`, el único paso autorizado a escribir dentro
 de `apps/web`:
 
-- `public/data/<slug>/crudo/p<N>.avif`: las páginas del original que muestra el
-  artículo, renderizadas en el pipeline. En el navegador no se carga ningún PDF.
+- `public/data/<slug>/crudo/p<N>-fondo.avif`: la página del original que queda
+  detrás de La pregunta, renderizada en el pipeline. En el navegador no se carga
+  ningún PDF.
 - `public/data/<slug>/*.csv|json`: los datos, para descargar.
-- `src/content/digestiones/<slug>/medicion.json`: sellos, páginas, cajas de los
-  subrayados y series de los gráficos. Nadie lo edita a mano.
+- `src/content/digestiones/<slug>/medicion.json`: sellos, página de fondo y
+  series de los gráficos. Nadie lo edita a mano.
 
 El frontmatter del MDX es lo que escribe una persona (la pregunta, la respuesta,
-qué página y qué términos mostrar); el pipeline lo lee para saber qué buscar en
-el PDF.
+qué página va de fondo); el pipeline lo lee para saber qué renderizar.
 
 ---
 
@@ -104,7 +103,7 @@ Guía completa paso a paso: **[`docs/AGREGAR-DIGESTIONES.md`](docs/AGREGAR-DIGES
 pnpm nueva-digestion "Informe de Percepciones de Negocios, febrero 2027"
 ```
 
-Crea el MDX con las seis etapas, un visual de ejemplo, los cuatro pasos del
+Crea el MDX con sus etapas, un visual de ejemplo, los cuatro pasos del
 pipeline (registrar, extraer, validar, publicar), sus tests y un `CHECKLIST.md`.
 Después:
 
@@ -112,7 +111,7 @@ Después:
 # 1. deja el PDF en pipelines/<slug>/raw/ y registra su hash
 just -f pipelines/<slug>/justfile registrar
 # 2. escribe la pregunta y la respuesta ANTES que el artículo
-# 3. elige la página del crudo, sus términos y los párrafos de Picar
+# 3. elige la página de fondo de La pregunta (fondo.pagina)
 just -f pipelines/<slug>/justfile todo
 ```
 
@@ -129,11 +128,11 @@ Estas reglas están puestas donde fallan solas:
 |---|---|
 | Sin `pregunta` ni `respuesta`, no hay artículo | Esquemas Zod en `apps/web/src/content.config.ts`: el build falla |
 | La pregunta va entre ¿? y cabe en 90 caracteres; la respuesta es UNA frase | Mismo esquema |
-| Entre 2 y 4 analogías; hasta 6 términos subrayados y 6 párrafos en Picar | Mismo esquema |
+| Entre 2 y 4 analogías | Mismo esquema |
 | Toda pieza publicada declara limitaciones | Mismo esquema, solo para `estado: publicada` |
 | El artículo cita el PDF que se midió | `plato()` en `lib/digestiones.ts` compara el sha256 de `medicion.json` con el del frontmatter |
 | El primer párrafo nombra el documento original, con nombre completo y sigla | `plato()` falla si `<Pregunta>` no contiene «`fuente.nombre` (`fuente.sigla`)» |
-| Un subrayado cae sobre la palabra | `plato()` falla si un término no tiene caja en `medicion.json` |
+| El fondo de La pregunta es la página que pide el artículo | `plato()` falla si `medicion.json` trae otra página de fondo |
 | Los sellos se miden, no se eligen | `pipelines/_common/sellos.py`; la etiqueta mide el digerido con las mismas reglas |
 | La paleta funciona bajo deuteranopía y protanopía | `packages/tokens/src/color.test.ts`, en CI |
 | Los datos que no pasan las invariantes no se publican | `20_validar.py` y su test por artículo |
@@ -181,10 +180,10 @@ animables, testeables y renderizables en el servidor.
 líneas (`recorrido.ts`): marca la etapa y el paso activos, escribe
 `--progreso` y `--coccion` para que el CSS dibuje, y deja caer los sellos. Sin
 movimiento (`prefers-reduced-motion`) no corre: las etapas quedan apiladas y
-quietas, y los sellos aparecen tachados en la etiqueta.
+quietas, y los sellos aparecen sobre la etiqueta, tachados en su columna Original.
 
 **Los componentes leen el artículo del contexto.** La página pone el artículo y
-su medición en `Astro.locals.plato`; `<Crudo>`, `<Picar>` o `<Analogia>` los
+su medición en `Astro.locals.plato`; `<Pregunta>`, `<Emplatar>` o `<Analogia>` los
 leen de ahí. El MDX no pasa datos a mano: escribe texto.
 
 **CSS nativo con `@layer`, no Tailwind.** Un sitio editorial necesita un sistema

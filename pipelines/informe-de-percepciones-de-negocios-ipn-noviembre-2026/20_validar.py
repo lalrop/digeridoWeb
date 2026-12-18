@@ -23,7 +23,7 @@ def cargar(nombre: str) -> Any:
 
 def problemas() -> list[str]:
     g3, g8, g24 = cargar("grafico-3.json"), cargar("grafico-8.json"), cargar("grafico-24.json")
-    sellos, cajas = cargar("sellos.json"), cargar("cajas.json")
+    sellos = cargar("sellos.json")
     p: list[str] = []
 
     # Rangos y duplicados.
@@ -51,13 +51,6 @@ def problemas() -> list[str]:
     oct26 = {f["situacion"]: f["porcentaje"] for f in g8 if f["levantamiento"] == "2026-10"}
     if max(oct26, key=oct26.get) != "Precio de los combustibles":
         p.append("gráfico 8: el combustible debería encabezar las preocupaciones (p. 11)")
-
-    # Cajas dentro de la página.
-    todas = [c for t in cajas["crudo"]["terminos"] for c in t["cajas"]]
-    todas += [par["caja"] for par in cajas["picar"]]
-    for x, y, w, h in todas:
-        if not (min(x, y) >= 0 and x + w <= 1 and y + h <= 1 and w > 0 and h > 0):
-            p.append(f"caja fuera de la página: {[x, y, w, h]}")
 
     if not any(s["activo"] for s in sellos["sellos"]):
         log.warning("ningún sello aparece: el documento no sería «difícil» según la guía")

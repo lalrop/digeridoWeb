@@ -21,7 +21,6 @@ def cargar(nombre: str) -> Any:
 
 def problemas() -> list[str]:
     zonas = cargar("graficos.json")["muestra-por-zona"]
-    cajas = cargar("cajas.json")
     p: list[str] = []
 
     if [z["zona"] for z in zonas] != ["norte", "centro", "sur"]:
@@ -36,11 +35,6 @@ def problemas() -> list[str]:
         if not z["empresasPrecios"] < z["empresasEncuesta"]:
             p.append(f"{z['zona']}: la encuesta de precios no puede tener más empresas que la otra")
 
-    todas = [c for t in cajas["crudo"]["terminos"] for c in t["cajas"]]
-    todas += [par["caja"] for par in cajas["picar"]]
-    for x, y, w, h in todas:
-        if not (min(x, y) >= 0 and x + w <= 1 and y + h <= 1 and w > 0 and h > 0):
-            p.append(f"caja fuera de la página: {[x, y, w, h]}")
     return p
 
 

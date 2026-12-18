@@ -19,27 +19,9 @@ fuente:
   formato: 'pdf'
   # La p. 33 del informe impreso es la p. 35 del PDF.
   desfasePaginas: 2
-crudo:
+# La página del informe impreso que queda desenfocada detrás de La pregunta.
+fondo:
   pagina: 33
-  terminos:
-    - 'menor ley del mineral'
-    - 'brownfield'
-    - 'invariabilidad tributaria'
-picar:
-  parrafos:
-    - { pagina: 5, inicio: 'Las empresas encuestadas continúan percibiendo', fin: 'actividad y/o precios internacionales.' }
-    - { pagina: 10, inicio: 'El desempeño esperado para los próximos doce', fin: 'vigencia y cobertura del Fogaes.' }
-    - { pagina: 33, inicio: 'La actividad del comercio concentra uno de', fin: 'reducido la rentabilidad del negocio.' }
-    - { pagina: 33, inicio: 'La agricultura también presenta diferencias por', fin: 'y los costos de transporte.' }
-    - { pagina: 33, inicio: 'El sector minero mostró una actividad acotada', fin: 'un impulso adicional en el rubro.' }
-    - { pagina: 37, inicio: 'Los sectores vinculados a la industria continúan', fin: 'débil y márgenes acotados.' }
-  ingredientes:
-    - 'exportadoras'
-    - 'precios internacionales'
-    - 'ley del mineral'
-    - 'consumo de los hogares'
-    - 'competencia'
-    - 'rentabilidad'
 analogias:
   - termino: 'Vender afuera'
     explicacion: 'A las empresas que exportan les va mejor porque sus ventas no dependen de lo que gasta la gente en Chile.'
@@ -62,8 +44,6 @@ limitaciones:
 
 import {
   Pregunta,
-  Crudo,
-  Picar,
   Cocinar,
   Paso,
   Analogia,
@@ -80,22 +60,6 @@ import Autos from './visuales/Autos.astro';
   a las empresas cómo les va <Pag n={2} />. No a todas les va igual: algunas están mejor que el
   resto, y el informe cuenta por qué <Pag n={[5, 10]} />.
 </Pregunta>
-
-<Crudo>
-  Así llega el original: el tema está repartido en las secciones de cada zona, sin una tabla que lo
-  junte. Habla de «ley del mineral», de proyectos «brownfield» y de «invariabilidad tributaria».
-</Crudo>
-
-<Picar>
-  <Paso>
-    Para tu pregunta sirven seis trozos: quiénes están más optimistas y qué pasa en el comercio, el
-    campo, la minería y la industria <Pag n={[5, 10, 33, 37]} />.
-  </Paso>
-  <Paso>
-    Lo demás, como el empleo o el crédito, queda para otros artículos. Nos quedamos con seis
-    ingredientes.
-  </Paso>
-</Picar>
 
 <Cocinar>
   <Paso titulo="Los que venden afuera" termino="exportadoras">

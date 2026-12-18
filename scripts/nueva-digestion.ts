@@ -7,7 +7,7 @@
  * titula con su pregunta, que se escribe después de leer el crudo.
  *
  * Crea:
- *   apps/web/src/content/digestiones/<slug>/   index.mdx con las seis etapas y
+ *   apps/web/src/content/digestiones/<slug>/   index.mdx con sus etapas y
  *                                              un visual de ejemplo en visuales/
  *   pipelines/<slug>/                          registrar → extraer → validar →
  *                                              publicar, con su justfile y tests
@@ -95,22 +95,10 @@ fuente:
   formato: 'pdf'
   # Página del PDF = página impresa + desfase (portadas sin numerar).
   desfasePaginas: 0
-# Etapa 2 · El crudo: la página real, con hasta seis términos subrayados.
-# Cada término se escribe EXACTO como aparece en el PDF: el pipeline busca su
-# caja y el build falla si no la encuentra.
-crudo:
+# La página del informe impreso que queda desenfocada detrás de La pregunta.
+# La renderiza 30_publicar.py; el build falla si medicion.json trae otra.
+fondo:
   pagina: 1
-  terminos:
-    - 'TODO término tal cual'
-# Etapa 3 · Picar: los párrafos que importan (máximo seis), por las primeras y
-# las últimas palabras de cada uno, y los ingredientes que caen en la tabla.
-picar:
-  parrafos:
-    - pagina: 1
-      inicio: 'TODO primeras palabras'
-      fin: 'TODO últimas palabras'
-  ingredientes:
-    - 'TODO'
 # Entre dos y cuatro. Primero la explicación literal, después la cocina chilena,
 # y siempre dónde se rompe la analogía.
 analogias:
@@ -131,7 +119,7 @@ limitaciones: []
 correcciones: []
 ---
 
-import { Analogia, Cocinar, Crudo, Emplatar, Pag, Paso, Picar, Pregunta } from '../../../components/plato';
+import { Analogia, Cocinar, Emplatar, Pag, Paso, Pregunta } from '../../../components/plato';
 import Ejemplo from './visuales/Ejemplo.astro';
 
 {/*
@@ -146,25 +134,12 @@ import Ejemplo from './visuales/Ejemplo.astro';
   - Cifras a escala humana. Sin siglas, salvo la del documento. Tuteo, español de Chile.
   - Toda cifra lleva su página: <Pag n={7} /> o <Pag n={[6, 7]} />.
   - Cocinar tiene máximo seis pasos.
-  - La etiqueta (etapa 6) la pone el layout. No la escribas acá.
+  - La etiqueta (etapa 4) la pone el layout. No la escribas acá.
 */}
 
 <Pregunta>
   En el TODO nombre del documento (TODO), TODO: la promesa. Quién publica el documento, cada cuánto y qué vas a sacar de él.
 </Pregunta>
-
-<Crudo>
-  TODO: así llega el original. Cuántas páginas, cuánto toma leerlo y qué jerga usa.
-</Crudo>
-
-<Picar>
-  <Paso>
-    TODO: qué trozos del documento sirven para la pregunta.
-  </Paso>
-  <Paso>
-    TODO: qué queda fuera, y con cuántos ingredientes te quedas.
-  </Paso>
-</Picar>
 
 <Cocinar>
   <Paso titulo="TODO: la idea del paso" termino="TODO término">
@@ -294,8 +269,6 @@ const paso10 = `#!/usr/bin/env python3
 Saca del PDF lo que el artículo necesita, sin corregir nada:
 
 * las mediciones de los cuatro sellos (interim/sellos.json);
-* las cajas de los términos de El crudo y los párrafos de Picar
-  (interim/cajas.json);
 * los datos de los gráficos (interim/graficos.json: nombre → filas).
 """
 
@@ -307,12 +280,11 @@ from typing import Any
 
 import pdfplumber
 
-from pipelines._common.frontmatter import leer_frontmatter
 from pipelines._common.log import log
-from pipelines._common.pdf import caja_de_parrafo, cajas_de_frase, texto_completo, texto_filtrado
+from pipelines._common.pdf import texto_completo, texto_filtrado
 from pipelines._common.sellos import medir_sellos
 
-from .config import INTERMEDIO, PDF, SLUG
+from .config import INTERMEDIO, PDF
 
 # Páginas del PDF que son el documento (índice 0). Fuera portada e índice.
 PRIMERA_PAGINA = 0
@@ -329,19 +301,6 @@ def es_cuerpo(c: dict[str, Any]) -> bool:
     return True
 
 
-def cajas(pdf: pdfplumber.PDF, fm: dict[str, Any]) -> dict[str, Any]:
-    desfase = fm["fuente"]["desfasePaginas"]
-    crudo = fm["crudo"]
-    p = pdf.pages[crudo["pagina"] + desfase - 1]
-    terminos = [{"texto": t, "cajas": cajas_de_frase(p, t)} for t in crudo["terminos"]]
-    parrafos = []
-    for par in fm["picar"]["parrafos"]:
-        pagina = pdf.pages[par["pagina"] + desfase - 1]
-        caja = caja_de_parrafo(pagina, par["inicio"], par["fin"])
-        parrafos.append({"pagina": par["pagina"], "caja": caja})
-    return {"crudo": {"pagina": crudo["pagina"], "terminos": terminos}, "picar": parrafos}
-
-
 def graficos(pdf: pdfplumber.PDF) -> dict[str, list[dict[str, Any]]]:
     """TODO: los datos de cada gráfico, mejor desde la planilla del organismo.
 
@@ -353,7 +312,6 @@ def graficos(pdf: pdfplumber.PDF) -> dict[str, list[dict[str, Any]]]:
 
 def main() -> int:
     INTERMEDIO.mkdir(parents=True, exist_ok=True)
-    fm = leer_frontmatter(SLUG)
 
     with pdfplumber.open(PDF) as pdf:
         paginas = range(PRIMERA_PAGINA, len(pdf.pages))
@@ -365,7 +323,6 @@ def main() -> int:
         medicion["medidoEl"] = date.today().isoformat()
         salida = {
             "sellos.json": medicion,
-            "cajas.json": cajas(pdf, fm),
             "graficos.json": graficos(pdf),
         }
 
@@ -406,12 +363,9 @@ def cargar(nombre: str) -> Any:
 
 def problemas() -> list[str]:
     p: list[str] = []
-    cajas = cargar("cajas.json")
-    todas = [c for t in cajas["crudo"]["terminos"] for c in t["cajas"]]
-    todas += [par["caja"] for par in cajas["picar"]]
-    for x, y, w, h in todas:
-        if not (min(x, y) >= 0 and x + w <= 1 and y + h <= 1 and w > 0 and h > 0):
-            p.append(f"caja fuera de la página: {[x, y, w, h]}")
+    sellos = cargar("sellos.json")
+    if not any(s["activo"] for s in sellos["sellos"]):
+        log.warning("ningún sello aparece: el documento no sería «difícil» según la guía")
 
     # TODO: invariantes de los gráficos (pipelines/_common/invariantes.py) y un
     # cruce con una cifra que el informe escribe en el texto.
@@ -437,10 +391,10 @@ const paso30 = `#!/usr/bin/env python3
 
 Único paso que escribe dentro de apps/web:
 
-* public/data/<slug>/crudo/p<N>.avif: las páginas que muestran La pregunta,
-  El crudo y Picar, renderizadas desde el PDF (en el navegador no se carga PDF);
+* public/data/<slug>/crudo/p<N>-fondo.avif: la página de fondo de La pregunta,
+  renderizada desde el PDF (en el navegador no se carga PDF);
 * public/data/<slug>/<grafico>.csv|json: los datos, para descargar;
-* src/content/digestiones/<slug>/medicion.json: sellos, páginas, cajas y series.
+* src/content/digestiones/<slug>/medicion.json: sellos, fondo y series.
   Lo lee el artículo; nadie lo edita a mano.
 """
 
@@ -464,29 +418,21 @@ def cargar(nombre: str) -> Any:
 def main() -> int:
     fm = leer_frontmatter(SLUG)
     desfase = fm["fuente"]["desfasePaginas"]
-    sellos, cajas, graficos = cargar("sellos.json"), cargar("cajas.json"), cargar("graficos.json")
-
-    numeros = sorted({cajas["crudo"]["pagina"], *(p["pagina"] for p in cajas["picar"])})
-    paginas = {}
-    for n in numeros:
-        archivo = f"{SLUG}/crudo/p{n}.avif"
-        info = renderizar_pagina(PDF, n + desfase, DIR_DATOS / archivo)
-        paginas[str(n)] = {"src": f"/data/{archivo}", "ancho": info["ancho"], "alto": info["alto"]}
-        log.info("página %d → %s (%.0f KB)", n, archivo, info["bytes"] / 1024)
+    sellos, graficos = cargar("sellos.json"), cargar("graficos.json")
 
     for nombre, filas in graficos.items():
         publicar_csv(filas, f"{SLUG}/{nombre}.csv")
         publicar_json({"filas": filas}, f"{SLUG}/{nombre}.json")
 
-    # El fondo de La pregunta: la página del crudo chica y ya desenfocada
-    # (~1 KB, 0,03 bits por píxel). Bajo 0,05 Chrome no la toma como LCP; la nítida llega en
-    # El crudo.
-    n = cajas["crudo"]["pagina"]
+    # El fondo de La pregunta: una página del informe, la que pide el frontmatter,
+    # chica y ya desenfocada (~1 KB, 0,03 bits por píxel). Bajo 0,05 Chrome no la
+    # toma como LCP.
+    n = fm["fondo"]["pagina"]
     archivo = f"{SLUG}/crudo/p{n}-fondo.avif"
     info = renderizar_pagina(
         PDF, n + desfase, DIR_DATOS / archivo, ancho=500, calidad=25, desenfoque=5
     )
-    fondo = {"src": f"/data/{archivo}", "ancho": info["ancho"], "alto": info["alto"]}
+    fondo = {"pagina": n, "src": f"/data/{archivo}", "ancho": info["ancho"], "alto": info["alto"]}
     log.info("fondo de la pregunta → %s (%.0f KB)", archivo, info["bytes"] / 1024)
 
     medicion = {
@@ -496,10 +442,7 @@ def main() -> int:
             "sellos", "paginasOriginal", "palabrasOriginal", "minutosOriginal",
             "legibilidadOriginal", "legibilidad", "siglasSinDefinir", "remisiones", "medidoEl",
         )},
-        "paginas": paginas,
         "fondo": fondo,
-        "crudo": cajas["crudo"],
-        "picar": cajas["picar"],
         "graficos": redondear(graficos),
     }
     destino = RAIZ / "apps/web/src/content/digestiones" / SLUG / "medicion.json"
@@ -529,7 +472,7 @@ config = importlib.import_module("pipelines.${slug}.config")
 validar = importlib.import_module("pipelines.${slug}.20_validar")
 
 pytestmark = pytest.mark.skipif(
-    not (config.INTERMEDIO / "cajas.json").exists(),
+    not (config.INTERMEDIO / "sellos.json").exists(),
     reason="corre 10_extraer.py primero (interim/ no está en el repo)",
 )
 
@@ -603,7 +546,7 @@ const checklist = `# Checklist — ${titulo}
 - [ ] \`just -f pipelines/${slug}/justfile todo\` corre limpio.
 - [ ] La etiqueta del final no muestra sellos en la columna Digerido.
 - [ ] Con movimiento reducido, las etapas se leen apiladas y los sellos
-      aparecen tachados en la etiqueta.
+      aparecen sobre la etiqueta, y tachados en su columna Original.
 - [ ] En el celular, la escena ocupa el 55% superior y el texto pasa por debajo.
 - [ ] Hay al menos una limitación declarada.
 `;
@@ -645,9 +588,9 @@ Siguiente:
   2. just -f pipelines/${slug}/justfile registrar
      (te da el sha256 para el frontmatter).
   3. Lee el crudo. Escribe la pregunta y la respuesta ANTES que el artículo.
-  4. Elige la página de El crudo, sus términos y los párrafos de Picar.
+  4. Elige la página de fondo de La pregunta (fondo.pagina en el frontmatter).
   5. just -f pipelines/${slug}/justfile todo
-     (escribe medicion.json: sellos, páginas y datos).
+     (escribe medicion.json: sellos, fondo y datos).
   6. Escribe las etapas en index.mdx.
 
 Rama sugerida:

@@ -5,7 +5,7 @@ declare namespace App {
     /**
      * El artículo que se está renderizando, con su medición. Lo pone la página
      * de la digestión antes de renderizar el MDX, para que los componentes del
-     * recorrido (`<Crudo>`, `<Pag>`…) lean sus datos sin que el MDX los pase a
+     * recorrido (`<Pregunta>`, `<Pag>`…) lean sus datos sin que el MDX los pase a
      * mano en cada etiqueta.
      */
     plato?: import('./lib/digestiones').Plato;

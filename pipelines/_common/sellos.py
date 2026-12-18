@@ -93,7 +93,7 @@ def medir_sellos(
             valor=siglas.sin_definir,
             umbral=UMBRAL_SIGLAS,
             activo=siglas.sin_definir >= UMBRAL_SIGLAS,
-            cae_en="picar",
+            cae_en="cocinar",
             detalle=f"{siglas.sin_definir} siglas sin definir",
         ),
         Sello(
@@ -131,8 +131,6 @@ def medir_sellos(
         "minutosOriginal": minutos,
         "legibilidadOriginal": leg.indice,
         "legibilidad": leg.como_dict(),
-        "siglasSinDefinir": [
-            {"sigla": s["sigla"], "veces": s["veces"]} for s in sin_definir
-        ],
+        "siglasSinDefinir": [{"sigla": s["sigla"], "veces": s["veces"]} for s in sin_definir],
         "remisiones": remisiones,
     }

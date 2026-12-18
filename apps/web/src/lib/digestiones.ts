@@ -105,8 +105,8 @@ export interface Plato {
 
 /**
  * Junta un artículo con su medición. Falla el build si falta la medición, si
- * el PDF medido no es el citado o si un término no tiene su caja: un subrayado
- * que no cae sobre la palabra es peor que ninguno.
+ * el PDF medido no es el citado o si la página de fondo no es la que pide el
+ * artículo, y si el primer párrafo no nombra el documento.
  */
 export async function plato(digestion: Digestion): Promise<Plato> {
   const entrada = await getEntry('mediciones', digestion.id);
@@ -121,13 +121,10 @@ export async function plato(digestion: Digestion): Promise<Plato> {
   if (medicion.sha256 !== d.fuente.sha256) {
     throw new Error(`${digestion.id}: medicion.json se midió sobre otro PDF (sha256 distinto)`);
   }
-  for (const termino of d.crudo.terminos) {
-    if (!medicion.crudo.terminos.some((t) => t.texto === termino)) {
-      throw new Error(`${digestion.id}: «${termino}» no tiene caja en medicion.json; corre el pipeline`);
-    }
-  }
-  if (medicion.picar.length !== d.picar.parrafos.length) {
-    throw new Error(`${digestion.id}: los párrafos de Picar no coinciden con medicion.json`);
+  if (medicion.fondo.pagina !== d.fondo.pagina) {
+    throw new Error(
+      `${digestion.id}: el fondo de La pregunta es la p. ${d.fondo.pagina}, pero medicion.json trae la p. ${medicion.fondo.pagina}; corre el pipeline`,
+    );
   }
 
   // El primer párrafo bajo el título nombra el documento que se digiere, con

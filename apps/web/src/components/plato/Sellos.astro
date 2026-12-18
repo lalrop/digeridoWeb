@@ -3,11 +3,13 @@
  * Los sellos negros: octágono negro, texto blanco, como los del etiquetado de
  * alimentos. Solo aparecen los que el pipeline midió como activos.
  *
- * Entran en El crudo con un golpe y se quedan en una esquina mientras dura el
- * recorrido; cada uno cae cuando termina la etapa que lo resuelve. Cada sello
- * es un botón: al tocarlo muestra la cifra real.
+ * Van en La etiqueta. Con movimiento, entran con un golpe en una esquina de
+ * la pantalla al empezar Cocinar y se quedan ahí mientras dura el recorrido;
+ * cada uno cae cuando termina la etapa que lo resuelve. Cada sello es un
+ * botón: al tocarlo muestra la cifra real.
  *
- * Con movimiento reducido no caen: quedan tachados al resolverse.
+ * Con movimiento reducido no se mueven: quedan sobre la tabla de La etiqueta,
+ * que los muestra tachados en la columna del original.
  */
 import { NOMBRE_ETAPA } from '../../lib/etapas';
 import { platoDe } from './contexto';

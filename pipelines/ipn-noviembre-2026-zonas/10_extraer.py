@@ -2,7 +2,7 @@
 """Paso 10 — extraer.
 
 El PDF es el mismo del primer artículo del IPN de noviembre 2026: la medición
-del original y la búsqueda de cajas se reusan de ese pipeline. Lo propio de
+del original se reúsa de ese pipeline. Lo propio de
 este artículo es la muestra de cada zona (entrevistas y empresas que
 respondieron cada encuesta), que el informe escribe en la portada de cada una
 (pp. 25, 30 y 34).
@@ -75,7 +75,6 @@ def main() -> int:
         medicion["medidoEl"] = date.today().isoformat()
         salida = {
             "sellos.json": medicion,
-            "cajas.json": ipn.cajas(pdf, fm),
             "graficos.json": {"muestra-por-zona": muestra(pdf, fm["fuente"]["desfasePaginas"])},
         }
 
@@ -83,7 +82,7 @@ def main() -> int:
         (INTERMEDIO / nombre).write_text(
             json.dumps(datos, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
         )
-    log.info("sellos, cajas y muestra por zona extraídos")
+    log.info("sellos y muestra por zona extraídos")
     return 0
 
 

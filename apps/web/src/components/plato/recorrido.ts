@@ -17,7 +17,7 @@
  * No usa scrollama ni un motor de animación: un solo `scroll` con
  * `requestAnimationFrame` y transiciones CSS.
  */
-const ETAPAS = ['pregunta', 'crudo', 'picar', 'cocinar', 'emplatar', 'etiqueta'] as const;
+import { ETAPAS } from '../../lib/etapas';
 
 /** Línea de disparo: una etapa o paso se activa cuando su borde superior la cruza. */
 const DISPARO = 0.55;

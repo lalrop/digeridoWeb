@@ -8,7 +8,7 @@
       "valor": 4,
       "umbral": 10,
       "activo": false,
-      "caeEn": "picar",
+      "caeEn": "cocinar",
       "detalle": "4 siglas sin definir"
     },
     {
@@ -75,127 +75,12 @@
     "Ley de Reconstrucción"
   ],
   "medidoEl": "2026-12-16",
-  "paginas": {
-    "5": {
-      "src": "/data/ipn-noviembre-2026-sectores/crudo/p5.avif",
-      "ancho": 1400,
-      "alto": 1812
-    },
-    "10": {
-      "src": "/data/ipn-noviembre-2026-sectores/crudo/p10.avif",
-      "ancho": 1400,
-      "alto": 1812
-    },
-    "33": {
-      "src": "/data/ipn-noviembre-2026-sectores/crudo/p33.avif",
-      "ancho": 1400,
-      "alto": 1812
-    },
-    "37": {
-      "src": "/data/ipn-noviembre-2026-sectores/crudo/p37.avif",
-      "ancho": 1400,
-      "alto": 1812
-    }
-  },
   "fondo": {
+    "pagina": 33,
     "src": "/data/ipn-noviembre-2026-sectores/crudo/p33-fondo.avif",
     "ancho": 500,
     "alto": 648
   },
-  "crudo": {
-    "pagina": 33,
-    "terminos": [
-      {
-        "texto": "menor ley del mineral",
-        "cajas": [
-          [
-            0.6479,
-            0.4588,
-            0.1595,
-            0.0126
-          ]
-        ]
-      },
-      {
-        "texto": "brownfield",
-        "cajas": [
-          [
-            0.5855,
-            0.5194,
-            0.0749,
-            0.0126
-          ]
-        ]
-      },
-      {
-        "texto": "invariabilidad tributaria",
-        "cajas": [
-          [
-            0.617,
-            0.5649,
-            0.1588,
-            0.0126
-          ]
-        ]
-      }
-    ]
-  },
-  "picar": [
-    {
-      "pagina": 5,
-      "caja": [
-        0.3706,
-        0.2438,
-        0.5418,
-        0.2247
-      ]
-    },
-    {
-      "pagina": 10,
-      "caja": [
-        0.3706,
-        0.1432,
-        0.5418,
-        0.2701
-      ]
-    },
-    {
-      "pagina": 33,
-      "caja": [
-        0.3704,
-        0.1726,
-        0.5417,
-        0.1035
-      ]
-    },
-    {
-      "pagina": 33,
-      "caja": [
-        0.3704,
-        0.293,
-        0.5416,
-        0.1187
-      ]
-    },
-    {
-      "pagina": 33,
-      "caja": [
-        0.3704,
-        0.4285,
-        0.5419,
-        0.1642
-      ]
-    },
-    {
-      "pagina": 37,
-      "caja": [
-        0.3704,
-        0.5485,
-        0.5417,
-        0.1641
-      ]
-    }
-  ],
   "graficos": {
     "sectores": [
       {

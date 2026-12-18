@@ -8,7 +8,7 @@
       "valor": 4,
       "umbral": 10,
       "activo": false,
-      "caeEn": "picar",
+      "caeEn": "cocinar",
       "detalle": "4 siglas sin definir"
     },
     {
@@ -75,123 +75,12 @@
     "Ley de Reconstrucción"
   ],
   "medidoEl": "2026-12-16",
-  "paginas": {
-    "12": {
-      "src": "/data/ipn-noviembre-2026-empleo/crudo/p12.avif",
-      "ancho": 1400,
-      "alto": 1812
-    },
-    "13": {
-      "src": "/data/ipn-noviembre-2026-empleo/crudo/p13.avif",
-      "ancho": 1400,
-      "alto": 1812
-    },
-    "28": {
-      "src": "/data/ipn-noviembre-2026-empleo/crudo/p28.avif",
-      "ancho": 1400,
-      "alto": 1812
-    },
-    "32": {
-      "src": "/data/ipn-noviembre-2026-empleo/crudo/p32.avif",
-      "ancho": 1400,
-      "alto": 1812
-    },
-    "36": {
-      "src": "/data/ipn-noviembre-2026-empleo/crudo/p36.avif",
-      "ancho": 1400,
-      "alto": 1812
-    }
-  },
   "fondo": {
+    "pagina": 12,
     "src": "/data/ipn-noviembre-2026-empleo/crudo/p12-fondo.avif",
     "ancho": 500,
     "alto": 648
   },
-  "crudo": {
-    "pagina": 12,
-    "terminos": [
-      {
-        "texto": "dotaciones",
-        "cajas": [
-          [
-            0.4864,
-            0.1869,
-            0.0826,
-            0.0126
-          ]
-        ]
-      },
-      {
-        "texto": "disponibilidad de trabajadores",
-        "cajas": [
-          [
-            0.6969,
-            0.2627,
-            0.2061,
-            0.0126
-          ]
-        ]
-      },
-      {
-        "texto": "rotación",
-        "cajas": [
-          [
-            0.4939,
-            0.3081,
-            0.0572,
-            0.0126
-          ]
-        ]
-      }
-    ]
-  },
-  "picar": [
-    {
-      "pagina": 12,
-      "caja": [
-        0.3704,
-        0.1869,
-        0.5418,
-        0.2247
-      ]
-    },
-    {
-      "pagina": 13,
-      "caja": [
-        0.3705,
-        0.1432,
-        0.5417,
-        0.1489
-      ]
-    },
-    {
-      "pagina": 28,
-      "caja": [
-        0.3704,
-        0.1432,
-        0.5418,
-        0.1186
-      ]
-    },
-    {
-      "pagina": 32,
-      "caja": [
-        0.3704,
-        0.4816,
-        0.5418,
-        0.0883
-      ]
-    },
-    {
-      "pagina": 36,
-      "caja": [
-        0.3704,
-        0.8124,
-        0.5416,
-        0.0732
-      ]
-    }
-  ],
   "graficos": {
     "dotacion-actual": [
       {

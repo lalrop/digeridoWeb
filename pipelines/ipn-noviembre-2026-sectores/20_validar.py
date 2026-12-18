@@ -22,7 +22,6 @@ def cargar(nombre: str) -> Any:
 
 def problemas() -> list[str]:
     filas = cargar("graficos.json")["sectores"]
-    cajas = cargar("cajas.json")
     p: list[str] = sin_duplicados_en(filas, ["sector", "zona"])
     valoraciones = {f["valoracion"] for f in filas}
     if valoraciones != {"mejor", "mixto", "peor"}:
@@ -30,11 +29,6 @@ def problemas() -> list[str]:
     if {f["zona"] for f in filas} != {"norte", "centro", "sur"}:
         p.append("la tabla debería cubrir las tres zonas")
 
-    todas = [c for t in cajas["crudo"]["terminos"] for c in t["cajas"]]
-    todas += [par["caja"] for par in cajas["picar"]]
-    for x, y, w, h in todas:
-        if not (min(x, y) >= 0 and x + w <= 1 and y + h <= 1 and w > 0 and h > 0):
-            p.append(f"caja fuera de la página: {[x, y, w, h]}")
     return p
 
 
