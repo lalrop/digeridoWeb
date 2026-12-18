@@ -57,9 +57,10 @@ SVG en línea y estilos con alcance. El artículo lo pone en su paso con
   no «gráfico de…».
 - **Nunca un dato solo por color:** posición, forma o rótulo directo siempre.
 - **Máximo cinco series de color.** Mejor una destacada y el resto en gris.
-- **Cabe en el panel:** en escritorio, la mitad derecha de la pantalla; en el
-  celular, el 55% superior. Prueba que los rótulos no se corten en 390 px de
-  ancho.
+- **Cabe en el panel y en la columna:** en escritorio va en la mitad derecha
+  de la pantalla, pegado; en el celular aparece una vez entre los párrafos de
+  su paso, con el ancho del texto. Prueba que los rótulos no se corten en 320
+  y 390 px de ancho.
 - **Sin movimiento**, el visual queda en su estado final y se lee igual.
 
 ## Al terminar

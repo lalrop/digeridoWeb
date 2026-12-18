@@ -317,7 +317,9 @@ just verificar           # lo mismo que corre CI
 Revisa el recorrido en tres modos:
 
 - **Escritorio:** la escena a la derecha, pegada; el texto pasa a la izquierda.
-- **Celular:** la escena en el 55% superior; el texto pasa por debajo.
+- **Celular:** nada queda pegado. Cada gráfico o dibujo de Cocinar y Emplatar
+  aparece una vez, entre los párrafos de su paso, y el texto usa todo el ancho.
+  No debe haber scroll hacia los lados.
 - **Movimiento reducido** (`prefers-reduced-motion`): las etapas quedan
   apiladas y quietas, y los sellos aparecen sobre la etiqueta, tachados en su
   columna Original.

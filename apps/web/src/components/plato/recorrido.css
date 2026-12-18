@@ -5,8 +5,9 @@
  *
  * - quieto (por defecto, sin JS o con movimiento reducido): cada etapa es un
  *   bloque, la escena arriba y el texto abajo. Todo se lee; nada se mueve.
- * - vivo: la escena se pega (sticky) y el texto pasa al lado en escritorio, o
- *   por debajo en móvil, donde la escena ocupa el 55% superior.
+ * - vivo: en escritorio la escena se pega (sticky) y el texto pasa al lado. En
+ *   celular no se pega nada: cada visual va dentro de su paso, entre los
+ *   párrafos, y el texto tiene la pantalla entera.
  */
 @layer components {
   .plato {
@@ -674,7 +675,7 @@
     }
   }
 
-  /* ═══ Modo vivo, móvil: escena en el 55% superior ══════════════════════ */
+  /* ═══ Modo vivo, celular: los visuales van entre los párrafos ═════════ */
   @media (max-width: 59.99rem) {
     .plato {
       --sello-tam: 3.9rem;
@@ -705,46 +706,29 @@
       clip-path: inset(50%);
     }
 
-    .plato[data-modo='vivo'] .etapa:not(.etapa--pregunta, .etapa--centrada) {
-      width: 100%;
-      padding: 0;
-      border: 0;
-      gap: 0;
+    /* Sin panel pegado: las etapas se apilan como en modo quieto y
+       recorrido.ts deja cada visual dentro de su paso. El panel de Cocinar
+       queda vacío y no ocupa lugar. */
+    .plato[data-modo='vivo'] .etapa--cocinar > .etapa__escena {
+      display: none;
     }
 
-    .plato[data-modo='vivo'] .etapa:not(.etapa--pregunta, .etapa--centrada) > .etapa__rotulo {
-      position: sticky;
-      inset-block-start: 4px;
-      z-index: 3;
-      padding: var(--espacio-xs) var(--espacio-md);
-      background: var(--color-papel);
-    }
-
-    .plato[data-modo='vivo'] .etapa:not(.etapa--pregunta, .etapa--centrada) > .etapa__escena {
-      position: sticky;
-      inset-block-start: 2.2rem;
-      block-size: 55vh;
-      z-index: 2;
-      align-content: center;
-      padding-inline: var(--espacio-md);
-      background: var(--color-papel);
-      box-shadow: 0 8px 12px -10px color-mix(in srgb, var(--color-tinta) 45%, transparent);
-    }
-
-    .plato[data-modo='vivo'] .etapa:not(.etapa--pregunta, .etapa--centrada) > .etapa__texto {
-      position: relative;
-      z-index: 1;
-      padding: 30vh var(--espacio-md) 40vh;
-      gap: 55vh;
+    /* Lo que se dibuja con el scroll ya está dibujado: el visual pasa una
+       sola vez por la pantalla y debe leerse entero. */
+    .plato[data-modo='vivo'] .paso > .paso__visual {
+      --progreso: 1;
     }
   }
 
   /* ═══ Modo vivo, común ══════════════════════════════════════════════════ */
-  .plato[data-modo='vivo'] .etapa:not(.etapa--pregunta, .etapa--centrada) .paso__texto {
-    background: var(--color-papel-alto);
-    padding: var(--espacio-lg);
-    box-shadow: var(--sombra-folio);
-    border: 1px solid var(--color-borde);
+  /* En escritorio el texto pasa como tarjetas junto al panel pegado. */
+  @media (min-width: 60rem) {
+    .plato[data-modo='vivo'] .etapa:not(.etapa--pregunta, .etapa--centrada) .paso__texto {
+      background: var(--color-papel-alto);
+      padding: var(--espacio-lg);
+      box-shadow: var(--sombra-folio);
+      border: 1px solid var(--color-borde);
+    }
   }
 
   /* Los visuales de cada paso, mudados al panel: se ven de a uno. */

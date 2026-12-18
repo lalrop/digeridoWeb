@@ -547,7 +547,7 @@ const checklist = `# Checklist — ${titulo}
 - [ ] La etiqueta del final no muestra sellos en la columna Digerido.
 - [ ] Con movimiento reducido, las etapas se leen apiladas y los sellos
       aparecen sobre la etiqueta, y tachados en su columna Original.
-- [ ] En el celular, la escena ocupa el 55% superior y el texto pasa por debajo.
+- [ ] En el celular, cada visual aparece entre los párrafos de su paso, el texto usa todo el ancho y no hay scroll hacia los lados.
 - [ ] Hay al menos una limitación declarada.
 `;
 
