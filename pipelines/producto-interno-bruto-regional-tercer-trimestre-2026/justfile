@@ -1,0 +1,38 @@
+# Pipeline de la digestión `producto-interno-bruto-regional-tercer-trimestre-2026`.
+#
+# Correr desde la raíz:  just -f pipelines/producto-interno-bruto-regional-tercer-trimestre-2026/justfile todo
+
+raiz := justfile_directory() / "../.."
+py := "python3"
+mod := "pipelines.producto-interno-bruto-regional-tercer-trimestre-2026"
+
+default:
+    @just --list --unsorted -f "{{ justfile() }}"
+
+# Pipeline completo: registrar → extraer → validar → publicar.
+todo: registrar extraer validar test publicar
+
+# El PDF se deja a mano en raw/.
+registrar:
+    cd "{{ raiz }}" && {{ py }} -m {{ mod }}.00_registrar
+
+extraer:
+    cd "{{ raiz }}" && {{ py }} -m {{ mod }}.10_extraer
+
+validar:
+    cd "{{ raiz }}" && {{ py }} -m {{ mod }}.20_validar
+
+publicar:
+    cd "{{ raiz }}" && {{ py }} -m {{ mod }}.30_publicar
+
+test:
+    cd "{{ raiz }}" && {{ py }} -m pytest pipelines/producto-interno-bruto-regional-tercer-trimestre-2026/tests -q
+
+# Cómo pedirle al agente redactor-digestion una propuesta de artículo.
+redactar:
+    @echo "En una sesión de Claude Code: «usa redactor-digestion para producto-interno-bruto-regional-tercer-trimestre-2026»."
+    @echo "Escribe pipelines/producto-interno-bruto-regional-tercer-trimestre-2026/PROPUESTA-ARTICULO.md; tú decides qué pasa al MDX."
+
+# Borra intermedios, conserva el PDF.
+limpiar-cache:
+    rm -rf "{{ justfile_directory() }}/interim"

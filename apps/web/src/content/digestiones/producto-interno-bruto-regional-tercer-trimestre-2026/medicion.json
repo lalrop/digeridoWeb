@@ -1,0 +1,383 @@
+{
+  "generado": "pipelines/producto-interno-bruto-regional-tercer-trimestre-2026",
+  "sha256": "2a3fc0323546487cd644b434f8b824f1af4409b8bdfcd16ff8548cbc9b3298c6",
+  "sellos": [
+    {
+      "id": "siglas",
+      "texto": "ALTO EN SIGLAS",
+      "valor": 15,
+      "umbral": 10,
+      "activo": true,
+      "caeEn": "cocinar",
+      "detalle": "15 siglas sin definir"
+    },
+    {
+      "id": "jerga",
+      "texto": "ALTO EN JERGA",
+      "valor": 57,
+      "umbral": 50,
+      "activo": false,
+      "caeEn": "cocinar",
+      "detalle": "legibilidad 57 de 100"
+    },
+    {
+      "id": "paginas",
+      "texto": "ALTO EN PÁGINAS",
+      "valor": 13,
+      "umbral": 45,
+      "activo": false,
+      "caeEn": "etiqueta",
+      "detalle": "13 minutos de lectura"
+    },
+    {
+      "id": "remisiones",
+      "texto": "ALTO EN REMISIONES",
+      "valor": 0,
+      "umbral": 10,
+      "activo": false,
+      "caeEn": "cocinar",
+      "detalle": "0 remisiones a otras normas"
+    }
+  ],
+  "paginasOriginal": 9,
+  "palabrasOriginal": 2647,
+  "minutosOriginal": 13,
+  "legibilidadOriginal": 57,
+  "legibilidad": {
+    "indice": 57,
+    "nivel": "bastante difícil",
+    "palabras": 1944,
+    "frases": 82,
+    "silabas": 4074,
+    "silabasPorPalabra": 2.096,
+    "palabrasPorFrase": 23.71
+  },
+  "siglasSinDefinir": [
+    {
+      "sigla": "EGA",
+      "veces": 2
+    },
+    {
+      "sigla": "LAGOS",
+      "veces": 2
+    },
+    {
+      "sigla": "ANTOF",
+      "veces": 1
+    },
+    {
+      "sigla": "ARAUC",
+      "veces": 1
+    },
+    {
+      "sigla": "ATCMA",
+      "veces": 1
+    },
+    {
+      "sigla": "AYSEN",
+      "veces": 1
+    },
+    {
+      "sigla": "BBIO",
+      "veces": 1
+    },
+    {
+      "sigla": "CCNN",
+      "veces": 1
+    },
+    {
+      "sigla": "COQ",
+      "veces": 1
+    },
+    {
+      "sigla": "IPSFL",
+      "veces": 1
+    },
+    {
+      "sigla": "MAG",
+      "veces": 1
+    },
+    {
+      "sigla": "PIBR",
+      "veces": 1
+    },
+    {
+      "sigla": "RIOS",
+      "veces": 1
+    },
+    {
+      "sigla": "TPCA",
+      "veces": 1
+    },
+    {
+      "sigla": "VALPO",
+      "veces": 1
+    }
+  ],
+  "remisiones": [],
+  "medidoEl": "2026-12-23",
+  "fondo": {
+    "pagina": 5,
+    "src": "/data/producto-interno-bruto-regional-tercer-trimestre-2026/crudo/p5-fondo.avif",
+    "ancho": 500,
+    "alto": 648
+  },
+  "graficos": {
+    "pib-por-region": [
+      {
+        "codigo": "AyP",
+        "region": "Arica y Parinacota",
+        "macrozona": "norte",
+        "pib": -7.3,
+        "consumoHogares": 2.9,
+        "exportacionesBienes": -9.8,
+        "aporte_mineria": 0.1,
+        "aporte_industria": -4.8,
+        "aporte_restoDeBienes": -3,
+        "aporte_comercio": 0.3,
+        "aporte_servicios": 0.1,
+        "sectorPrincipal": "industria"
+      },
+      {
+        "codigo": "TPCA",
+        "region": "Tarapacá",
+        "macrozona": "norte",
+        "pib": -3.1,
+        "consumoHogares": 1.2,
+        "exportacionesBienes": -10.5,
+        "aporte_mineria": -2.3,
+        "aporte_industria": 0,
+        "aporte_restoDeBienes": -0.8,
+        "aporte_comercio": 0.1,
+        "aporte_servicios": -0.1,
+        "sectorPrincipal": "mineria"
+      },
+      {
+        "codigo": "ANTOF",
+        "region": "Antofagasta",
+        "macrozona": "norte",
+        "pib": -12,
+        "consumoHogares": 0.8,
+        "exportacionesBienes": -6.9,
+        "aporte_mineria": -10.4,
+        "aporte_industria": -0.1,
+        "aporte_restoDeBienes": -1.3,
+        "aporte_comercio": 0,
+        "aporte_servicios": -0.2,
+        "sectorPrincipal": "mineria"
+      },
+      {
+        "codigo": "ATCMA",
+        "region": "Atacama",
+        "macrozona": "norte",
+        "pib": -10,
+        "consumoHogares": 1.5,
+        "exportacionesBienes": -7.5,
+        "aporte_mineria": -11.3,
+        "aporte_industria": 0.2,
+        "aporte_restoDeBienes": 0.7,
+        "aporte_comercio": 0.1,
+        "aporte_servicios": 0.2,
+        "sectorPrincipal": "mineria"
+      },
+      {
+        "codigo": "COQ",
+        "region": "Coquimbo",
+        "macrozona": "centro",
+        "pib": -4.2,
+        "consumoHogares": -0.2,
+        "exportacionesBienes": 9.2,
+        "aporte_mineria": -4.4,
+        "aporte_industria": 0.1,
+        "aporte_restoDeBienes": -0.1,
+        "aporte_comercio": 0.2,
+        "aporte_servicios": -0.1,
+        "sectorPrincipal": "mineria"
+      },
+      {
+        "codigo": "VALPO",
+        "region": "Valparaíso",
+        "macrozona": "centro",
+        "pib": -2.7,
+        "consumoHogares": 0.7,
+        "exportacionesBienes": 6.9,
+        "aporte_mineria": -1.1,
+        "aporte_industria": -0.3,
+        "aporte_restoDeBienes": -1.5,
+        "aporte_comercio": 0.1,
+        "aporte_servicios": 0.2,
+        "sectorPrincipal": "restoDeBienes"
+      },
+      {
+        "codigo": "RM",
+        "region": "Metropolitana",
+        "macrozona": "metropolitana",
+        "pib": 0.7,
+        "consumoHogares": 1.8,
+        "exportacionesBienes": 5.3,
+        "aporte_mineria": 0,
+        "aporte_industria": -0.1,
+        "aporte_restoDeBienes": -0.1,
+        "aporte_comercio": 0.5,
+        "aporte_servicios": 0.4,
+        "sectorPrincipal": "comercio"
+      },
+      {
+        "codigo": "LGBO",
+        "region": "O'Higgins",
+        "macrozona": "centro-sur",
+        "pib": 2.2,
+        "consumoHogares": -1,
+        "exportacionesBienes": -6.8,
+        "aporte_mineria": -2.5,
+        "aporte_industria": -0.4,
+        "aporte_restoDeBienes": 5.7,
+        "aporte_comercio": -0.4,
+        "aporte_servicios": -0.1,
+        "sectorPrincipal": "restoDeBienes"
+      },
+      {
+        "codigo": "MAULE",
+        "region": "Maule",
+        "macrozona": "centro-sur",
+        "pib": 7.6,
+        "consumoHogares": -0.9,
+        "exportacionesBienes": 14.6,
+        "aporte_mineria": 0,
+        "aporte_industria": 0.5,
+        "aporte_restoDeBienes": 6.7,
+        "aporte_comercio": 0.1,
+        "aporte_servicios": 0.3,
+        "sectorPrincipal": "restoDeBienes"
+      },
+      {
+        "codigo": "NUBLE",
+        "region": "Ñuble",
+        "macrozona": "centro-sur",
+        "pib": 1.6,
+        "consumoHogares": 1.5,
+        "exportacionesBienes": 30.2,
+        "aporte_mineria": 0,
+        "aporte_industria": -0.1,
+        "aporte_restoDeBienes": 1.3,
+        "aporte_comercio": 0.2,
+        "aporte_servicios": 0.2,
+        "sectorPrincipal": "restoDeBienes"
+      },
+      {
+        "codigo": "BBIO",
+        "region": "Biobío",
+        "macrozona": "centro-sur",
+        "pib": 5,
+        "consumoHogares": -1.7,
+        "exportacionesBienes": 4.2,
+        "aporte_mineria": 0,
+        "aporte_industria": 1.8,
+        "aporte_restoDeBienes": 3.4,
+        "aporte_comercio": 0.2,
+        "aporte_servicios": -0.3,
+        "sectorPrincipal": "restoDeBienes"
+      },
+      {
+        "codigo": "ARAUC",
+        "region": "La Araucanía",
+        "macrozona": "sur",
+        "pib": 0.6,
+        "consumoHogares": -2.6,
+        "exportacionesBienes": -17,
+        "aporte_mineria": 0,
+        "aporte_industria": 0,
+        "aporte_restoDeBienes": 0.9,
+        "aporte_comercio": -0.4,
+        "aporte_servicios": 0.1,
+        "sectorPrincipal": "restoDeBienes"
+      },
+      {
+        "codigo": "RIOS",
+        "region": "Los Ríos",
+        "macrozona": "sur",
+        "pib": 2.9,
+        "consumoHogares": -1.5,
+        "exportacionesBienes": 27.8,
+        "aporte_mineria": 0,
+        "aporte_industria": 0.8,
+        "aporte_restoDeBienes": 2,
+        "aporte_comercio": 0,
+        "aporte_servicios": 0.2,
+        "sectorPrincipal": "restoDeBienes"
+      },
+      {
+        "codigo": "LAGOS",
+        "region": "Los Lagos",
+        "macrozona": "sur",
+        "pib": 1.8,
+        "consumoHogares": 1.8,
+        "exportacionesBienes": 3.6,
+        "aporte_mineria": 0,
+        "aporte_industria": 0.5,
+        "aporte_restoDeBienes": 0.6,
+        "aporte_comercio": 0.3,
+        "aporte_servicios": 0.5,
+        "sectorPrincipal": "restoDeBienes"
+      },
+      {
+        "codigo": "AYSEN",
+        "region": "Aysén",
+        "macrozona": "austral",
+        "pib": 0,
+        "consumoHogares": -0.7,
+        "exportacionesBienes": -3,
+        "aporte_mineria": 0.2,
+        "aporte_industria": -0.5,
+        "aporte_restoDeBienes": -0.1,
+        "aporte_comercio": 0.1,
+        "aporte_servicios": 0.3,
+        "sectorPrincipal": "industria"
+      },
+      {
+        "codigo": "MAG",
+        "region": "Magallanes",
+        "macrozona": "austral",
+        "pib": 0.1,
+        "consumoHogares": 0.1,
+        "exportacionesBienes": 41.9,
+        "aporte_mineria": 0.3,
+        "aporte_industria": 0.8,
+        "aporte_restoDeBienes": -1.2,
+        "aporte_comercio": -0.1,
+        "aporte_servicios": 0.1,
+        "sectorPrincipal": "restoDeBienes"
+      }
+    ],
+    "pib-por-macrozona": [
+      {
+        "macrozona": "norte",
+        "incidencia": -1.9
+      },
+      {
+        "macrozona": "centro",
+        "incidencia": -0.3
+      },
+      {
+        "macrozona": "metropolitana",
+        "incidencia": 0.3
+      },
+      {
+        "macrozona": "centro-sur",
+        "incidencia": 0.7
+      },
+      {
+        "macrozona": "sur",
+        "incidencia": 0.1
+      },
+      {
+        "macrozona": "austral",
+        "incidencia": 0
+      },
+      {
+        "macrozona": "extrarregional",
+        "incidencia": 0.1
+      }
+    ]
+  }
+}

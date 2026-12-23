@@ -1,0 +1,77 @@
+---
+/**
+ * Paso 6 · Cada cifra compara julio a septiembre de 2026 con los mismos meses
+ * de 2025 (nota 2, p. 9).
+ */
+const meses = ['jul', 'ago', 'sep'];
+---
+
+<div
+  class="inviernos"
+  role="img"
+  aria-label="Julio a septiembre de 2025 al lado de julio a septiembre de 2026: la cifra compara los mismos meses, un año después."
+>
+  <div class="inviernos__tramo">
+    <p class="inviernos__anio">2025</p>
+    <ul>{meses.map((m) => <li>{m}</li>)}</ul>
+  </div>
+  <p class="inviernos__flecha" aria-hidden="true">→</p>
+  <div class="inviernos__tramo inviernos__tramo--ahora">
+    <p class="inviernos__anio">2026</p>
+    <ul>{meses.map((m) => <li>{m}</li>)}</ul>
+  </div>
+  <p class="inviernos__pie">Mismos meses, un año después</p>
+</div>
+
+<style>
+  .inviernos {
+    width: 100%;
+    max-width: 32rem;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: var(--espacio-sm);
+    font-family: var(--fuente-utilidad);
+  }
+
+  .inviernos__tramo {
+    border: 2px solid var(--color-tinta);
+    padding: var(--espacio-sm);
+    display: grid;
+    gap: var(--espacio-xs);
+    text-align: center;
+    transition: opacity var(--duracion-lenta, 0.4s);
+  }
+
+  .inviernos__tramo--ahora {
+    background: var(--color-tinta);
+    color: var(--color-papel);
+    opacity: clamp(0.2, var(--progreso, 1) * 2, 1);
+  }
+
+  .inviernos__anio {
+    font-family: var(--fuente-display);
+    font-size: var(--tipo-xl);
+    font-weight: 700;
+  }
+
+  .inviernos ul {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    gap: var(--espacio-xs);
+    font-size: var(--tipo-2xs);
+  }
+
+  .inviernos__flecha {
+    font-size: var(--tipo-xl);
+  }
+
+  .inviernos__pie {
+    grid-column: 1 / -1;
+    text-align: center;
+    font-size: var(--tipo-2xs);
+    color: var(--color-tinta-suave);
+  }
+</style>

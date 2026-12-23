@@ -468,8 +468,10 @@ import pytest
 
 from pipelines._common.invariantes import reportar
 
-config = importlib.import_module("pipelines.${slug}.config")
-validar = importlib.import_module("pipelines.${slug}.20_validar")
+# El slug va aparte: con un slug largo, la línea pasaba de 100 caracteres.
+SLUG = "${slug}"
+config = importlib.import_module(f"pipelines.{SLUG}.config")
+validar = importlib.import_module(f"pipelines.{SLUG}.20_validar")
 
 pytestmark = pytest.mark.skipif(
     not (config.INTERMEDIO / "sellos.json").exists(),
@@ -478,7 +480,7 @@ pytestmark = pytest.mark.skipif(
 
 
 def test_lo_extraido_cuadra() -> None:
-    reportar(validar.problemas(), "${slug}")
+    reportar(validar.problemas(), SLUG)
 `;
 
 const justfile = `# Pipeline de la digestión \`${slug}\`.
@@ -548,7 +550,7 @@ const checklist = `# Checklist — ${titulo}
 - [ ] Con movimiento reducido, las etapas se leen apiladas y los sellos
       aparecen sobre la etiqueta, y tachados en su columna Original.
 - [ ] En el celular, cada visual aparece entre los párrafos de su paso, el texto usa todo el ancho y no hay scroll hacia los lados.
-- [ ] El tag del documento, bajo la pregunta, lleva a `/documentos/…/`. Si el PDF ya tiene otras digestiones, `fuente.titulo` es idéntico al de ellas.
+- [ ] El tag del documento, bajo la pregunta, lleva a \`/documentos/…/\`. Si el PDF ya tiene otras digestiones, \`fuente.titulo\` es idéntico al de ellas.
 - [ ] Hay al menos una limitación declarada.
 `;
 
