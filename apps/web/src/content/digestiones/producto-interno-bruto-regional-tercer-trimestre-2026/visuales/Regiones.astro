@@ -1,0 +1,47 @@
+---
+/**
+ * Barras de un grupo de regiones, con los datos de medicion.json (tasas de los
+ * gráficos 2, 3 y 4 del informe, pp. 5 y 6; aporte de cada sector leído de las
+ * barras del Gráfico 2).
+ */
+import medicion from '../medicion.json';
+import Barras, { type Fila } from './Barras.astro';
+
+type Region = (typeof medicion.graficos)['pib-por-region'][number];
+type Campo = 'pib' | 'consumoHogares' | 'exportacionesBienes';
+type Sector = 'mineria' | 'industria' | 'restoDeBienes' | 'comercio' | 'servicios';
+
+interface Props {
+  /** Códigos del informe (ANTOF, MAULE…), en el orden en que se muestran. */
+  codigos: string[];
+  campo?: Campo;
+  /** Sector cuyo aporte se pinta encima de cada barra. */
+  sector?: Sector;
+  parteRotulo?: string;
+  /** Un rótulo corto por región, en el mismo orden que `codigos`. */
+  notas?: string[];
+  titulo: string;
+  resumen: string;
+  fuente: string;
+  dominio: [number, number];
+}
+
+const { codigos, campo = 'pib', sector, parteRotulo, notas = [], titulo, resumen, fuente, dominio } =
+  Astro.props;
+const porCodigo = new Map<string, Region>(
+  medicion.graficos['pib-por-region'].map((r) => [r.codigo, r]),
+);
+
+const filas: Fila[] = codigos.map((c, i) => {
+  const r = porCodigo.get(c);
+  if (!r) throw new Error(`Regiones: no hay datos para la región ${c}`);
+  return {
+    etiqueta: r.region,
+    valor: r[campo],
+    parte: sector ? r[`aporte_${sector}`] : undefined,
+    nota: notas[i],
+  };
+});
+---
+
+<Barras {filas} {titulo} {resumen} {fuente} {dominio} {parteRotulo} />

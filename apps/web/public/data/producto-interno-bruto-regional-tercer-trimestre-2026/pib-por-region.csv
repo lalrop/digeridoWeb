@@ -1,0 +1,17 @@
+codigo,region,macrozona,pib,consumoHogares,exportacionesBienes,aporte_mineria,aporte_industria,aporte_restoDeBienes,aporte_comercio,aporte_servicios,sectorPrincipal
+AyP,Arica y Parinacota,norte,-7.3,2.9,-9.8,0.1,-4.8,-3,0.3,0.1,industria
+TPCA,Tarapacá,norte,-3.1,1.2,-10.5,-2.3,0,-0.8,0.1,-0.1,mineria
+ANTOF,Antofagasta,norte,-12,0.8,-6.9,-10.4,-0.1,-1.3,0,-0.2,mineria
+ATCMA,Atacama,norte,-10,1.5,-7.5,-11.3,0.2,0.7,0.1,0.2,mineria
+COQ,Coquimbo,centro,-4.2,-0.2,9.2,-4.4,0.1,-0.1,0.2,-0.1,mineria
+VALPO,Valparaíso,centro,-2.7,0.7,6.9,-1.1,-0.3,-1.5,0.1,0.2,restoDeBienes
+RM,Metropolitana,metropolitana,0.7,1.8,5.3,0,-0.1,-0.1,0.5,0.4,comercio
+LGBO,O'Higgins,centro-sur,2.2,-1,-6.8,-2.5,-0.4,5.7,-0.4,-0.1,restoDeBienes
+MAULE,Maule,centro-sur,7.6,-0.9,14.6,0,0.5,6.7,0.1,0.3,restoDeBienes
+NUBLE,Ñuble,centro-sur,1.6,1.5,30.2,0,-0.1,1.3,0.2,0.2,restoDeBienes
+BBIO,Biobío,centro-sur,5,-1.7,4.2,0,1.8,3.4,0.2,-0.3,restoDeBienes
+ARAUC,La Araucanía,sur,0.6,-2.6,-17,0,0,0.9,-0.4,0.1,restoDeBienes
+RIOS,Los Ríos,sur,2.9,-1.5,27.8,0,0.8,2,0,0.2,restoDeBienes
+LAGOS,Los Lagos,sur,1.8,1.8,3.6,0,0.5,0.6,0.3,0.5,restoDeBienes
+AYSEN,Aysén,austral,0,-0.7,-3,0.2,-0.5,-0.1,0.1,0.3,industria
+MAG,Magallanes,austral,0.1,0.1,41.9,0.3,0.8,-1.2,-0.1,0.1,restoDeBienes

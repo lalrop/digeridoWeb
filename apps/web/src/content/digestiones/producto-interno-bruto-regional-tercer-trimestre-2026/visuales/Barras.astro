@@ -1,0 +1,254 @@
+---
+/**
+ * Barras horizontales con un cero al medio: una fila por región (o por zona).
+ *
+ * Es HTML y no SVG para que los rótulos se lean del mismo tamaño en un
+ * teléfono que en un computador. Si una fila trae `parte`, se pinta encima de
+ * su barra lo que aportó un solo sector (la minería en el norte, el «resto de
+ * bienes» en el centro sur), con su rótulo en la leyenda: nunca solo por color.
+ *
+ * Las barras crecen desde el cero con el scroll (`--progreso`); sin
+ * movimiento, se ven completas.
+ */
+import { numero } from '@digerido/kit/utils';
+
+export interface Fila {
+  etiqueta: string;
+  valor: number;
+  /** Lo que aportó un solo sector a `valor`, en las mismas unidades. */
+  parte?: number | undefined;
+  /** Rótulo corto a la derecha del valor («cobre», «más agua»). */
+  nota?: string | undefined;
+}
+
+interface Props {
+  filas: Fila[];
+  titulo: string;
+  /** El hallazgo como frase, para lectores de pantalla. */
+  resumen: string;
+  fuente: string;
+  /** Rango del eje: [mínimo, máximo]. El cero tiene que quedar dentro. */
+  dominio: [number, number];
+  /** Qué es la parte pintada encima («lo que puso la minería»). */
+  parteRotulo?: string | undefined;
+  unidad?: '%' | 'puntos';
+  decimales?: number;
+}
+
+const {
+  filas,
+  titulo,
+  resumen,
+  fuente,
+  dominio: [min, max],
+  parteRotulo,
+  unidad = '%',
+  decimales = 1,
+} = Astro.props;
+
+const ancho = max - min;
+const pct = (v: number) => `${((v / ancho) * 100).toFixed(2)}%`;
+const cero = pct(-min);
+const tramo = (v: number) => ({
+  inicio: pct(Math.min(v, 0) - min),
+  largo: pct(Math.abs(v)),
+});
+const conSigno = (v: number) => (v > 0 ? '+' : v < 0 ? '−' : '') + numero(Math.abs(v), decimales);
+const conUnidad = (v: number) => (unidad === '%' ? `${conSigno(v)}%` : conSigno(v));
+---
+
+<div class="barras" role="img" aria-label={resumen}>
+  <p class="barras__titulo">{titulo}</p>
+  {
+    parteRotulo && (
+      <p class="barras__leyenda" aria-hidden="true">
+        <span class="barras__muestra" /> {parteRotulo}
+      </p>
+    )
+  }
+  <ol class="barras__filas" aria-hidden="true" style={`--cero:${cero}`}>
+    {
+      filas.map((f, i) => {
+        const b = tramo(f.valor);
+        const p = f.parte === undefined ? undefined : tramo(f.parte);
+        return (
+          <li class="barras__fila" style={`--i:${i}`}>
+            <span class="barras__etiqueta">{f.etiqueta}</span>
+            <span class="barras__pista">
+              <span
+                class:list={['barras__barra', f.valor < 0 ? 'baja' : 'sube']}
+                style={`left:${b.inicio};width:${b.largo}`}
+              />
+              {p && (
+                <span
+                  class:list={['barras__parte', (f.parte ?? 0) < 0 ? 'baja' : 'sube']}
+                  style={`left:${p.inicio};width:${p.largo}`}
+                />
+              )}
+            </span>
+            <span class="barras__valor">
+              {conUnidad(f.valor)}
+              {f.nota && <span class="barras__nota"> {f.nota}</span>}
+            </span>
+          </li>
+        );
+      })
+    }
+  </ol>
+  <p class="barras__fuente">{fuente}</p>
+</div>
+
+<style>
+  .barras {
+    width: 100%;
+    max-width: 40rem;
+    margin: 0;
+    display: grid;
+    gap: var(--espacio-xs);
+    text-align: start;
+  }
+
+  .barras__titulo {
+    font-family: var(--fuente-display);
+    font-size: var(--tipo-sm);
+    font-weight: var(--peso-semi);
+  }
+
+  .barras__leyenda,
+  .barras__fuente {
+    font-family: var(--fuente-utilidad);
+    font-size: var(--tipo-2xs);
+    color: var(--color-tinta-suave);
+  }
+
+  .barras__fuente {
+    font-size: var(--tipo-3xs);
+    color: var(--color-sello);
+  }
+
+  .barras__muestra {
+    display: inline-block;
+    inline-size: 0.9em;
+    block-size: 0.9em;
+    vertical-align: -0.1em;
+    background: var(--color-pulpa);
+  }
+
+  /* Las tres columnas (región, barra, valor) son de la lista entera, no de
+     cada fila: así el cero queda en el mismo lugar en todas. */
+  .barras__filas {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: minmax(5rem, max-content) minmax(0, 1fr) max-content;
+    column-gap: var(--espacio-xs);
+    row-gap: 0.35rem;
+  }
+
+  .barras__fila {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+    align-items: center;
+    font-family: var(--fuente-utilidad);
+    font-size: var(--tipo-2xs);
+  }
+
+  .barras__etiqueta {
+    text-align: end;
+    overflow-wrap: anywhere;
+  }
+
+  .barras__pista {
+    position: relative;
+    block-size: 1.1rem;
+  }
+
+  /* El cero. */
+  .barras__pista::before {
+    content: '';
+    position: absolute;
+    inset-block: -0.2rem;
+    left: var(--cero);
+    inline-size: 1px;
+    background: var(--color-tinta-suave);
+  }
+
+  .barras__barra,
+  .barras__parte {
+    position: absolute;
+    inset-block: 0;
+    scale: clamp(0, var(--progreso, 1) * 1.6 - var(--i) * 0.03, 1) 1;
+    transition: scale var(--duracion-lenta, 0.4s);
+  }
+
+  /* Cada barra crece desde el cero, hacia su lado. */
+  .barras__barra.sube,
+  .barras__parte.sube {
+    transform-origin: left;
+  }
+
+  .barras__barra.baja,
+  .barras__parte.baja {
+    transform-origin: right;
+  }
+
+  /* En Emplatar el progreso sigue al texto de abajo, no al gráfico: ahí las
+     barras están completas desde que aparecen. */
+  :global(.etapa--emplatar) .barras__barra,
+  :global(.etapa--emplatar) .barras__parte {
+    scale: 1;
+  }
+
+  .barras__barra.sube {
+    background: var(--color-tinta);
+  }
+
+  .barras__barra.baja {
+    background: var(--color-bilis);
+  }
+
+  .barras__parte {
+    inset-block: 0.3rem;
+    background: var(--color-pulpa);
+  }
+
+  .barras__valor {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  /* En pantallas angostas, la región y su cifra van en una línea y la barra
+     ocupa todo el ancho debajo: si no, quedaba una barra de tres centímetros. */
+  @media (width < 30rem) {
+    .barras__filas {
+      grid-template-columns: minmax(0, 1fr) max-content;
+      row-gap: var(--espacio-sm);
+    }
+
+    .barras__fila {
+      row-gap: 0.2rem;
+    }
+
+    .barras__etiqueta {
+      grid-column: 1;
+      grid-row: 1;
+      text-align: start;
+    }
+
+    .barras__valor {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    .barras__pista {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+  }
+
+  .barras__nota {
+    color: var(--color-tinta-suave);
+  }
+</style>

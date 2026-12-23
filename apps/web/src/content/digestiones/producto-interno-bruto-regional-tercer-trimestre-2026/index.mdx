@@ -1,0 +1,208 @@
+---
+# La pregunta de una persona, en palabras de la calle. Es el título.
+pregunta: '¿Cómo le fue a tu región entre julio y septiembre?'
+# La respuesta en UNA frase: el plato servido. Sin las dos, el build falla.
+respuesta: 'Al norte le fue mal por el cobre, y al centro sur y al sur les fue mejor gracias a la electricidad, el campo y la pesca.'
+fecha: 2026-12-23
+autores: ['digerido']
+temas: ['economia', 'territorio']
+fuente:
+  titulo: 'Producto Interno Bruto Regional, tercer trimestre 2026'
+  nombre: 'Producto Interno Bruto Regional'
+  sigla: 'PIBR'
+  organismo: 'Banco Central de Chile'
+  # Nota de prensa, en bcentral.cl: Estadísticas y Datos > PIB Regional.
+  url: 'https://www.bcentral.cl/documents/33528/8952033/PIB+Regional+Tercer+Trimestre+2026.pdf/4e40f00e-c713-5525-91d6-0f5e06488066?t=1797978016084'
+  fechaPublicacion: 2026-12-23
+  fechaDescarga: 2026-12-23
+  sha256: '2a3fc0323546487cd644b434f8b824f1af4409b8bdfcd16ff8548cbc9b3298c6'
+  paginas: 9
+  formato: 'pdf'
+  # La nota no tiene portada ni números impresos: la p. N es la p. N del PDF.
+  desfasePaginas: 0
+# La página que queda desenfocada detrás de La pregunta: el Gráfico 2.
+fondo:
+  pagina: 5
+analogias:
+  - termino: 'Incidencia'
+    explicacion: 'Cuánto de la subida o la bajada del país se debe a una zona o a un sector.'
+    cocina: 'Es como una olla común: si el vecino del norte trae menos papas, la olla rinde menos aunque el resto traiga lo mismo.'
+    seRompe: 'En la olla las porciones suman justo; acá no siempre, porque el Banco Central encadena los cálculos de un año con el siguiente.'
+  - termino: 'Generación hídrica'
+    explicacion: 'Electricidad que se produce con el agua de los ríos y los embalses.'
+    cocina: 'Es como la feria después de un buen invierno de lluvia: hay más de todo sin que nadie trabaje más.'
+    seRompe: 'La lluvia no se programa: el próximo año puede haber menos agua y esa ayuda se acaba.'
+  - termino: 'Igual período del año anterior'
+    explicacion: 'Cada cifra compara julio a septiembre de 2026 con julio a septiembre de 2025.'
+    cocina: 'Es como comparar el precio de las paltas de este invierno con el del invierno pasado, y no con el del verano.'
+    seRompe: 'El precio de las paltas lo ves en la feria; estas cifras son preliminares y el Banco Central las corrige después.'
+datasets:
+  - nombre: 'Producción, consumo y exportaciones por región'
+    archivo: 'producto-interno-bruto-regional-tercer-trimestre-2026/pib-por-region.csv'
+    descripcion: 'Tercer trimestre 2026 contra el mismo trimestre de 2025, en las 16 regiones (gráficos 2, 3 y 4, pp. 5 y 6). Las tasas están escritas en el informe; el aporte de cada sector se leyó de las barras del PDF.'
+  - nombre: 'Aporte de cada zona a la producción del país'
+    archivo: 'producto-interno-bruto-regional-tercer-trimestre-2026/pib-por-macrozona.csv'
+    descripcion: 'Puntos que sumó o restó cada zona al −1,1% del país (Gráfico 1, p. 1), leídos de las barras del PDF.'
+destacada: false
+# Publicada al fusionar el PR: la revisión del checklist es la de Luis.
+estado: 'publicada'
+limitaciones:
+  - 'Compara cada región con los mismos meses de 2025, no con abril a junio de 2026.'
+  - 'Las cifras son preliminares: el Banco Central las revisa en las notas siguientes, como hizo esta vez con los dos primeros trimestres (p. 7).'
+  - 'Cuánto aportó cada sector y cada zona se leyó de las barras del PDF, con un margen de unas pocas centésimas. Las tasas por región están escritas en el informe.'
+  - 'Mide lo que produce toda la región, no lo que gana cada persona ni cada comuna.'
+correcciones: []
+---
+
+import { Analogia, Cocinar, Emplatar, Pag, Paso, Pregunta } from '../../../components/plato';
+import Inviernos from './visuales/Inviernos.astro';
+import Regiones from './visuales/Regiones.astro';
+import Zonas from './visuales/Zonas.astro';
+
+<Pregunta>
+  En el Producto Interno Bruto Regional (PIBR), el Banco Central cuenta cada tres meses cuánto
+  produjo cada una de las 16 regiones <Pag n={[1, 9]} />. Esta vez mide julio a septiembre de 2026,
+  comparado con los mismos meses de 2025. El país produjo 1,1% menos <Pag n={1} />.
+</Pregunta>
+
+<Cocinar>
+  <Paso titulo="El norte se llevó la caída" termino="incidencia">
+    <Fragment slot="visual">
+      <Zonas />
+    </Fragment>
+
+    La caída del país viene casi toda del norte <Pag n={1} />. Sus cuatro regiones le restaron
+    cerca de 2 puntos a la producción, y Coquimbo y Valparaíso, otro poco <Pag n={1} />.
+
+    <Analogia indice={0} />
+
+    El centro sur devolvió casi 0,7 puntos, y la región Metropolitana, unos 0,3 <Pag n={1} />. Por
+    cada $1.000 que produjo el país en esos meses de 2025, este año produjo unos $989 <Pag n={1} />.
+  </Paso>
+
+  <Paso titulo="Norte: el cobre pesa" termino="minería del cobre">
+    <Fragment slot="visual">
+      <Regiones
+        codigos={['AyP', 'TPCA', 'ANTOF', 'ATCMA']}
+        sector="mineria"
+        parteRotulo="lo que restó la minería"
+        notas={['pesca', 'cobre', 'cobre', 'cobre']}
+        dominio={[-13, 1]}
+        titulo="Producción del norte, julio a septiembre"
+        resumen="Las cuatro regiones del norte produjeron menos. En Antofagasta y Atacama, casi toda la caída es de la minería; en Atacama la minería restó incluso más que la caída total, y otros sectores sumaron un poco."
+        fuente="Producto Interno Bruto Regional, tercer trimestre 2026. Gráfico 2 (p. 5)."
+      />
+    </Fragment>
+
+    Las cuatro regiones del norte produjeron menos <Pag n={2} />. Antofagasta cayó 12%, casi uno de
+    cada ocho pesos, y Atacama 10%, uno de cada diez <Pag n={2} />. En las dos, por la minería del
+    cobre <Pag n={2} />.
+
+    Tarapacá cayó 3% por el cobre y la construcción <Pag n={2} />. En Arica y Parinacota, que cayó
+    7%, bajaron la industria del pescado y la construcción <Pag n={2} />.
+
+    Aun así, en las cuatro la gente gastó más en su casa, sobre todo en comida, bebidas y ropa
+    <Pag n={[2, 5]} />.
+  </Paso>
+
+  <Paso titulo="Centro: Santiago casi igual" termino="exportaciones de bienes">
+    <Fragment slot="visual">
+      <Regiones
+        codigos={['COQ', 'VALPO', 'RM']}
+        notas={['cobre', 'electricidad', 'comercio']}
+        dominio={[-5, 2]}
+        titulo="Producción del centro, julio a septiembre"
+        resumen="Coquimbo y Valparaíso produjeron menos y la región Metropolitana creció 0,7%."
+        fuente="Producto Interno Bruto Regional, tercer trimestre 2026. Gráfico 2 (p. 5)."
+      />
+    </Fragment>
+
+    Coquimbo produjo 4% menos, por el cobre <Pag n={3} />. Valparaíso, casi 3% menos, por la
+    electricidad y el cobre <Pag n={3} />.
+
+    Pero las dos le vendieron más al extranjero: Coquimbo, cobre, y Valparaíso, fruta, minerales y alimentos
+    <Pag n={3} />.
+
+    La región Metropolitana creció un poco, 0,7%, por el comercio y la salud <Pag n={3} />. Y es la
+    que más explica que en el país la gente gastara más <Pag n={1} />.
+  </Paso>
+
+  <Paso titulo="Centro sur: el agua compensó" termino="generación hídrica">
+    <Fragment slot="visual">
+      <Regiones
+        codigos={['LGBO', 'MAULE', 'NUBLE', 'BBIO']}
+        sector="restoDeBienes"
+        parteRotulo="lo que sumaron la electricidad, el campo y la pesca"
+        notas={['agua', 'agua', 'campo', 'pesca']}
+        dominio={[-1, 8]}
+        titulo="Producción del centro sur, julio a septiembre"
+        resumen="Las cuatro regiones del centro sur crecieron, el Maule casi 8%, sobre todo por la electricidad, el campo y la pesca."
+        fuente="Producto Interno Bruto Regional, tercer trimestre 2026. Gráfico 2 (p. 5)."
+      />
+    </Fragment>
+
+    El centro sur fue la zona que compensó la caída del norte <Pag n={1} />. El Maule creció casi
+    8% y Biobío, 5% <Pag n={3} />.
+
+    En O'Higgins y en el Maule hubo más agua para producir electricidad <Pag n={3} />.
+
+    <Analogia indice={1} />
+
+    En Biobío ayudaron la electricidad y la pesca, y en Ñuble, el campo y los bosques <Pag n={3} />.
+    Pero en O'Higgins, el Maule y Biobío la gente gastó menos en su casa <Pag n={[3, 5]} />.
+  </Paso>
+
+  <Paso titulo="Sur y extremo sur: casi planos" termino="consumo de los hogares">
+    <Fragment slot="visual">
+      <Regiones
+        codigos={['ARAUC', 'RIOS', 'LAGOS', 'AYSEN', 'MAG']}
+        notas={['campo', 'electricidad', 'pesca', 'igual', 'igual']}
+        dominio={[-1, 4]}
+        titulo="Producción del sur, julio a septiembre"
+        resumen="Las regiones del sur crecieron poco o nada: Los Ríos 2,9%, Los Lagos 1,8%, la Araucanía 0,6%, Aysén 0% y Magallanes 0,1%."
+        fuente="Producto Interno Bruto Regional, tercer trimestre 2026. Gráfico 2 (p. 5)."
+      />
+    </Fragment>
+
+    Más al sur, las regiones crecieron poco o nada <Pag n={4} />. Los Ríos subió casi 3%, por la
+    electricidad y los alimentos, y Los Lagos casi 2%, con la pesca <Pag n={4} />.
+
+    La Araucanía creció apenas 0,6% <Pag n={4} />. Y fue la región donde la gente más recortó su
+    gasto: 2,6% menos <Pag n={[4, 5]} />.
+
+    Aysén quedó igual que hace un año y Magallanes subió solo 0,1% <Pag n={4} />.
+  </Paso>
+
+  <Paso titulo="Ojo al comparar" termino="igual período del año anterior">
+    <Fragment slot="visual">
+      <Inviernos />
+    </Fragment>
+
+    Cada cifra compara julio a septiembre de 2026 con los mismos meses de 2025 <Pag n={9} />.
+
+    <Analogia indice={2} />
+
+    Las cifras son preliminares. Esta vez, el Banco Central corrigió hacia arriba abril a junio en
+    las 16 regiones <Pag n={7} />.
+  </Paso>
+</Cocinar>
+
+<Emplatar>
+  <Fragment slot="visual">
+    <Regiones
+      codigos={['AyP', 'TPCA', 'ANTOF', 'ATCMA', 'COQ', 'VALPO', 'RM', 'LGBO', 'MAULE', 'NUBLE', 'BBIO', 'ARAUC', 'RIOS', 'LAGOS', 'AYSEN', 'MAG']}
+      notas={['pesca', 'cobre', 'cobre', 'cobre', 'cobre', 'electricidad', 'comercio', 'agua', 'agua', 'campo', 'pesca', 'campo', 'electricidad', 'pesca', '', '']}
+      dominio={[-13, 8]}
+      titulo="Busca tu región: producción de julio a septiembre"
+      resumen="De norte a sur: las cuatro regiones del norte, Coquimbo y Valparaíso produjeron menos; de O'Higgins a Los Lagos todas crecieron; Aysén y Magallanes quedaron casi iguales."
+      fuente="Producto Interno Bruto Regional, tercer trimestre 2026. Gráfico 2 (p. 5)."
+    />
+  </Fragment>
+
+  Busca tu región en la lista. Si vives en el norte, tu región produjo menos por el cobre, aunque en
+  las casas se gastó más <Pag n={[2, 5]} />.
+
+  Si vives entre O'Higgins y Los Lagos, a tu región le fue mejor, sobre todo por la electricidad, el
+  campo y la pesca <Pag n={[3, 4]} />. En la región Metropolitana creció un poco, y en Aysén y
+  Magallanes quedó casi igual <Pag n={[3, 4]} />.
+</Emplatar>

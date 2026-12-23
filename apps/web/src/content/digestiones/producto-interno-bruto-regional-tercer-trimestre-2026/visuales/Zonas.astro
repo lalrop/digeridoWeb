@@ -1,0 +1,37 @@
+---
+/**
+ * Paso 1 · La olla común: cuánto le sumó o le restó cada zona a la caída del
+ * país (Gráfico 1, p. 1, leído de las barras del PDF).
+ */
+import { numero } from '@digerido/kit/utils';
+
+import medicion from '../medicion.json';
+import Barras, { type Fila } from './Barras.astro';
+
+const NOMBRE: Record<string, string> = {
+  norte: 'Norte',
+  centro: 'Coquimbo y Valparaíso',
+  metropolitana: 'Metropolitana',
+  'centro-sur': 'Centro sur',
+  sur: 'Sur',
+  austral: 'Aysén y Magallanes',
+  extrarregional: 'Fuera de regiones',
+};
+
+const zonas = medicion.graficos['pib-por-macrozona'];
+const filas: Fila[] = zonas
+  .filter((z) => z.macrozona !== 'extrarregional')
+  .map((z) => ({ etiqueta: NOMBRE[z.macrozona] ?? z.macrozona, valor: z.incidencia }));
+const norte = zonas.find((z) => z.macrozona === 'norte')!.incidencia;
+const centroSur = zonas.find((z) => z.macrozona === 'centro-sur')!.incidencia;
+---
+
+<Barras
+  {filas}
+  unidad="puntos"
+  decimales={1}
+  dominio={[-2.2, 1]}
+  titulo="Cuánto movió cada zona la producción del país, en puntos"
+  resumen={`El norte le restó ${numero(Math.abs(norte), 1)} puntos a la producción del país y el centro sur le sumó ${numero(centroSur, 1)}: el país terminó en −1,1%.`}
+  fuente="Producto Interno Bruto Regional, tercer trimestre 2026. Gráfico 1 (p. 1), leído de las barras del PDF."
+/>
