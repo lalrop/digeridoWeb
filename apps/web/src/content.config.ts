@@ -79,7 +79,11 @@ const analogia = z.object({
   /** Primero la explicación literal, en una oración. La analogía nunca la reemplaza. */
   explicacion: z.string().min(1),
   /** Cocina chilena de todos los días: la feria, la once, el completo… */
-  cocina: z.string().min(1),
+  cocina: z
+    .string()
+    .min(1)
+    // Analogia.astro ya antepone «Es como»: escrito acá, se lee «Es como es como…».
+    .refine((c) => !/^\s*es como\b/i.test(c), 'cocina no empieza con «Es como»: lo pone Analogia.astro'),
   /** Si se rompe en un punto que importa, se dice en media oración. */
   seRompe: z.string().optional(),
 });
