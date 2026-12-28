@@ -1,0 +1,27 @@
+---
+/** Emplatar · Lo que bajó y lo que subió en noviembre (pp. 1 a 3). */
+import medicion from '../medicion.json';
+import Barras, { type Fila } from './Barras.astro';
+
+const FILAS: [string, string, string][] = [
+  ['petroleo', 'Petróleo', 'minería'],
+  ['cobre', 'Cobre', 'minería'],
+  ['aguaPotable', 'Agua potable', 'luz, gas y agua'],
+  ['piensosAnimales', 'Alimento para animales', 'fábricas'],
+  ['papelCarton', 'Papel y cartón', 'fábricas'],
+  ['alimentoPeces', 'Alimento para peces', 'fábricas'],
+];
+const filas: Fila[] = FILAS.map(([id, etiqueta, nota]) => ({
+  etiqueta,
+  nota,
+  valor: medicion.graficos.productos.find((p) => p.producto === id)!.variacion,
+}));
+---
+
+<Barras
+  {filas}
+  dominio={[-25, 8]}
+  titulo="Cuánto cambió cada precio en noviembre"
+  resumen="Bajaron el petróleo, 23,7%, y el cobre, 7,8%, aunque el cobre pesó mucho más en la baja del total. Subieron el agua potable 3,4%, el alimento para animales 4,2%, el papel y el cartón 4,4% y el alimento para peces 6,6%."
+  fuente="Índice de Precios de Productor de Industrias, noviembre 2026 (pp. 1 a 3). La barra es cuánto cambió el precio, no cuánto pesó en el total: el cobre restó más que el petróleo (p. 1). Son precios de venta de las empresas, no del supermercado."
+/>

@@ -1,0 +1,7 @@
+producto,pagina,variacion,incidencia,sobre
+cobre,1,-7.8,-4.506,industrias
+petroleo,1,-23.7,,industrias
+piensosAnimales,2,4.2,0.281,manufactura
+papelCarton,2,4.4,,manufactura
+alimentoPeces,2,6.6,0.244,manufactura
+aguaPotable,3,3.4,0.815,electricidadGasAgua

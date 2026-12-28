@@ -1,0 +1,27 @@
+---
+/** Paso 4 · Lo que suben los precios desde diciembre de 2025 (p. 1). */
+import medicion from '../medicion.json';
+import Barras, { type Fila } from './Barras.astro';
+
+const NOMBRE: Record<string, string> = {
+  industrias: 'Total',
+  mineria: 'Minería',
+  manufactura: 'Fábricas',
+  sinCobre: 'Total sin cobre',
+  electricidadGasAgua: 'Luz, gas y agua',
+};
+const filas: Fila[] = ['industrias', 'mineria', 'manufactura', 'sinCobre', 'electricidadGasAgua'].map(
+  (i) => ({
+    etiqueta: NOMBRE[i]!,
+    valor: medicion.graficos.indices.find((x) => x.indice === i)!.acumulada,
+  }),
+);
+---
+
+<Barras
+  {filas}
+  dominio={[0, 22]}
+  titulo="Cuánto suben los precios de las empresas en lo que va del año"
+  resumen="Desde diciembre de 2025, el total sube 15,3%: la minería 20,8%, las fábricas 11,3%, el total sin cobre 8,2% y la luz, el gas y el agua 0,5%."
+  fuente="Índice de Precios de Productor de Industrias, noviembre 2026 (p. 1). Variación acumulada: noviembre contra diciembre del año anterior."
+/>
