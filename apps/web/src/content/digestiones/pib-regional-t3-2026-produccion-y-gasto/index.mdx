@@ -1,0 +1,185 @@
+---
+# La pregunta de una persona, en palabras de la calle. Es el título.
+pregunta: '¿Por qué a tu región le puede ir bien y en las casas gastar menos?'
+# La respuesta en UNA frase: el plato servido. Sin las dos, el build falla.
+respuesta: 'Porque lo que una región produce y lo que gastan sus familias son cosas distintas, y esta vez en diez de las 16 regiones fueron en sentido contrario.'
+fecha: 2026-12-28
+autores: ['digerido']
+temas: ['economia', 'territorio']
+fuente:
+  titulo: 'Producto Interno Bruto Regional, tercer trimestre 2026'
+  nombre: 'Producto Interno Bruto Regional'
+  sigla: 'PIBR'
+  organismo: 'Banco Central de Chile'
+  # El mismo PDF que «¿Cómo le fue a tu región entre julio y septiembre?».
+  url: 'https://www.bcentral.cl/documents/33528/8952033/PIB+Regional+Tercer+Trimestre+2026.pdf/4e40f00e-c713-5525-91d6-0f5e06488066?t=1797978016084'
+  fechaPublicacion: 2026-12-23
+  fechaDescarga: 2026-12-23
+  sha256: '2a3fc0323546487cd644b434f8b824f1af4409b8bdfcd16ff8548cbc9b3298c6'
+  paginas: 9
+  formato: 'pdf'
+  # La nota no tiene portada ni números impresos: la p. N es la p. N del PDF.
+  desfasePaginas: 0
+# La página que queda desenfocada detrás de La pregunta: los gráficos de producción y de gasto.
+fondo:
+  pagina: 5
+analogias:
+  - termino: 'Producción y gasto de los hogares'
+    explicacion: 'La producción es todo lo que se hace en la región; el gasto, lo que compran los hogares que viven en ella.'
+    cocina: 'La cocina de un restaurante que despacha más platos que nunca, mientras la familia del cocinero come lo mismo de siempre.'
+    seRompe: 'En una región, parte de lo que se produce sí termina en sueldos que se gastan ahí.'
+  - termino: 'Hogares residentes'
+    explicacion: 'Se cuenta el gasto de quien vive en la región, no el de quien la visita.'
+    cocina: 'Anotar lo que come tu familia en la once, sin contar a las visitas.'
+    seRompe: 'El Banco Central cuenta también lo que gastan las familias de viaje fuera del país, algo que en la once no pasa.'
+datasets:
+  - nombre: 'Producción y gasto de los hogares por región'
+    archivo: 'pib-regional-t3-2026-produccion-y-gasto/produccion-y-gasto-por-region.csv'
+    descripcion: 'Tercer trimestre 2026 contra el mismo trimestre de 2025, en las 16 regiones (gráficos 2 y 3, p. 5).'
+  - nombre: 'Producción y gasto de los hogares del país'
+    archivo: 'pib-regional-t3-2026-produccion-y-gasto/produccion-y-gasto-pais.csv'
+    descripcion: 'Tercer trimestre 2026 contra el mismo trimestre de 2025 (p. 1).'
+destacada: false
+# Publicada al fusionar el PR: la revisión del checklist es la de Luis.
+estado: 'publicada'
+limitaciones:
+  - 'El informe no explica por qué la producción y el gasto de una región se separan; el artículo no le pone una causa.'
+  - 'No mide sueldos, empleo ni lo que gana cada familia.'
+  - 'Compara con julio a septiembre de 2025, y las cifras son preliminares.'
+  - 'Es el promedio de toda la región: cada casa puede ir por otro lado.'
+correcciones: []
+---
+
+import { Analogia, Cocinar, Emplatar, Pag, Paso, Pregunta } from '../../../components/plato';
+import Lista from './visuales/Lista.astro';
+import Pares from './visuales/Pares.astro';
+
+<Pregunta>
+  En el Producto Interno Bruto Regional (PIBR), el Banco Central mide dos cosas de tu región: cuánto
+  produce y cuánto gastan sus hogares <Pag n={1} />. Uno esperaría que fueran de la mano. Entre julio
+  y septiembre de 2026, en la mayoría de las regiones no pasó <Pag n={5} />.
+</Pregunta>
+
+<Cocinar>
+  <Paso titulo="Dos medidas distintas" termino="consumo de los hogares">
+    <Fragment slot="visual">
+      <Pares
+        pais
+        dominio={[-1.5, 1]}
+        titulo="Producción y gasto de los hogares del país, julio a septiembre"
+        resumen="En el país, la producción bajó 1,1% y el gasto de los hogares subió 0,7%."
+      />
+    </Fragment>
+
+    La producción cuenta lo que hacen las minas, las fábricas, las centrales eléctricas, el campo, el
+    comercio y los servicios <Pag n={[5, 9]} />. El gasto cuenta lo que compran los hogares que viven
+    en la región <Pag n={9} />.
+
+    <Analogia indice={0} />
+
+    Ya en el país fueron para lados distintos: la producción bajó 1,1% y el gasto de los hogares
+    subió 0,7% <Pag n={1} />.
+
+    <Analogia indice={1} />
+  </Paso>
+
+  <Paso titulo="Producen más, gastan menos" termino="actividad">
+    <Fragment slot="visual">
+      <Pares
+        codigos={['LGBO', 'MAULE', 'BBIO', 'ARAUC', 'RIOS']}
+        dominio={[-3, 8]}
+        titulo="Cinco regiones que produjeron más y gastaron menos"
+        resumen="O'Higgins, el Maule, Biobío, la Araucanía y Los Ríos produjeron más que hace un año, y sus hogares gastaron menos."
+      />
+    </Fragment>
+
+    Pasó en cinco regiones: O'Higgins, el Maule, Biobío, la Araucanía y Los Ríos <Pag n={5} />. El
+    Maule produjo casi 8% más, pero sus hogares gastaron casi 1% menos <Pag n={3} />.
+  </Paso>
+
+  <Paso titulo="Producen menos, gastan más" termino="contracción">
+    <Fragment slot="visual">
+      <Pares
+        codigos={['AyP', 'TPCA', 'ANTOF', 'ATCMA', 'VALPO']}
+        dominio={[-12.5, 3]}
+        titulo="Cinco regiones que produjeron menos y gastaron más"
+        resumen="Las cuatro regiones del norte y Valparaíso produjeron menos que hace un año, y sus hogares gastaron más."
+      />
+    </Fragment>
+
+    Pasó en las cuatro regiones del norte y en Valparaíso <Pag n={5} />. Antofagasta produjo 12%
+    menos, y sus hogares gastaron casi 1% más <Pag n={2} />.
+  </Paso>
+
+  <Paso titulo="Lo que mueve una no mueve la otra" termino="generación hídrica">
+    <Fragment slot="visual">
+      <Lista
+        titulo="Qué movió cada medida en el Maule y en Antofagasta"
+        resumen="En el Maule, la producción subió por la electricidad hecha con agua y el gasto bajó en alimentos, bebidas, combustibles y remedios. En Antofagasta, la producción bajó por el cobre y el gasto subió en alimentos, bebidas, ropa y remedios."
+        fuente="Producto Interno Bruto Regional, tercer trimestre 2026. Páginas 2 y 3. El informe no da montos por producto, solo qué subió y qué bajó."
+        grupos={[
+          { titulo: 'Maule · producción', items: [{ texto: 'electricidad hecha con agua', sentido: 'sube' }] },
+          {
+            titulo: 'Maule · gasto de los hogares',
+            items: [
+              { texto: 'alimentos y bebidas', sentido: 'baja' },
+              { texto: 'combustibles', sentido: 'baja' },
+              { texto: 'remedios', sentido: 'baja' },
+            ],
+          },
+          { titulo: 'Antofagasta · producción', items: [{ texto: 'minería del cobre', sentido: 'baja' }] },
+          {
+            titulo: 'Antofagasta · gasto de los hogares',
+            items: [
+              { texto: 'alimentos y bebidas', sentido: 'sube' },
+              { texto: 'ropa', sentido: 'sube' },
+              { texto: 'remedios', sentido: 'sube' },
+            ],
+          },
+        ]}
+      />
+    </Fragment>
+
+    En el Maule, la producción subió sobre todo por la electricidad hecha con agua <Pag n={3} />. El
+    gasto bajó en alimentos, bebidas, combustibles y remedios <Pag n={3} />.
+
+    En Antofagasta, la producción bajó por el cobre <Pag n={2} />. El gasto subió en alimentos,
+    bebidas, ropa y remedios <Pag n={2} />.
+
+    El informe no explica por qué las dos medidas se separan, y acá tampoco le inventamos una causa.
+  </Paso>
+
+  <Paso titulo="Donde sí fueron juntas" termino="consumo">
+    <Fragment slot="visual">
+      <Pares
+        codigos={['RM', 'NUBLE', 'LAGOS', 'MAG', 'COQ', 'AYSEN']}
+        dominio={[-4.5, 2]}
+        titulo="Regiones donde la producción y el gasto fueron juntos"
+        resumen="En la Metropolitana, Ñuble, Los Lagos y Magallanes subieron las dos; en Coquimbo bajaron las dos; Aysén produjo lo mismo y gastó un poco menos."
+      />
+    </Fragment>
+
+    En la Metropolitana, Ñuble, Los Lagos y Magallanes subieron las dos, aunque en Magallanes casi
+    nada <Pag n={5} />. En Coquimbo bajaron las dos <Pag n={5} />.
+
+    Aysén produjo lo mismo que hace un año y gastó un poco menos <Pag n={4} />.
+  </Paso>
+</Cocinar>
+
+<Emplatar>
+  <Fragment slot="visual">
+    <Pares
+      codigos={['AyP', 'TPCA', 'ANTOF', 'ATCMA', 'COQ', 'VALPO', 'RM', 'LGBO', 'MAULE', 'NUBLE', 'BBIO', 'ARAUC', 'RIOS', 'LAGOS', 'AYSEN', 'MAG']}
+      dominio={[-12.5, 8]}
+      titulo="Busca tu región: producción y gasto de julio a septiembre"
+      resumen="De norte a sur: en diez de las 16 regiones la producción y el gasto de los hogares fueron en sentido contrario."
+    />
+  </Fragment>
+
+  Si vives en Talca y escuchas que tu región creció casi 8%, no te extrañe no notarlo en la feria
+  <Pag n={3} />. Ese salto vino sobre todo de las centrales que generan con agua, y los hogares del
+  Maule gastaron menos <Pag n={3} />.
+
+  Cuando leas que una región «crece», pregúntate qué creció. Esta cifra no habla de sueldos ni de
+  empleo.
+</Emplatar>

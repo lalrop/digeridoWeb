@@ -1,0 +1,17 @@
+codigo,region,macrozona,t1,t2,t3
+AyP,Arica y Parinacota,norte,-1.3,-4.2,-7.3
+TPCA,Tarapacá,norte,6.4,-4.1,-3.1
+ANTOF,Antofagasta,norte,-5.2,-6.1,-12
+ATCMA,Atacama,norte,10.7,8.5,-10
+COQ,Coquimbo,centro,-0.7,1.5,-4.2
+VALPO,Valparaíso,centro,-0.4,1.9,-2.7
+RM,Metropolitana,metropolitana,1.2,1.7,0.7
+LGBO,O'Higgins,centro-sur,-6.8,-4.1,2.2
+MAULE,Maule,centro-sur,-2.6,1.3,7.6
+NUBLE,Ñuble,centro-sur,-2.8,1.6,1.6
+BBIO,Biobío,centro-sur,-5,-2.9,5
+ARAUC,La Araucanía,sur,-2.4,1.3,0.6
+RIOS,Los Ríos,sur,2.5,2.2,2.9
+LAGOS,Los Lagos,sur,1.4,1.6,1.8
+AYSEN,Aysén,austral,-4.4,-2.2,0
+MAG,Magallanes,austral,-1.7,-1.4,0.1

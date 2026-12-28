@@ -1,0 +1,17 @@
+---
+/** Paso 1 · Las 16 regiones de norte a sur, según si su gasto subió o bajó (Gráfico 3, p. 5). */
+import medicion from '../medicion.json';
+import Cuadros from './Cuadros.astro';
+
+const fichas = medicion.graficos['produccion-y-gasto-por-region'].map((r) => ({
+  etiqueta: r.region,
+  valor: r.consumoHogares,
+}));
+---
+
+<Cuadros
+  {fichas}
+  titulo="Dónde los hogares gastaron más y dónde menos, de norte a sur"
+  resumen="El gasto de los hogares subió en nueve regiones y bajó en siete: subió en todo el norte, Valparaíso, la Metropolitana, Ñuble, Los Lagos y Magallanes."
+  fuente="Producto Interno Bruto Regional, tercer trimestre 2026. Gráfico 3 (p. 5). Contra julio a septiembre de 2025."
+/>

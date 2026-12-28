@@ -1,0 +1,31 @@
+---
+/** Gasto de los hogares de un grupo de regiones (Gráfico 3, p. 5). */
+import medicion from '../medicion.json';
+import Barras, { type Fila } from './Barras.astro';
+
+interface Props {
+  /** Códigos del informe (ANTOF, MAULE…), en el orden en que se muestran. */
+  codigos: string[];
+  titulo: string;
+  resumen: string;
+  dominio: [number, number];
+}
+
+const { codigos, titulo, resumen, dominio } = Astro.props;
+const porCodigo = new Map(
+  medicion.graficos['produccion-y-gasto-por-region'].map((r) => [r.codigo, r]),
+);
+const filas: Fila[] = codigos.map((c) => {
+  const r = porCodigo.get(c);
+  if (!r) throw new Error(`Gasto: no hay datos para la región ${c}`);
+  return { etiqueta: r.region, valor: r.consumoHogares };
+});
+---
+
+<Barras
+  {filas}
+  {titulo}
+  {resumen}
+  {dominio}
+  fuente="Producto Interno Bruto Regional, tercer trimestre 2026. Gráfico 3 (p. 5). Contra julio a septiembre de 2025."
+/>

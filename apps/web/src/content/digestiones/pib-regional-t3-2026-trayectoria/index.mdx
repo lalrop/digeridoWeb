@@ -1,0 +1,153 @@
+---
+# La pregunta de una persona, en palabras de la calle. Es el título.
+pregunta: '¿Tu región viene mejorando o empeorando durante 2026?'
+# La respuesta en UNA frase: el plato servido. Sin las dos, el build falla.
+respuesta: 'Depende de dónde vives: del centro sur al extremo sur casi todas repuntaron durante el año, mientras el norte se fue hundiendo.'
+fecha: 2026-12-28
+autores: ['digerido']
+temas: ['economia', 'territorio']
+fuente:
+  titulo: 'Producto Interno Bruto Regional, tercer trimestre 2026'
+  nombre: 'Producto Interno Bruto Regional'
+  sigla: 'PIBR'
+  organismo: 'Banco Central de Chile'
+  # El mismo PDF que «¿Cómo le fue a tu región entre julio y septiembre?».
+  url: 'https://www.bcentral.cl/documents/33528/8952033/PIB+Regional+Tercer+Trimestre+2026.pdf/4e40f00e-c713-5525-91d6-0f5e06488066?t=1797978016084'
+  fechaPublicacion: 2026-12-23
+  fechaDescarga: 2026-12-23
+  sha256: '2a3fc0323546487cd644b434f8b824f1af4409b8bdfcd16ff8548cbc9b3298c6'
+  paginas: 9
+  formato: 'pdf'
+  # La nota no tiene portada ni números impresos: la p. N es la p. N del PDF.
+  desfasePaginas: 0
+# La página que queda desenfocada detrás de La pregunta: la Tabla 1 con las revisiones.
+fondo:
+  pagina: 7
+analogias:
+  - termino: 'Igual período del año anterior'
+    explicacion: 'Cada trimestre de 2026 se mide contra los mismos meses de 2025, no contra el trimestre anterior.'
+    cocina: 'Comparar las ventas de empanadas de este septiembre con las del septiembre pasado, y no con las de agosto.'
+    seRompe: 'Las empanadas se cuentan el mismo día; estas cifras son preliminares y después se corrigen.'
+  - termino: 'Pasar de caer a crecer'
+    explicacion: 'Que una región ahora crezca no quiere decir que haya recuperado todo lo que perdió.'
+    cocina: 'La olla que dejó de perder caldo: ahora sube, pero hay que ver cuánto se había ido.'
+    seRompe: 'En la olla ves el nivel; acá solo tienes el cambio respecto del año anterior.'
+datasets:
+  - nombre: 'Producción de cada región en los tres primeros trimestres de 2026'
+    archivo: 'pib-regional-t3-2026-trayectoria/pib-trimestral-2026.csv'
+    descripcion: 'Variación contra el mismo trimestre de 2025, en las 16 regiones. Primer y segundo trimestre: versión revisada de diciembre (Tabla 1, p. 7); tercero: Gráfico 2 (p. 5).'
+destacada: false
+# Publicada al fusionar el PR: la revisión del checklist es la de Luis.
+estado: 'publicada'
+limitaciones:
+  - 'Cada trimestre se compara con los mismos meses de 2025, no con el trimestre anterior: no dice si una región creció desde junio.'
+  - 'Las cifras son preliminares: las de enero a junio ya se corrigieron una vez (p. 7) y las de julio a septiembre se pueden corregir.'
+  - 'Cuenta lo que ya pasó: el informe no trae pronósticos.'
+  - 'Mide lo que produce toda la región, no lo que gana cada persona ni cada comuna.'
+correcciones: []
+---
+
+import { Analogia, Cocinar, Emplatar, Pag, Paso, Pregunta } from '../../../components/plato';
+import Calendarios from './visuales/Calendarios.astro';
+import Caminos from './visuales/Caminos.astro';
+
+<Pregunta>
+  En el Producto Interno Bruto Regional (PIBR), el Banco Central cuenta cada tres meses cuánto
+  produjo cada región <Pag n={[1, 9]} />. Esta edición trae los tres primeros trimestres de 2026
+  <Pag n={[5, 7]} />. Así puedes ver el camino de tu región, y no solo la última foto.
+</Pregunta>
+
+<Cocinar>
+  <Paso titulo="Cada cifra mira un año atrás" termino="igual período del año anterior">
+    <Fragment slot="visual">
+      <Calendarios />
+    </Fragment>
+
+    Cada trimestre se compara con los mismos meses de 2025 <Pag n={9} />. Si la cifra pasa de −5% a
+    +5%, la región pasó de producir menos que hace un año a producir más.
+
+    <Analogia indice={0} />
+
+    Las cifras de enero a junio son las que el Banco Central corrigió en diciembre <Pag n={7} />.
+  </Paso>
+
+  <Paso titulo="Las que salieron del hoyo" termino="variación">
+    <Fragment slot="visual">
+      <Caminos
+        codigos={['LGBO', 'MAULE', 'NUBLE', 'BBIO', 'ARAUC']}
+        dominio={[-8, 8]}
+        titulo="Producción del centro sur y la Araucanía en 2026"
+        resumen="O'Higgins, el Maule y Biobío pasaron de producir menos que en 2025 a producir más; Ñuble y la Araucanía cruzaron entre abril y junio."
+      />
+    </Fragment>
+
+    Biobío partió el año 5% abajo y ahora está 5% arriba <Pag n={[5, 7]} />. El Maule pasó de casi
+    3% abajo a casi 8% arriba <Pag n={[5, 7]} />.
+
+    O'Higgins también dio la vuelta: de casi 7% abajo a 2% arriba <Pag n={[5, 7]} />. Ñuble y la
+    Araucanía cruzaron antes, entre abril y junio <Pag n={7} />.
+
+    <Analogia indice={1} />
+  </Paso>
+
+  <Paso titulo="Las que frenaron de golpe" termino="contracción">
+    <Fragment slot="visual">
+      <Caminos
+        codigos={['ATCMA', 'TPCA']}
+        dominio={[-11, 11]}
+        titulo="Producción de Atacama y Tarapacá en 2026"
+        resumen="Atacama creció 10,7% y 8,5% en la primera mitad del año y cayó 10% entre julio y septiembre; Tarapacá creció 6,4% y después cayó dos trimestres."
+      />
+    </Fragment>
+
+    Atacama es el giro más brusco. Crecía casi 11% a comienzos de año y ahora cae 10%
+    <Pag n={[5, 7]} />.
+
+    Tarapacá también partió bien, con 6% de alza, y lleva dos trimestres en baja <Pag n={[5, 7]} />.
+  </Paso>
+
+  <Paso titulo="Las que caen cada vez más" termino="retroceso">
+    <Fragment slot="visual">
+      <Caminos
+        codigos={['AyP', 'ANTOF']}
+        dominio={[-12.5, 1]}
+        titulo="Producción de Arica y Parinacota y de Antofagasta en 2026"
+        resumen="Las dos cayeron en los tres trimestres, y cada vez más: Antofagasta 5,2%, 6,1% y 12%; Arica y Parinacota 1,3%, 4,2% y 7,3%."
+      />
+    </Fragment>
+
+    Antofagasta cayó 5%, luego 6% y ahora 12% <Pag n={[5, 7]} />. Arica y Parinacota cayó 1%, luego
+    4% y ahora 7% <Pag n={[5, 7]} />.
+  </Paso>
+
+  <Paso titulo="Las que no han bajado" termino="crecimiento">
+    <Fragment slot="visual">
+      <Caminos
+        codigos={['RM', 'RIOS', 'LAGOS']}
+        dominio={[-1, 3.5]}
+        titulo="Producción de la Metropolitana, Los Ríos y Los Lagos en 2026"
+        resumen="Las tres crecieron en los tres trimestres, entre 0,7% y 2,9%."
+      />
+    </Fragment>
+
+    Solo tres regiones crecieron en los tres trimestres: la Metropolitana, Los Ríos y Los Lagos
+    <Pag n={[5, 7]} />. Subieron poco, menos de 3%, pero parejo <Pag n={[5, 7]} />.
+  </Paso>
+</Cocinar>
+
+<Emplatar>
+  <Fragment slot="visual">
+    <Caminos
+      codigos={['AyP', 'TPCA', 'ANTOF', 'ATCMA', 'COQ', 'VALPO', 'RM', 'LGBO', 'MAULE', 'NUBLE', 'BBIO', 'ARAUC', 'RIOS', 'LAGOS', 'AYSEN', 'MAG']}
+      dominio={[-12.5, 11]}
+      titulo="Busca tu región: su producción en cada trimestre de 2026"
+      resumen="De norte a sur: el norte terminó cayendo más que al comienzo del año; del centro sur al extremo sur casi todas mejoraron; la Metropolitana, Los Ríos y Los Lagos crecieron siempre."
+    />
+  </Fragment>
+
+  Busca tu región en la lista. Si vives en Biobío, tu región empezó el año produciendo menos que en
+  2025 y hoy produce más <Pag n={[5, 7]} />. Si vives en Antofagasta, pasó lo contrario: la caída se
+  hizo más grande <Pag n={[5, 7]} />.
+
+  Eso no te dice qué viene después. El informe cuenta lo que ya pasó, no trae pronósticos.
+</Emplatar>

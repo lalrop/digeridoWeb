@@ -1,0 +1,34 @@
+---
+/**
+ * El camino de un grupo de regiones en 2026: primer y segundo trimestre de la
+ * Tabla 1 (versión revisada, p. 7) y tercero del Gráfico 2 (p. 5). Cada cifra
+ * compara con los mismos meses de 2025.
+ */
+import medicion from '../medicion.json';
+import Columnas, { type Fila } from './Columnas.astro';
+
+interface Props {
+  /** Códigos del informe (ANTOF, MAULE…), en el orden en que se muestran. */
+  codigos: string[];
+  titulo: string;
+  resumen: string;
+  dominio: [number, number];
+}
+
+const { codigos, titulo, resumen, dominio } = Astro.props;
+const porCodigo = new Map(medicion.graficos['pib-trimestral-2026'].map((r) => [r.codigo, r]));
+const filas: Fila[] = codigos.map((c) => {
+  const r = porCodigo.get(c);
+  if (!r) throw new Error(`Caminos: no hay datos para la región ${c}`);
+  return { etiqueta: r.region, valores: [r.t1, r.t2, r.t3] };
+});
+---
+
+<Columnas
+  {filas}
+  columnas={['ene–mar', 'abr–jun', 'jul–sep']}
+  {titulo}
+  {resumen}
+  {dominio}
+  fuente="Producto Interno Bruto Regional, tercer trimestre 2026. Tabla 1, versión revisada (p. 7), y Gráfico 2 (p. 5). Cada trimestre contra los mismos meses de 2025."
+/>
