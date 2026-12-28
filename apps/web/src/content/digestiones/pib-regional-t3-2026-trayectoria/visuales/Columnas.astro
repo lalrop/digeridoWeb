@@ -1,0 +1,212 @@
+---
+/**
+ * Varias cifras por fila, cada una con su barrita desde el cero: el camino de
+ * una región en tres trimestres, o su producción al lado del gasto de sus
+ * hogares.
+ *
+ * Es HTML y no SVG para que se lea del mismo tamaño en un teléfono. Cada
+ * cifra va escrita: el color dice si sube o baja, pero nunca solo el color.
+ * Las barritas crecen con el scroll (`--progreso`); sin movimiento, se ven
+ * completas.
+ */
+import { numero } from '@digerido/kit/utils';
+
+export interface Fila {
+  etiqueta: string;
+  /** Una cifra por columna, en el mismo orden que `columnas`. */
+  valores: number[];
+}
+
+interface Props {
+  filas: Fila[];
+  /** El nombre de cada columna («ene–mar», «Producción»…). */
+  columnas: string[];
+  titulo: string;
+  /** El hallazgo como frase, para lectores de pantalla. */
+  resumen: string;
+  fuente: string;
+  /** Rango de cada barrita: [mínimo, máximo]. El cero tiene que quedar dentro. */
+  dominio: [number, number];
+  decimales?: number;
+}
+
+const { filas, columnas, titulo, resumen, fuente, dominio: [min, max], decimales = 1 } = Astro.props;
+
+for (const f of filas) {
+  if (f.valores.length !== columnas.length) {
+    throw new Error(`Columnas: «${f.etiqueta}» trae ${f.valores.length} cifras y hay ${columnas.length} columnas`);
+  }
+}
+
+const ancho = max - min;
+const pct = (v: number) => `${((v / ancho) * 100).toFixed(2)}%`;
+const cero = pct(-min);
+const tramo = (v: number) => ({ inicio: pct(Math.min(v, 0) - min), largo: pct(Math.abs(v)) });
+const conSigno = (v: number) =>
+  (v > 0 ? '+' : v < 0 ? '−' : '') + numero(Math.abs(v), decimales) + '%';
+---
+
+<div class="columnas" role="img" aria-label={resumen} style={`--n:${columnas.length};--cero:${cero}`}>
+  <p class="columnas__titulo">{titulo}</p>
+  <ol class="columnas__filas" aria-hidden="true">
+    <li class="columnas__fila columnas__fila--cabeza">
+      <span class="columnas__etiqueta" />
+      {columnas.map((c) => <span class="columnas__nombre">{c}</span>)}
+    </li>
+    {
+      filas.map((f, i) => (
+        <li class="columnas__fila" style={`--i:${i}`}>
+          <span class="columnas__etiqueta">{f.etiqueta}</span>
+          {f.valores.map((v, j) => {
+            const b = tramo(v);
+            return (
+              <span class="columnas__celda">
+                <span class="columnas__valor">
+                  <span class="columnas__nombre-celda">{columnas[j]}</span>
+                  {conSigno(v)}
+                </span>
+                <span class="columnas__pista">
+                  <span
+                    class:list={['columnas__barra', v < 0 ? 'baja' : 'sube']}
+                    style={`left:${b.inicio};width:${b.largo};--j:${j}`}
+                  />
+                </span>
+              </span>
+            );
+          })}
+        </li>
+      ))
+    }
+  </ol>
+  <p class="columnas__fuente">{fuente}</p>
+</div>
+
+<style>
+  .columnas {
+    width: 100%;
+    max-width: 40rem;
+    display: grid;
+    gap: var(--espacio-xs);
+    text-align: start;
+  }
+
+  .columnas__titulo {
+    font-family: var(--fuente-display);
+    font-size: var(--tipo-sm);
+    font-weight: var(--peso-semi);
+  }
+
+  .columnas__fuente {
+    font-family: var(--fuente-utilidad);
+    font-size: var(--tipo-3xs);
+    color: var(--color-sello);
+  }
+
+  /* Las columnas son de la lista entera, no de cada fila: así el cero queda
+     en el mismo lugar en todas. */
+  .columnas__filas {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: minmax(5rem, max-content) repeat(var(--n), minmax(0, 1fr));
+    column-gap: var(--espacio-sm);
+    row-gap: 0.45rem;
+    font-family: var(--fuente-utilidad);
+    font-size: var(--tipo-2xs);
+  }
+
+  .columnas__fila {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+    align-items: end;
+  }
+
+  .columnas__nombre {
+    color: var(--color-tinta-suave);
+  }
+
+  .columnas__nombre-celda {
+    display: none;
+  }
+
+  .columnas__etiqueta {
+    overflow-wrap: anywhere;
+    align-self: center;
+  }
+
+  .columnas__celda {
+    display: grid;
+    gap: 0.15rem;
+  }
+
+  .columnas__valor {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .columnas__pista {
+    position: relative;
+    block-size: 0.8rem;
+  }
+
+  /* El cero. */
+  .columnas__pista::before {
+    content: '';
+    position: absolute;
+    inset-block: -0.15rem;
+    left: var(--cero);
+    inline-size: 1px;
+    background: var(--color-tinta-suave);
+  }
+
+  .columnas__barra {
+    position: absolute;
+    inset-block: 0;
+    scale: clamp(0, var(--progreso, 1) * 1.6 - var(--i, 0) * 0.03 - var(--j) * 0.05, 1) 1;
+    transition: scale var(--duracion-lenta, 0.4s);
+  }
+
+  .columnas__barra.sube {
+    transform-origin: left;
+    background: var(--color-tinta);
+  }
+
+  .columnas__barra.baja {
+    transform-origin: right;
+    background: var(--color-bilis);
+  }
+
+  /* En Emplatar el progreso sigue al texto, no al gráfico: ahí las barritas
+     están completas desde que aparecen. */
+  :global(.etapa--emplatar) .columnas__barra {
+    scale: 1;
+  }
+
+  /* En pantallas angostas, el nombre va arriba y sus cifras debajo, una al
+     lado de la otra; la cabecera se esconde y cada cifra dice su columna. */
+  @media (width < 30rem) {
+    .columnas__filas {
+      grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+      row-gap: var(--espacio-sm);
+    }
+
+    .columnas__fila--cabeza {
+      display: none;
+    }
+
+    .columnas__etiqueta {
+      grid-column: 1 / -1;
+    }
+
+    .columnas__nombre-celda {
+      display: block;
+      color: var(--color-tinta-suave);
+    }
+
+    .columnas__valor {
+      white-space: normal;
+    }
+  }
+</style>

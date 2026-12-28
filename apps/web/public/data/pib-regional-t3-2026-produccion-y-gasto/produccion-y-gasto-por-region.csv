@@ -1,0 +1,17 @@
+codigo,region,macrozona,pib,consumoHogares
+AyP,Arica y Parinacota,norte,-7.3,2.9
+TPCA,Tarapacá,norte,-3.1,1.2
+ANTOF,Antofagasta,norte,-12,0.8
+ATCMA,Atacama,norte,-10,1.5
+COQ,Coquimbo,centro,-4.2,-0.2
+VALPO,Valparaíso,centro,-2.7,0.7
+RM,Metropolitana,metropolitana,0.7,1.8
+LGBO,O'Higgins,centro-sur,2.2,-1
+MAULE,Maule,centro-sur,7.6,-0.9
+NUBLE,Ñuble,centro-sur,1.6,1.5
+BBIO,Biobío,centro-sur,5,-1.7
+ARAUC,La Araucanía,sur,0.6,-2.6
+RIOS,Los Ríos,sur,2.9,-1.5
+LAGOS,Los Lagos,sur,1.8,1.8
+AYSEN,Aysén,austral,0,-0.7
+MAG,Magallanes,austral,0.1,0.1

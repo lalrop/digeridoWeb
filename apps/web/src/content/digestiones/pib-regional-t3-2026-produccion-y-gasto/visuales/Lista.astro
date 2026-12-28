@@ -1,0 +1,124 @@
+---
+/**
+ * Qué subió y qué bajó, en palabras, agrupado. El informe no trae montos por
+ * producto, solo el sentido: este visual no inventa tamaños.
+ *
+ * Cada cosa lleva su flecha y la palabra «más» o «menos»: nunca solo el color.
+ */
+export interface Item {
+  texto: string;
+  sentido: 'sube' | 'baja';
+}
+
+export interface Grupo {
+  titulo: string;
+  items: Item[];
+}
+
+interface Props {
+  grupos: Grupo[];
+  titulo: string;
+  /** El hallazgo como frase, para lectores de pantalla. */
+  resumen: string;
+  fuente: string;
+}
+
+const { grupos, titulo, resumen, fuente } = Astro.props;
+const SIGNO = { sube: '▲ más', baja: '▼ menos' } as const;
+---
+
+<div class="lista" role="img" aria-label={resumen}>
+  <p class="lista__titulo">{titulo}</p>
+  <div class="lista__grupos" aria-hidden="true">
+    {
+      grupos.map((g, i) => (
+        <section class="lista__grupo" style={`--i:${i}`}>
+          <p class="lista__grupo-titulo">{g.titulo}</p>
+          <ul>
+            {g.items.map((it) => (
+              <li class={it.sentido}>
+                <span class="lista__signo">{SIGNO[it.sentido]}</span> {it.texto}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </div>
+  <p class="lista__fuente">{fuente}</p>
+</div>
+
+<style>
+  .lista {
+    width: 100%;
+    max-width: 40rem;
+    display: grid;
+    gap: var(--espacio-xs);
+    text-align: start;
+  }
+
+  .lista__titulo {
+    font-family: var(--fuente-display);
+    font-size: var(--tipo-sm);
+    font-weight: var(--peso-semi);
+  }
+
+  .lista__grupos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    gap: var(--espacio-sm);
+  }
+
+  .lista__grupo {
+    border: 1px solid var(--color-tinta-suave);
+    padding: var(--espacio-sm);
+    display: grid;
+    align-content: start;
+    gap: var(--espacio-xs);
+    opacity: clamp(0.15, var(--progreso, 1) * 2 - var(--i) * 0.25, 1);
+    transition: opacity var(--duracion-lenta, 0.4s);
+  }
+
+  :global(.etapa--emplatar) .lista__grupo {
+    opacity: 1;
+  }
+
+  .lista__grupo-titulo {
+    font-family: var(--fuente-utilidad);
+    font-size: var(--tipo-2xs);
+    color: var(--color-tinta-suave);
+  }
+
+  .lista ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.3rem;
+    font-family: var(--fuente-utilidad);
+    font-size: var(--tipo-2xs);
+  }
+
+  .lista__signo {
+    display: inline-block;
+    min-inline-size: 5.5em;
+    padding-inline: 0.3em;
+    font-size: var(--tipo-3xs);
+  }
+
+  .sube .lista__signo {
+    background: var(--color-tinta);
+    color: var(--color-papel-alto);
+  }
+
+  .baja .lista__signo {
+    background: var(--color-bilis);
+    color: var(--color-tinta);
+  }
+
+  .lista__fuente {
+    font-family: var(--fuente-utilidad);
+    font-size: var(--tipo-3xs);
+    color: var(--color-sello);
+  }
+</style>

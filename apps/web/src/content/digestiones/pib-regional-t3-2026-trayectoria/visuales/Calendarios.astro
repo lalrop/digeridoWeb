@@ -1,0 +1,65 @@
+---
+/**
+ * Paso 1 · Cada trimestre de 2026 se compara con los mismos meses de 2025
+ * (nota 2, p. 9), no con el trimestre anterior.
+ */
+const trimestres = ['ene–mar', 'abr–jun', 'jul–sep'];
+---
+
+<div
+  class="calendarios"
+  role="img"
+  aria-label="Enero a marzo de 2026 contra enero a marzo de 2025, abril a junio contra abril a junio, julio a septiembre contra julio a septiembre: cada cifra mira los mismos meses un año atrás."
+>
+  <p class="calendarios__anio">2025</p>
+  <p class="calendarios__anio calendarios__anio--ahora">2026</p>
+  {
+    trimestres.map((t, i) => (
+      <>
+        <p class="calendarios__tramo" style={`--i:${i}`}>{t}</p>
+        <p class="calendarios__tramo calendarios__tramo--ahora" style={`--i:${i}`}>
+          <span aria-hidden="true">← </span>
+          {t}
+        </p>
+      </>
+    ))
+  }
+  <p class="calendarios__pie">Cada trimestre mira los mismos meses, un año atrás</p>
+</div>
+
+<style>
+  .calendarios {
+    width: 100%;
+    max-width: 28rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--espacio-xs) var(--espacio-md);
+    font-family: var(--fuente-utilidad);
+    text-align: center;
+  }
+
+  .calendarios__anio {
+    font-family: var(--fuente-display);
+    font-size: var(--tipo-xl);
+    font-weight: 700;
+  }
+
+  .calendarios__tramo {
+    border: 2px solid var(--color-tinta);
+    padding: var(--espacio-xs);
+    font-size: var(--tipo-2xs);
+  }
+
+  .calendarios__tramo--ahora {
+    background: var(--color-tinta);
+    color: var(--color-papel);
+    opacity: clamp(0.2, var(--progreso, 1) * 2.4 - var(--i) * 0.3, 1);
+    transition: opacity var(--duracion-lenta, 0.4s);
+  }
+
+  .calendarios__pie {
+    grid-column: 1 / -1;
+    font-size: var(--tipo-2xs);
+    color: var(--color-tinta-suave);
+  }
+</style>

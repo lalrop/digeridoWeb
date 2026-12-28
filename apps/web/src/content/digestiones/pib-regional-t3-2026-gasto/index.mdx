@@ -1,0 +1,185 @@
+---
+# La pregunta de una persona, en palabras de la calle. Es el título.
+pregunta: '¿En qué está gastando más la gente y en qué se está apretando?'
+# La respuesta en UNA frase: el plato servido. Sin las dos, el build falla.
+respuesta: 'En el país se gasta un poco más en comida, ropa, salud y tecnología y menos en combustible, pero en siete regiones las familias se apretaron.'
+fecha: 2026-12-28
+autores: ['digerido']
+temas: ['economia', 'territorio']
+fuente:
+  titulo: 'Producto Interno Bruto Regional, tercer trimestre 2026'
+  nombre: 'Producto Interno Bruto Regional'
+  sigla: 'PIBR'
+  organismo: 'Banco Central de Chile'
+  # El mismo PDF que «¿Cómo le fue a tu región entre julio y septiembre?».
+  url: 'https://www.bcentral.cl/documents/33528/8952033/PIB+Regional+Tercer+Trimestre+2026.pdf/4e40f00e-c713-5525-91d6-0f5e06488066?t=1797978016084'
+  fechaPublicacion: 2026-12-23
+  fechaDescarga: 2026-12-23
+  sha256: '2a3fc0323546487cd644b434f8b824f1af4409b8bdfcd16ff8548cbc9b3298c6'
+  paginas: 9
+  formato: 'pdf'
+  # La nota no tiene portada ni números impresos: la p. N es la p. N del PDF.
+  desfasePaginas: 0
+# La página que queda desenfocada detrás de La pregunta: el gráfico del gasto de los hogares.
+fondo:
+  pagina: 5
+analogias:
+  - termino: 'Bienes no durables'
+    explicacion: 'Lo que se acaba rápido, como la comida o el combustible.'
+    cocina: 'La lista de la feria de cada semana: tomates, pan, cilantro.'
+    seRompe: 'Acá también entran la ropa y los remedios, que no se acaban en una semana.'
+  - termino: 'Bienes durables'
+    explicacion: 'Lo que compras de vez en cuando y dura años, como un auto o un celular.'
+    cocina: 'La olla a presión: la compras una vez y te acompaña mucho tiempo.'
+    seRompe: 'Una olla cuesta poco; un auto puede mover solo la cifra de una región chica.'
+datasets:
+  - nombre: 'Gasto de los hogares por región'
+    archivo: 'pib-regional-t3-2026-gasto/produccion-y-gasto-por-region.csv'
+    descripcion: 'Tercer trimestre 2026 contra el mismo trimestre de 2025, en las 16 regiones (Gráfico 3, p. 5), con la producción al lado (Gráfico 2).'
+  - nombre: 'Gasto de los hogares del país'
+    archivo: 'pib-regional-t3-2026-gasto/produccion-y-gasto-pais.csv'
+    descripcion: 'Tercer trimestre 2026 contra el mismo trimestre de 2025 (p. 1).'
+destacada: false
+# Publicada al fusionar el PR: la revisión del checklist es la de Luis.
+estado: 'publicada'
+limitaciones:
+  - 'El informe dice qué subió y qué bajó en cada región, pero no cuánto gastan en cada producto.'
+  - 'No dice por qué se gastó menos en combustible: el artículo no se lo atribuye al precio.'
+  - 'Es el promedio de toda la región: cada casa puede ir por otro lado.'
+  - 'Compara con julio a septiembre de 2025, y las cifras son preliminares.'
+correcciones: []
+---
+
+import { Analogia, Cocinar, Emplatar, Pag, Paso, Pregunta } from '../../../components/plato';
+import Gasto from './visuales/Gasto.astro';
+import Lista from './visuales/Lista.astro';
+import Regiones from './visuales/Regiones.astro';
+
+<Pregunta>
+  En el Producto Interno Bruto Regional (PIBR), el Banco Central cuenta también cuánto gastan los
+  hogares de cada región y en qué <Pag n={[1, 2]} />. Entre julio y septiembre de 2026 gastaron 0,7%
+  más que un año antes <Pag n={1} />. Detrás de ese promedio hay dos países.
+</Pregunta>
+
+<Cocinar>
+  <Paso titulo="Un alza chica" termino="consumo de los hogares">
+    <Fragment slot="visual">
+      <Regiones />
+    </Fragment>
+
+    Por cada $1.000 que gastaban los hogares hace un año, ahora gastan unos $1.007 <Pag n={1} />. El
+    gasto subió en nueve regiones y bajó en siete <Pag n={[1, 5]} />.
+  </Paso>
+
+  <Paso titulo="Lo que va al carro" termino="bienes no durables">
+    <Fragment slot="visual">
+      <Lista
+        titulo="Lo que se compra seguido, en todo el país"
+        resumen="En el país subió el gasto en alimentos y ropa, y bajó el gasto en combustibles."
+        fuente="Producto Interno Bruto Regional, tercer trimestre 2026. Página 2. El informe no da montos por producto, solo qué subió y qué bajó."
+        grupos={[
+          {
+            titulo: 'Bienes no durables',
+            items: [
+              { texto: 'alimentos', sentido: 'sube' },
+              { texto: 'ropa', sentido: 'sube' },
+              { texto: 'combustibles', sentido: 'baja' },
+            ],
+          },
+        ]}
+      />
+    </Fragment>
+
+    Lo que más empujó fue lo que se compra seguido, sobre todo alimentos y ropa <Pag n={2} />. En
+    combustibles, en cambio, se gastó menos <Pag n={2} />. El informe no dice por qué.
+
+    <Analogia indice={0} />
+  </Paso>
+
+  <Paso titulo="Salud y tecnología" termino="servicios">
+    <Fragment slot="visual">
+      <Lista
+        titulo="Servicios y bienes que duran, en todo el país"
+        resumen="En el país también subió el gasto en salud, dentro de los servicios, y en productos tecnológicos, dentro de los bienes durables."
+        fuente="Producto Interno Bruto Regional, tercer trimestre 2026. Páginas 2 y 3."
+        grupos={[
+          { titulo: 'Servicios', items: [{ texto: 'salud', sentido: 'sube' }] },
+          { titulo: 'Bienes durables', items: [{ texto: 'productos tecnológicos', sentido: 'sube' }] },
+        ]}
+      />
+    </Fragment>
+
+    También subió el gasto en salud y en productos tecnológicos <Pag n={2} />. En Ñuble, la salud
+    explica la mayor parte del alza <Pag n={3} />.
+  </Paso>
+
+  <Paso titulo="Donde se apretaron" termino="gasto de los hogares">
+    <Fragment slot="visual">
+      <Gasto
+        codigos={['COQ', 'LGBO', 'MAULE', 'BBIO', 'ARAUC', 'RIOS', 'AYSEN']}
+        dominio={[-3, 0.5]}
+        titulo="Las siete regiones donde los hogares gastaron menos"
+        resumen="El gasto de los hogares bajó en Coquimbo, O'Higgins, el Maule, Biobío, la Araucanía, Los Ríos y Aysén; la Araucanía fue la que más recortó, 2,6%."
+      />
+    </Fragment>
+
+    La Araucanía fue la que más recortó: 2,6% menos <Pag n={[4, 5]} />. Le siguen Biobío, con 1,7%
+    menos, y Los Ríos, con 1,5% <Pag n={[4, 5]} />.
+
+    En esas tres, y también en O'Higgins y el Maule, se gastó menos en alimentos, bebidas y
+    combustibles <Pag n={[3, 4]} />.
+  </Paso>
+
+  <Paso titulo="Autos y transporte, según dónde vivas" termino="bienes durables">
+    <Fragment slot="visual">
+      <Lista
+        titulo="Autos y transporte, región por región"
+        resumen="Las compras de autos subieron en Coquimbo y Aysén y bajaron en la Araucanía y Magallanes. El gasto en transporte bajó en Tarapacá, Coquimbo, Aysén y Magallanes."
+        fuente="Producto Interno Bruto Regional, tercer trimestre 2026. Páginas 2 a 4."
+        grupos={[
+          {
+            titulo: 'Compras de autos',
+            items: [
+              { texto: 'Coquimbo', sentido: 'sube' },
+              { texto: 'Aysén', sentido: 'sube' },
+              { texto: 'La Araucanía', sentido: 'baja' },
+              { texto: 'Magallanes', sentido: 'baja' },
+            ],
+          },
+          {
+            titulo: 'Gasto en transporte',
+            items: [
+              { texto: 'Tarapacá', sentido: 'baja' },
+              { texto: 'Coquimbo', sentido: 'baja' },
+              { texto: 'Aysén', sentido: 'baja' },
+              { texto: 'Magallanes', sentido: 'baja' },
+            ],
+          },
+        ]}
+      />
+    </Fragment>
+
+    Las compras de autos subieron en Coquimbo y Aysén, y bajaron en la Araucanía y Magallanes
+    <Pag n={[3, 4]} />. El gasto en transporte bajó en Tarapacá, Coquimbo, Aysén y Magallanes
+    <Pag n={[2, 4]} />.
+
+    <Analogia indice={1} />
+  </Paso>
+</Cocinar>
+
+<Emplatar>
+  <Fragment slot="visual">
+    <Gasto
+      codigos={['AyP', 'TPCA', 'ANTOF', 'ATCMA', 'COQ', 'VALPO', 'RM', 'LGBO', 'MAULE', 'NUBLE', 'BBIO', 'ARAUC', 'RIOS', 'LAGOS', 'AYSEN', 'MAG']}
+      dominio={[-3, 3.2]}
+      titulo="Busca tu región: gasto de los hogares de julio a septiembre"
+      resumen="De norte a sur: el gasto de los hogares subió más en Arica y Parinacota, 2,9%, y bajó más en la Araucanía, 2,6%."
+    />
+  </Fragment>
+
+  En la Araucanía, donde está Temuco, los hogares compraron menos comida, menos combustible y menos
+  autos <Pag n={4} />. En Arica y Parinacota el gasto subió casi 3%, el alza más grande del país
+  <Pag n={[2, 5]} />.
+
+  Es el promedio de toda la región: tu casa puede ir por otro lado.
+</Emplatar>

@@ -1,0 +1,36 @@
+---
+/**
+ * Producción y gasto de los hogares, una región al lado de la otra: Gráficos 2
+ * y 3 (p. 5). Con `pais`, solo la fila del país (p. 1).
+ */
+import medicion from '../medicion.json';
+import Columnas, { type Fila } from './Columnas.astro';
+
+interface Props {
+  /** Códigos del informe (ANTOF, MAULE…), en el orden en que se muestran. */
+  codigos?: string[];
+  pais?: boolean;
+  titulo: string;
+  resumen: string;
+  dominio: [number, number];
+}
+
+const { codigos = [], pais = false, titulo, resumen, dominio } = Astro.props;
+const g = medicion.graficos;
+const porCodigo = new Map(g['produccion-y-gasto-por-region'].map((r) => [r.codigo, r]));
+const filas: Fila[] = pais
+  ? g['produccion-y-gasto-pais'].map((r) => ({
+      etiqueta: 'Todo el país',
+      valores: [r.pib, r.consumoHogares],
+    }))
+  : codigos.map((c) => {
+      const r = porCodigo.get(c);
+      if (!r) throw new Error(`Pares: no hay datos para la región ${c}`);
+      return { etiqueta: r.region, valores: [r.pib, r.consumoHogares] };
+    });
+const fuente = pais
+  ? 'Producto Interno Bruto Regional, tercer trimestre 2026. Página 1. Contra julio a septiembre de 2025.'
+  : 'Producto Interno Bruto Regional, tercer trimestre 2026. Gráficos 2 y 3 (p. 5). Contra julio a septiembre de 2025.';
+---
+
+<Columnas {filas} columnas={['Producción', 'Gasto']} {titulo} {resumen} {dominio} {fuente} />

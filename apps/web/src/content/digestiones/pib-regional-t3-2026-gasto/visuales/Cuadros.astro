@@ -1,0 +1,108 @@
+---
+/**
+ * Una ficha por región, de norte a sur, con el signo de su cifra: para contar
+ * de un vistazo cuántas subieron y cuántas bajaron. Cada ficha lleva el signo
+ * y el nombre: nunca solo el color.
+ */
+export interface Ficha {
+  etiqueta: string;
+  valor: number;
+}
+
+interface Props {
+  fichas: Ficha[];
+  titulo: string;
+  resumen: string;
+  fuente: string;
+}
+
+const { fichas, titulo, resumen, fuente } = Astro.props;
+const suben = fichas.filter((f) => f.valor > 0).length;
+const bajan = fichas.filter((f) => f.valor < 0).length;
+const clase = (v: number) => (v > 0 ? 'sube' : v < 0 ? 'baja' : 'igual');
+const signo = (v: number) => (v > 0 ? '+' : v < 0 ? '−' : '=');
+---
+
+<div class="cuadros" role="img" aria-label={resumen}>
+  <p class="cuadros__titulo">{titulo}</p>
+  <ol class="cuadros__fichas" aria-hidden="true">
+    {
+      fichas.map((f, i) => (
+        <li class={`cuadros__ficha ${clase(f.valor)}`} style={`--i:${i}`}>
+          <span class="cuadros__signo">{signo(f.valor)}</span> {f.etiqueta}
+        </li>
+      ))
+    }
+  </ol>
+  <p class="cuadros__cuenta" aria-hidden="true">
+    <span class="cuadros__ficha sube"><span class="cuadros__signo">+</span> {suben} subieron</span>
+    <span class="cuadros__ficha baja"><span class="cuadros__signo">−</span> {bajan} bajaron</span>
+  </p>
+  <p class="cuadros__fuente">{fuente}</p>
+</div>
+
+<style>
+  .cuadros {
+    width: 100%;
+    max-width: 40rem;
+    display: grid;
+    gap: var(--espacio-xs);
+    text-align: start;
+  }
+
+  .cuadros__titulo {
+    font-family: var(--fuente-display);
+    font-size: var(--tipo-sm);
+    font-weight: var(--peso-semi);
+  }
+
+  .cuadros__fichas,
+  .cuadros__cuenta {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    font-family: var(--fuente-utilidad);
+    font-size: var(--tipo-2xs);
+  }
+
+  .cuadros__ficha {
+    padding: 0.15rem 0.45rem;
+  }
+
+  .cuadros__fichas .cuadros__ficha {
+    opacity: clamp(0.15, var(--progreso, 1) * 2.2 - var(--i) * 0.05, 1);
+    transition: opacity var(--duracion-lenta, 0.4s);
+  }
+
+  :global(.etapa--emplatar) .cuadros__fichas .cuadros__ficha {
+    opacity: 1;
+  }
+
+  .cuadros__signo {
+    font-weight: 700;
+  }
+
+  .sube {
+    background: var(--color-tinta);
+    color: var(--color-papel-alto);
+  }
+
+  .baja {
+    background: var(--color-bilis);
+    color: var(--color-tinta);
+  }
+
+  .igual {
+    outline: 1px solid var(--color-tinta-suave);
+    outline-offset: -1px;
+  }
+
+  .cuadros__fuente {
+    font-family: var(--fuente-utilidad);
+    font-size: var(--tipo-3xs);
+    color: var(--color-sello);
+  }
+</style>
