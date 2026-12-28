@@ -1,0 +1,31 @@
+---
+/**
+ * Paso 1 · La cuenta del asado: cuántos puntos le sumó o le restó cada sector
+ * al −4,3% de noviembre (p. 1). La parte pintada es lo que restó el cobre.
+ */
+import { numero } from '@digerido/kit/utils';
+
+import medicion from '../medicion.json';
+import Barras, { type Fila } from './Barras.astro';
+
+const g = medicion.graficos;
+const aporte = (s: string) => g['aportes-por-sector'].find((a) => a.sector === s)!.incidencia;
+const cobre = g.productos.find((p) => p.producto === 'cobre')!.incidencia!;
+
+const filas: Fila[] = [
+  { etiqueta: 'Minería', valor: aporte('mineria'), parte: cobre },
+  { etiqueta: 'Fábricas', valor: aporte('manufactura') },
+  { etiqueta: 'Luz, gas y agua', valor: aporte('electricidadGasAgua') },
+];
+---
+
+<Barras
+  {filas}
+  unidad="puntos"
+  decimales={1}
+  dominio={[-5, 1]}
+  parteRotulo="lo que restó el cobre"
+  titulo="Cuánto movió cada sector los precios de noviembre, en puntos"
+  resumen={`La minería restó ${numero(Math.abs(aporte('mineria')), 1)} puntos, ${numero(Math.abs(cobre), 1)} de ellos por el cobre; las fábricas sumaron ${numero(aporte('manufactura'), 1)} y la luz, el gas y el agua ${numero(aporte('electricidadGasAgua'), 1)}. El total bajó 4,3%.`}
+  fuente="Índice de Precios de Productor de Industrias, noviembre 2026 (p. 1)."
+/>

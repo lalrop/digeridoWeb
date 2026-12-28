@@ -1,0 +1,145 @@
+---
+# La pregunta de una persona, en palabras de la calle. Es el título.
+pregunta: '¿Si los precios de las empresas bajaron, se abarata lo que compras?'
+# La respuesta en UNA frase: el plato servido. Sin las dos, el build falla.
+respuesta: 'No necesariamente, porque casi toda la baja es del cobre, que no está en tu carro, y sin el cobre los precios de las empresas subieron un poco.'
+fecha: 2026-12-28
+autores: ['digerido']
+temas: ['economia']
+fuente:
+  titulo: 'Índice de Precios de Productor de Industrias, noviembre 2026'
+  nombre: 'Índice de Precios de Productor'
+  sigla: 'IPP'
+  organismo: 'Instituto Nacional de Estadísticas'
+  # Boletín N° 337, en ine.gob.cl: Estadísticas > Precios > Índice de Precios de Productor.
+  url: 'https://www.ine.gob.cl/docs/default-source/indice-de-precios-de-productor/boletines/2026/bolet%C3%ADn-%C3%ADndice-de-precios-de-productor-(ipp)-industrias-noviembre-2026.pdf'
+  fechaPublicacion: 2026-12-24
+  fechaDescarga: 2026-12-28
+  sha256: '227a8dd8a08af25d00bb0ec297b8a27ee551cfc62a061a8c4f15602511f2bf94'
+  paginas: 3
+  formato: 'pdf'
+  # La p. 1 no lleva número impreso; la 2 y la 3 sí, y coinciden con el PDF.
+  desfasePaginas: 0
+# La página que queda desenfocada detrás de La pregunta: la portada con el recuadro.
+fondo:
+  pagina: 1
+analogias:
+  - termino: 'Incidencia'
+    explicacion: 'Cuántos puntos de la subida o la bajada del total se deben a un sector o a un producto.'
+    cocina: 'La cuenta del asado: si la carne baja harto, la cuenta baja aunque suban el carbón y las bebidas.'
+    seRompe: 'En el asado sabes cuánta carne compraste; el boletín no muestra cuánto pesa cada producto en el total.'
+  - termino: 'Precio de productor'
+    explicacion: 'El precio al que venden las minas, las fábricas y las empresas de luz, gas y agua, no el que pagas tú en la tienda.'
+    cocina: 'El precio al que el agricultor le vende las papas a la Vega, no el del almacén de tu esquina.'
+    seRompe: 'Las papas llegan al almacén; buena parte del cobre no pasa por ninguna tienda.'
+  - termino: 'Variación acumulada'
+    explicacion: 'Cuánto cambió el índice de noviembre respecto de diciembre del año anterior.'
+    cocina: 'Bajar un kilo en noviembre después de haber subido varios en el año: la balanza sigue arriba.'
+    seRompe: 'Los precios no hacen dieta: el kilo que bajó en noviembre puede volver en diciembre.'
+datasets:
+  - nombre: 'Aporte de cada sector a la variación de noviembre'
+    archivo: 'ipp-noviembre-2026/aportes-por-sector.csv'
+    descripcion: 'Variación mensual e incidencia en puntos de la minería, las fábricas y la luz, el gas y el agua (p. 1).'
+  - nombre: 'Índices de noviembre 2026'
+    archivo: 'ipp-noviembre-2026/indices.csv'
+    descripcion: 'Valor del índice y variación mensual, acumulada y en 12 meses del total y de cada sector, y del total sin cobre (p. 1).'
+  - nombre: 'Grupos de productos que subieron y bajaron'
+    archivo: 'ipp-noviembre-2026/clases-por-sector.csv'
+    descripcion: 'Cuántas clases de cada canasta subieron, bajaron o quedaron iguales (pp. 2 y 3).'
+  - nombre: 'Productos destacados'
+    archivo: 'ipp-noviembre-2026/productos.csv'
+    descripcion: 'Los productos y clases que nombra el boletín, con su variación. La incidencia de la p. 1 es sobre el total; la de las pp. 2 y 3, sobre el índice de su sector.'
+destacada: false
+# Publicada al fusionar el PR: la revisión del checklist es la de Luis.
+estado: 'publicada'
+limitaciones:
+  - 'Mide los precios a los que venden las minas, las fábricas y las empresas de luz, gas y agua, no los del supermercado.'
+  - 'Compara noviembre con octubre de 2026; lo acumulado, con diciembre de 2025.'
+  - 'El boletín no dice cuánto pesa cada producto ni cuándo llega un cambio de precio a las tiendas, si es que llega.'
+  - 'El precio de las gasolinas no se publica, por secreto estadístico.'
+correcciones: []
+---
+
+import { Analogia, Cocinar, Emplatar, Pag, Paso, Pregunta } from '../../../components/plato';
+import Clases from './visuales/Clases.astro';
+import EnElAnio from './visuales/EnElAnio.astro';
+import Productos from './visuales/Productos.astro';
+import Sectores from './visuales/Sectores.astro';
+import SinCobre from './visuales/SinCobre.astro';
+
+<Pregunta>
+  En el Índice de Precios de Productor (IPP), el Instituto Nacional de Estadísticas mide cada mes
+  cuánto cobran por lo que venden las minas, las fábricas y las empresas de luz, gas y agua
+  <Pag n={1} />. En noviembre esos precios bajaron 4,3% <Pag n={1} />. Suena a buena noticia para tu
+  bolsillo, pero hay que mirar qué bajó.
+</Pregunta>
+
+<Cocinar>
+  <Paso titulo="El cobre se llevó la foto" termino="incidencia">
+    <Fragment slot="visual">
+      <Sectores />
+    </Fragment>
+
+    Casi toda la baja vino de la minería <Pag n={1} />. Sus precios cayeron 7,7% y le restaron 4,6
+    puntos al total <Pag n={1} />. Es más que la baja completa, porque las fábricas y la luz, el gas
+    y el agua sumaron un poco <Pag n={1} />.
+
+    <Analogia indice={0} />
+
+    Dentro de la minería, el cobre bajó 7,8% y por sí solo le restó 4,5 puntos al total
+    <Pag n={1} />. Después vienen las gasolinas, cuya cifra no se publica, y el petróleo, que bajó
+    casi 24% <Pag n={1} />.
+  </Paso>
+
+  <Paso titulo="Sin el cobre, subieron" termino="precio de productor">
+    <Fragment slot="visual">
+      <SinCobre />
+    </Fragment>
+
+    El Instituto también calcula el índice sin el cobre <Pag n={1} />. Sin él, los precios de las
+    empresas subieron 0,6% en noviembre <Pag n={1} />. Y en lo que va del año suben 8,2%
+    <Pag n={1} />.
+
+    <Analogia indice={1} />
+  </Paso>
+
+  <Paso titulo="Las fábricas, hacia arriba" termino="grupos de productos">
+    <Fragment slot="visual">
+      <Clases />
+    </Fragment>
+
+    Los precios de las fábricas subieron 0,9% <Pag n={2} />. De sus 45 grupos de productos, 33
+    subieron, 11 bajaron y 1 quedó igual <Pag n={2} />.
+
+    Lo que más empujó fue el alimento para animales, que subió 4,2% <Pag n={2} />. También subieron
+    el papel y el cartón, 4,4%, y el alimento para peces, 6,6% <Pag n={2} />.
+  </Paso>
+
+  <Paso titulo="Luz, gas y agua, también" termino="variación acumulada">
+    <Fragment slot="visual">
+      <EnElAnio />
+    </Fragment>
+
+    Las empresas de luz, gas y agua subieron sus precios 1,1% <Pag n={3} />. Subieron sus tres
+    grupos, y lo que más pesó fue el agua potable: 3,4% más <Pag n={3} />.
+
+    La baja de noviembre tampoco borra el año: desde diciembre de 2025, el total sigue 15,3% arriba
+    <Pag n={1} />.
+
+    <Analogia indice={2} />
+
+    La minería acumula 20,8%, y la luz, el gas y el agua, solo 0,5% <Pag n={1} />.
+  </Paso>
+</Cocinar>
+
+<Emplatar>
+  <Fragment slot="visual">
+    <Productos />
+  </Fragment>
+
+  El boletín no muestra que esta baja llegue al supermercado <Pag n={[1, 3]} />. Lo que bajó fue
+  sobre todo el cobre, y el cobre no lo compras tú <Pag n={1} />.
+
+  Lo que subió está más cerca de tu casa: el agua potable, el papel, el alimento para animales
+  <Pag n={[2, 3]} />. Pero el boletín no dice cuánto ni cuándo llega eso a las tiendas.
+</Emplatar>

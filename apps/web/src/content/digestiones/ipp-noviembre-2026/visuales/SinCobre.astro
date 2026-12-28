@@ -1,0 +1,19 @@
+---
+/** Paso 2 · El mismo mes, con y sin el cobre (p. 1). */
+import medicion from '../medicion.json';
+import Barras, { type Fila } from './Barras.astro';
+
+const indice = (i: string) => medicion.graficos.indices.find((x) => x.indice === i)!;
+const filas: Fila[] = [
+  { etiqueta: 'Con el cobre', valor: indice('industrias').mensual },
+  { etiqueta: 'Sin el cobre', valor: indice('sinCobre').mensual },
+];
+---
+
+<Barras
+  {filas}
+  dominio={[-5, 1]}
+  titulo="Precios de las empresas en noviembre, con y sin el cobre"
+  resumen="Con el cobre, los precios de las empresas bajaron 4,3% en noviembre; sin el cobre, subieron 0,6%."
+  fuente="Índice de Precios de Productor de Industrias, noviembre 2026 (p. 1)."
+/>

@@ -1,0 +1,183 @@
+{
+  "generado": "pipelines/ipp-noviembre-2026",
+  "sha256": "227a8dd8a08af25d00bb0ec297b8a27ee551cfc62a061a8c4f15602511f2bf94",
+  "sellos": [
+    {
+      "id": "siglas",
+      "texto": "ALTO EN SIGLAS",
+      "valor": 0,
+      "umbral": 10,
+      "activo": false,
+      "caeEn": "cocinar",
+      "detalle": "0 siglas sin definir"
+    },
+    {
+      "id": "jerga",
+      "texto": "ALTO EN JERGA",
+      "valor": 43,
+      "umbral": 50,
+      "activo": true,
+      "caeEn": "cocinar",
+      "detalle": "legibilidad 43 de 100"
+    },
+    {
+      "id": "paginas",
+      "texto": "ALTO EN PÁGINAS",
+      "valor": 3,
+      "umbral": 45,
+      "activo": false,
+      "caeEn": "etiqueta",
+      "detalle": "3 minutos de lectura"
+    },
+    {
+      "id": "remisiones",
+      "texto": "ALTO EN REMISIONES",
+      "valor": 0,
+      "umbral": 10,
+      "activo": false,
+      "caeEn": "cocinar",
+      "detalle": "0 remisiones a otras normas"
+    }
+  ],
+  "paginasOriginal": 3,
+  "palabrasOriginal": 540,
+  "minutosOriginal": 3,
+  "legibilidadOriginal": 43,
+  "legibilidad": {
+    "indice": 43,
+    "nivel": "difícil",
+    "palabras": 377,
+    "frases": 23,
+    "silabas": 923,
+    "silabasPorPalabra": 2.448,
+    "palabrasPorFrase": 16.39
+  },
+  "siglasSinDefinir": [],
+  "remisiones": [],
+  "medidoEl": "2026-12-28",
+  "fondo": {
+    "pagina": 1,
+    "src": "/data/ipp-noviembre-2026/crudo/p1-fondo.avif",
+    "ancho": 500,
+    "alto": 648
+  },
+  "graficos": {
+    "aportes-por-sector": [
+      {
+        "sector": "mineria",
+        "variacion": -7.7,
+        "incidencia": -4.643
+      },
+      {
+        "sector": "manufactura",
+        "variacion": 0.9,
+        "incidencia": 0.264
+      },
+      {
+        "sector": "electricidadGasAgua",
+        "variacion": 1.1,
+        "incidencia": 0.11
+      }
+    ],
+    "indices": [
+      {
+        "indice": "industrias",
+        "valor": 230.23,
+        "mensual": -4.3,
+        "acumulada": 15.3,
+        "doceMeses": 19.7
+      },
+      {
+        "indice": "manufactura",
+        "valor": 175.83,
+        "mensual": 0.9,
+        "acumulada": 11.3,
+        "doceMeses": 11.4
+      },
+      {
+        "indice": "mineria",
+        "valor": 293.66,
+        "mensual": -7.7,
+        "acumulada": 20.8,
+        "doceMeses": 29
+      },
+      {
+        "indice": "electricidadGasAgua",
+        "valor": 178.19,
+        "mensual": 1.1,
+        "acumulada": 0.5,
+        "doceMeses": 1.1
+      },
+      {
+        "indice": "sinCobre",
+        "mensual": 0.6,
+        "acumulada": 8.2
+      }
+    ],
+    "clases-por-sector": [
+      {
+        "indice": "manufactura",
+        "total": 45,
+        "suben": 33,
+        "bajan": 11,
+        "iguales": 1
+      },
+      {
+        "indice": "mineria",
+        "total": 9,
+        "suben": 4,
+        "bajan": 4,
+        "iguales": 1
+      },
+      {
+        "indice": "electricidadGasAgua",
+        "total": 3,
+        "suben": 3,
+        "bajan": 0,
+        "iguales": 0
+      }
+    ],
+    "productos": [
+      {
+        "producto": "cobre",
+        "pagina": 1,
+        "variacion": -7.8,
+        "incidencia": -4.506,
+        "sobre": "industrias"
+      },
+      {
+        "producto": "petroleo",
+        "pagina": 1,
+        "variacion": -23.7,
+        "sobre": "industrias"
+      },
+      {
+        "producto": "piensosAnimales",
+        "pagina": 2,
+        "variacion": 4.2,
+        "incidencia": 0.281,
+        "sobre": "manufactura"
+      },
+      {
+        "producto": "papelCarton",
+        "pagina": 2,
+        "variacion": 4.4,
+        "sobre": "manufactura"
+      },
+      {
+        "producto": "alimentoPeces",
+        "pagina": 2,
+        "variacion": 6.6,
+        "incidencia": 0.244,
+        "sobre": "manufactura"
+      },
+      {
+        "producto": "aguaPotable",
+        "pagina": 3,
+        "variacion": 3.4,
+        "incidencia": 0.815,
+        "sobre": "electricidadGasAgua"
+      }
+    ]
+  }
+}

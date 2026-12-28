@@ -1,0 +1,120 @@
+---
+/**
+ * Paso 3 · Los 45 grupos de productos de las fábricas: cuántos subieron,
+ * bajaron o quedaron iguales en noviembre (p. 2). Un cuadrito por grupo; cada
+ * estado lleva su signo, no solo su color.
+ */
+import medicion from '../medicion.json';
+
+const c = medicion.graficos['clases-por-sector'].find((x) => x.indice === 'manufactura')!;
+const estados = [
+  { clase: 'sube', signo: '+', texto: 'subieron', n: c.suben },
+  { clase: 'baja', signo: '−', texto: 'bajaron', n: c.bajan },
+  { clase: 'igual', signo: '=', texto: 'quedó igual', n: c.iguales },
+];
+const cuadros = estados.flatMap((e) => Array.from({ length: e.n }, () => e));
+---
+
+<div
+  class="clases"
+  role="img"
+  aria-label={`De los ${c.total} grupos de productos de las fábricas, ${c.suben} subieron de precio, ${c.bajan} bajaron y ${c.iguales} quedó igual.`}
+>
+  <p class="clases__titulo">Los {c.total} grupos de productos de las fábricas en noviembre</p>
+  <ol class="clases__cuadros" aria-hidden="true">
+    {cuadros.map((e, i) => <li class={`clases__cuadro ${e.clase}`} style={`--i:${i}`}>{e.signo}</li>)}
+  </ol>
+  <ul class="clases__leyenda" aria-hidden="true">
+    {
+      estados.map((e) => (
+        <li>
+          <span class={`clases__cuadro ${e.clase}`}>{e.signo}</span> {e.n} {e.texto}
+        </li>
+      ))
+    }
+  </ul>
+  <p class="clases__fuente">Índice de Precios de Productor de Industrias, noviembre 2026 (p. 2).</p>
+</div>
+
+<style>
+  .clases {
+    width: 100%;
+    max-width: 40rem;
+    display: grid;
+    gap: var(--espacio-xs);
+    text-align: start;
+  }
+
+  .clases__titulo {
+    font-family: var(--fuente-display);
+    font-size: var(--tipo-sm);
+    font-weight: var(--peso-semi);
+  }
+
+  .clases__cuadros {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(9, minmax(0, 1.6rem));
+    gap: 0.25rem;
+  }
+
+  .clases__cuadro {
+    display: inline-grid;
+    place-items: center;
+    aspect-ratio: 1;
+    min-inline-size: 1.1rem;
+    font-family: var(--fuente-utilidad);
+    font-size: var(--tipo-3xs);
+    line-height: 1;
+  }
+
+  .clases__cuadros .clases__cuadro {
+    opacity: clamp(0.15, var(--progreso, 1) * 2.2 - var(--i) * 0.03, 1);
+    transition: opacity var(--duracion-lenta, 0.4s);
+  }
+
+  :global(.etapa--emplatar) .clases__cuadros .clases__cuadro {
+    opacity: 1;
+  }
+
+  .sube {
+    background: var(--color-tinta);
+    color: var(--color-papel-alto);
+  }
+
+  .baja {
+    background: var(--color-bilis);
+    color: var(--color-tinta);
+  }
+
+  .igual {
+    background: var(--color-papel-alto);
+    color: var(--color-tinta);
+    outline: 1px solid var(--color-tinta-suave);
+    outline-offset: -1px;
+  }
+
+  .clases__leyenda {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espacio-xs) var(--espacio-md);
+    font-family: var(--fuente-utilidad);
+    font-size: var(--tipo-2xs);
+  }
+
+  .clases__leyenda .clases__cuadro {
+    inline-size: 1.1rem;
+    vertical-align: -0.2em;
+  }
+
+  .clases__fuente {
+    font-family: var(--fuente-utilidad);
+    font-size: var(--tipo-3xs);
+    color: var(--color-sello);
+  }
+</style>
