@@ -1,0 +1,104 @@
+---
+/**
+ * Paso 1 · El trimestre móvil: dos cifras seguidas comparten dos de sus tres
+ * meses (p. 1). Cada fila es una cifra; cada celda, un mes.
+ */
+import { numero } from '@digerido/kit/utils';
+import medicion from '../medicion.json';
+
+const serie = medicion.graficos['desempleo-trimestres-moviles'];
+const [antes, ahora] = serie.slice(-2) as [(typeof serie)[number], (typeof serie)[number]];
+const meses = ['ago', 'sep', 'oct', 'nov'];
+const filas = [
+  { rotulo: 'ago–oct', desde: 0, valor: antes.total },
+  { rotulo: 'sep–nov', desde: 1, valor: ahora.total },
+];
+const resumen = `Entre agosto y octubre el desempleo fue ${numero(antes.total, 1)}%; entre septiembre y noviembre, ${numero(ahora.total, 1)}%. Las dos cifras comparten septiembre y octubre.`;
+---
+
+<div class="ventana" role="img" aria-label={resumen}>
+  <p class="ventana__titulo">Dos cifras seguidas comparten dos meses</p>
+  <div class="ventana__grilla" aria-hidden="true">
+    <span />
+    {meses.map((m) => <span class="ventana__mes">{m}</span>)}
+    <span />
+    {
+      filas.map((f) => (
+        <>
+          <span class="ventana__rotulo">{f.rotulo}</span>
+          {meses.map((_, j) => {
+            const dentro = j >= f.desde && j < f.desde + 3;
+            const compartido = j === 1 || j === 2;
+            return (
+              <span class:list={['ventana__celda', { dentro, compartido: dentro && compartido }]}>
+                {dentro ? (compartido ? '=' : '•') : ''}
+              </span>
+            );
+          })}
+          <span class="ventana__valor">{numero(f.valor, 1)}%</span>
+        </>
+      ))
+    }
+  </div>
+  <p class="ventana__leyenda" aria-hidden="true">= mes que se repite · • mes que entra o sale</p>
+  <p class="ventana__fuente">Boletín Estadístico: Empleo Trimestral n°338, tabla de trimestres móviles (p. 1).</p>
+</div>
+
+<style>
+  .ventana {
+    width: 100%;
+    max-width: 30rem;
+    display: grid;
+    gap: var(--espacio-xs);
+    font-family: var(--fuente-utilidad);
+    font-size: var(--tipo-2xs);
+  }
+
+  .ventana__titulo {
+    font-family: var(--fuente-display);
+    font-size: var(--tipo-sm);
+    font-weight: var(--peso-semi);
+  }
+
+  .ventana__grilla {
+    display: grid;
+    grid-template-columns: max-content repeat(4, minmax(0, 1fr)) max-content;
+    gap: 0.35rem;
+    align-items: center;
+  }
+
+  .ventana__mes {
+    text-align: center;
+    color: var(--color-tinta-suave);
+  }
+
+  .ventana__celda {
+    block-size: 2rem;
+    display: grid;
+    place-items: center;
+    border: 1px dashed var(--color-tinta-suave);
+  }
+
+  .ventana__celda.dentro {
+    border: 1px solid var(--color-tinta);
+    background: var(--color-papel-alto);
+  }
+
+  .ventana__celda.compartido {
+    background: var(--color-tinta);
+    color: var(--color-papel);
+  }
+
+  .ventana__valor {
+    font-weight: var(--peso-semi);
+  }
+
+  .ventana__leyenda {
+    color: var(--color-tinta-suave);
+  }
+
+  .ventana__fuente {
+    font-size: var(--tipo-3xs);
+    color: var(--color-sello);
+  }
+</style>

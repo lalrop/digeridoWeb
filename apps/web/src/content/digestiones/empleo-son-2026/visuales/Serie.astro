@@ -1,0 +1,19 @@
+---
+/** Paso 3 · El desempleo en los últimos trece trimestres móviles (p. 1). */
+import medicion from '../medicion.json';
+import Barras, { type Fila } from './Barras.astro';
+
+const filas: Fila[] = medicion.graficos['desempleo-trimestres-moviles'].map((t) => ({
+  etiqueta: t.trimestre.replace('-', '–'),
+  valor: t.total,
+}));
+---
+
+<Barras
+  {filas}
+  dominio={[0, 11]}
+  signo={false}
+  titulo="Desempleo de cada trimestre móvil, de 2025 a 2026"
+  resumen="El desempleo pasó de 8,4% entre septiembre y noviembre de 2025 a 10,0% entre agosto y octubre de 2026, y bajó a 9,7% entre septiembre y noviembre."
+  fuente="Boletín Estadístico: Empleo Trimestral n°338, tabla de trimestres móviles (p. 1). De cada 100 personas que trabajan o buscan trabajo."
+/>

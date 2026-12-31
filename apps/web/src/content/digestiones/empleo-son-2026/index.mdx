@@ -1,0 +1,190 @@
+---
+# La pregunta de una persona, en palabras de la calle. Es el título.
+pregunta: '¿El desempleo por fin empezó a bajar?'
+# La respuesta en UNA frase: el plato servido. Sin las dos, el build falla.
+respuesta: 'Bajó un poco, pero todavía no es una mejora: la mayor parte de la baja es la época del año, y el desempleo sigue 1,3 puntos más alto que hace un año.'
+fecha: 2026-12-31
+autores: ['digerido']
+temas: ['economia']
+fuente:
+  titulo: 'Boletín Estadístico: Empleo Trimestral, edición n°338'
+  nombre: 'Encuesta Nacional de Empleo'
+  sigla: 'ENE'
+  organismo: 'Instituto Nacional de Estadísticas'
+  # Boletín nacional n°338 en ine.gob.cl. La copia medida es la que dejó Luis en
+  # Drive (Informes / INE - ENE septiembre noviembre 2026): ine.gob.cl no se alcanza.
+  url: 'https://www.ine.gob.cl/docs/default-source/ocupacion-y-desocupacion/boletines/2026/nacional/ene-nacional-338.pdf'
+  fechaPublicacion: 2026-12-30
+  fechaDescarga: 2026-12-31
+  sha256: '7c6adfc2200895b993297a1a70947ead748f893200ea0d976a491e6d62e01913'
+  paginas: 6
+  formato: 'pdf'
+  # La p. 1 no lleva número impreso; de la 2 a la 6 sí, y coinciden con el PDF.
+  desfasePaginas: 0
+# La página que queda desenfocada detrás de La pregunta: la portada con el recuadro.
+fondo:
+  pagina: 1
+analogias:
+  - termino: 'Trimestre móvil'
+    explicacion: 'Una cifra que junta tres meses seguidos. Cada mes sale el más antiguo y entra uno nuevo.'
+    cocina: 'La nota de un ramo con tres pruebas: cada mes sale la prueba más vieja y entra una nueva.'
+    seRompe: 'La nota del ramo es exacta; la del boletín es una estimación con margen de error, porque sale de una encuesta.'
+  - termino: 'Ajuste estacional'
+    explicacion: 'Sacar de la cifra lo que se repite todos los años en la misma época, como la cosecha o las fiestas.'
+    cocina: 'Comparar las ventas de helados de noviembre con las de octubre: primero hay que sacar el calor de la cuenta.'
+    seRompe: 'El calor se siente; el efecto de la época del año es un cálculo, y se corrige cuando llegan meses nuevos.'
+  - termino: 'Fuerza de trabajo'
+    explicacion: 'Las personas que trabajan más las que buscan trabajo. La tasa de desempleo es la parte que busca y no encuentra.'
+    cocina: 'La fila de un banco: si atienden a más gente, pero llega todavía más, la fila crece igual.'
+    seRompe: 'En el banco nadie se va de la fila sin ser atendido; en el boletín, quien deja de buscar sale de la cuenta aunque no tenga trabajo.'
+  - termino: 'Informalidad'
+    explicacion: 'Trabajo sin la protección de un empleo formal. Desde diciembre se mide con reglas nuevas de la Organización Internacional del Trabajo.'
+    cocina: 'Pesarte en una balanza nueva: el número cambia, aunque tú pesas lo mismo.'
+    seRompe: 'Tú no puedes volver a pesarte el año pasado; el Instituto sí recalculó 2025 con la medición nueva.'
+datasets:
+  - nombre: 'Desempleo por trimestre móvil'
+    archivo: 'empleo-son-2026/desempleo-trimestres-moviles.csv'
+    descripcion: 'Tasa de desocupación total, de mujeres y de hombres, de septiembre–noviembre 2025 a septiembre–noviembre 2026 (p. 1).'
+  - nombre: 'Informalidad por trimestre móvil'
+    archivo: 'empleo-son-2026/informalidad-trimestres-moviles.csv'
+    descripcion: 'Tasa de ocupación informal con la medición nueva, total, de mujeres y de hombres, en los mismos trece trimestres (p. 3).'
+  - nombre: 'Fuerza de trabajo, ocupados y desocupados'
+    archivo: 'empleo-son-2026/fila.csv'
+    descripcion: 'Total de personas y variación en doce meses (p. 1); los ocupados más, en personas (p. 4).'
+  - nombre: 'Ocupados por sector'
+    archivo: 'empleo-son-2026/sectores.csv'
+    descripcion: 'Variación en doce meses de las personas ocupadas en los siete sectores que nombra el texto (p. 3).'
+  - nombre: 'Otros indicadores'
+    archivo: 'empleo-son-2026/resumen.csv'
+    descripcion: 'Desempleo ajustado, participación y ocupación de mujeres y hombres, e informalidad (pp. 1 a 3).'
+destacada: false
+# Publicada al fusionar el PR: la revisión del checklist es la de Luis.
+estado: 'publicada'
+limitaciones:
+  - 'Las cifras salen de una encuesta a hogares: son estimaciones, con margen de error.'
+  - 'Compara septiembre a noviembre de 2026 con agosto a octubre, y con septiembre a noviembre de 2025.'
+  - 'Las cifras por región vienen de la presentación de resultados del Instituto del 30 de diciembre de 2026, una fuente complementaria: el boletín no las trae.'
+  - 'Qué cambió en la medición de la informalidad, y la cifra con la medición antigua, vienen del comunicado del Instituto del 30 de diciembre de 2026 y del boletín n°337, no de este boletín.'
+  - 'El boletín no dice por qué sube o baja el empleo en cada sector.'
+correcciones: []
+---
+
+import { Analogia, Cocinar, Emplatar, Pag, Paso, Pregunta } from '../../../components/plato';
+import Ajuste from './visuales/Ajuste.astro';
+import Fila from './visuales/Fila.astro';
+import Informal from './visuales/Informal.astro';
+import PorSexo from './visuales/PorSexo.astro';
+import Sectores from './visuales/Sectores.astro';
+import Serie from './visuales/Serie.astro';
+import Ventana from './visuales/Ventana.astro';
+
+<Pregunta>
+  En la Encuesta Nacional de Empleo (ENE), el Instituto Nacional de Estadísticas le pregunta a
+  miles de hogares quién trabaja, quién busca trabajo y quién no. El 30 de diciembre publicó lo que
+  pasó entre septiembre y noviembre de 2026 <Pag n={1} />. Después de meses subiendo, el desempleo
+  bajó <Pag n={1} />. ¿Es el comienzo de la mejora?
+</Pregunta>
+
+<Cocinar>
+  <Paso titulo="Bajó tres décimas" termino="trimestre móvil">
+    <Fragment slot="visual">
+      <Ventana />
+    </Fragment>
+
+    De cada 100 personas que trabajan o buscan trabajo, 9,7 no encuentran <Pag n={1} />. Entre
+    agosto y octubre eran 10,0 <Pag n={1} />.
+
+    <Analogia indice={0} />
+
+    Entre una cifra y la siguiente, dos de los tres meses son los mismos. Por eso los cambios son
+    lentos.
+  </Paso>
+
+  <Paso titulo="Pero la época del año ayuda" termino="ajuste estacional">
+    <Fragment slot="visual">
+      <Ajuste />
+    </Fragment>
+
+    Algunas épocas del año siempre traen más o menos trabajo. El Instituto publica también una
+    cifra sin ese efecto <Pag n={1} />.
+
+    <Analogia indice={1} />
+
+    Con ese ajuste, el desempleo quedó en 9,8% <Pag n={1} />. Bajó una décima, no tres
+    <Pag n={2} />.
+  </Paso>
+
+  <Paso titulo="Y hace un año estaba en 8,4%" termino="desempleo">
+    <Fragment slot="visual">
+      <Serie />
+    </Fragment>
+
+    Contra los mismos meses de 2025, el desempleo sube 1,3 puntos <Pag n={1} />. Hoy hay 1.008.358
+    personas que buscan trabajo y no lo encuentran <Pag n={1} />.
+
+    Son 16,6% más que hace un año <Pag n={1} />. Eso es más de 143 mil personas.
+  </Paso>
+
+  <Paso titulo="Hay más trabajo, pero llegó más gente a buscarlo" termino="fuerza de trabajo">
+    <Fragment slot="visual">
+      <Fila />
+    </Fragment>
+
+    En un año, unas 176 mil personas más se pusieron a trabajar o a buscar trabajo
+    <Pag n={[1, 4]} />. Las que trabajan aumentaron en 32.472 <Pag n={4} />. El resto quedó en la
+    fila.
+
+    <Analogia indice={2} />
+
+    Muchas de las que llegaron son mujeres. Las mujeres que trabajan o buscan aumentaron 2,9%; los
+    hombres, 0,8% <Pag n={2} />. Todo el trabajo nuevo del año fue de mujeres: subió 1,3%, y el de
+    los hombres bajó 0,4% <Pag n={[1, 3]} />.
+  </Paso>
+
+  <Paso titulo="Dónde sí y dónde no" termino="sectores">
+    <Fragment slot="visual">
+      <Sectores />
+    </Fragment>
+
+    Los que más crecieron en un año: transporte, con 12,3% más personas trabajando; enseñanza, con
+    4,4%, y comercio, con 3,3% <Pag n={[1, 3]} />.
+
+    Los que más bajaron: otras actividades de servicios, 11,7% menos; servicios administrativos y de
+    apoyo, 11,1%, y agricultura y pesca, 7,3% <Pag n={3} />. El boletín no dice por qué.
+  </Paso>
+
+  <Paso titulo="Ojo con el 22,6%" termino="informalidad">
+    <Fragment slot="visual">
+      <Informal />
+    </Fragment>
+
+    De cada 100 personas que trabajan, 22,6 lo hacen de manera informal <Pag n={1} />. Pero este mes
+    el Instituto cambió la forma de medirlo <Pag n={1} />. El boletín anterior daba 27 de cada 100,
+    con la medición antigua.
+
+    <Analogia indice={3} />
+
+    Según el comunicado del Instituto, ahora cuentan como formales quienes dan boletas de honorarios,
+    los jubilados cuyo empleador les paga la salud y quienes trabajan por aplicaciones.
+
+    Con la medición nueva, el trabajo informal igual sube 0,4 puntos en un año <Pag n={3} />. Y las
+    mujeres con trabajo informal aumentaron 5,5% <Pag n={3} />.
+  </Paso>
+</Cocinar>
+
+<Emplatar>
+  <Fragment slot="visual">
+    <PorSexo />
+  </Fragment>
+
+  **Si buscas trabajo:** hay más gente en la fila que trabajos nuevos <Pag n={1} />. Transporte,
+  enseñanza y comercio son los que están sumando gente <Pag n={1} />.
+
+  **Si eres mujer:** más mujeres trabajan, pero más todavía buscan <Pag n={2} />. Y su trabajo
+  informal creció 5,5%, más que su trabajo en total, que subió 1,3% <Pag n={3} />.
+
+  **Según dónde vivas:** el boletín no trae regiones. La presentación de resultados del Instituto,
+  del mismo 30 de diciembre, dice que el desempleo es más alto en O'Higgins (10,4%), Ñuble (10,2%),
+  Biobío y la Región Metropolitana (10,0% cada una). Es más bajo en Aysén (4,1%), Magallanes (6,4%) y
+  Arica y Parinacota (6,6%).
+</Emplatar>

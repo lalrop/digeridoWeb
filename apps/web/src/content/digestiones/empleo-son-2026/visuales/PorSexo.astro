@@ -1,0 +1,21 @@
+---
+/** Emplatar · El desempleo de sep–nov 2026, por sexo (p. 1). */
+import medicion from '../medicion.json';
+import Barras, { type Fila } from './Barras.astro';
+
+const t = medicion.graficos['desempleo-trimestres-moviles'].at(-1)!;
+const filas: Fila[] = [
+  { etiqueta: 'Mujeres', valor: t.mujeres },
+  { etiqueta: 'Hombres', valor: t.hombres },
+  { etiqueta: 'Total', valor: t.total },
+];
+---
+
+<Barras
+  {filas}
+  dominio={[0, 11]}
+  signo={false}
+  titulo="Desempleo entre septiembre y noviembre de 2026"
+  resumen="Entre septiembre y noviembre de 2026, el desempleo fue 10,2% en las mujeres, 9,2% en los hombres y 9,7% en total."
+  fuente="Boletín Estadístico: Empleo Trimestral n°338 (p. 1). De cada 100 personas que trabajan o buscan trabajo."
+/>

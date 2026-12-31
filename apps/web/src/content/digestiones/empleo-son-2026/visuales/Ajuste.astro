@@ -1,0 +1,22 @@
+---
+/** Paso 2 · Cuánto bajó, con y sin el efecto de la época del año (pp. 1 y 2). */
+import medicion from '../medicion.json';
+import Barras, { type Fila } from './Barras.astro';
+
+const serie = medicion.graficos['desempleo-trimestres-moviles'];
+const ajustada = medicion.graficos.resumen.find((r) => r.indicador === 'desocupacionAjustada')!;
+const sinAjuste = Math.round((serie.at(-1)!.total - serie.at(-2)!.total) * 10) / 10;
+const filas: Fila[] = [
+  { etiqueta: 'Sin ajuste', valor: sinAjuste },
+  { etiqueta: 'Sin la época del año', valor: ajustada.cambioTrimestreAnterior! },
+];
+---
+
+<Barras
+  {filas}
+  dominio={[-0.4, 0.05]}
+  unidad="puntos"
+  titulo="Cuántos puntos bajó el desempleo de ago–oct a sep–nov"
+  resumen="Sin ajuste, el desempleo bajó 0,3 puntos; sin el efecto de la época del año, bajó 0,1 punto."
+  fuente="Boletín Estadístico: Empleo Trimestral n°338 (pp. 1 y 2)."
+/>

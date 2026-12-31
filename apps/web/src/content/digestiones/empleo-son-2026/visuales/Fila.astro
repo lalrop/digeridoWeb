@@ -1,0 +1,29 @@
+---
+/**
+ * Paso 4 · La fila: cuánta gente más trabaja o busca trabajo, y cuánta más
+ * encontró trabajo, en un año. Los ocupados vienen en personas (p. 4); los
+ * desocupados más, de su total y su alza de 16,6% (p. 1). 20_validar.py
+ * comprueba que la suma calza con el alza de 1,7% de la fuerza de trabajo.
+ */
+import medicion from '../medicion.json';
+import Barras, { type Fila } from './Barras.astro';
+
+const f = Object.fromEntries(medicion.graficos.fila.map((x) => [x.grupo, x]));
+const ocupados = f.ocupados!.personas12m!;
+const des = f.desocupados!;
+const desocupados = des.total - des.total / (1 + des.variacion12m / 100);
+const filas: Fila[] = [
+  { etiqueta: 'Llegaron a la fila', valor: Math.round((ocupados + desocupados) / 1000) },
+  { etiqueta: 'Encontraron trabajo', valor: Math.round(ocupados / 1000) },
+];
+---
+
+<Barras
+  {filas}
+  dominio={[0, 190]}
+  unidad="mil"
+  decimales={0}
+  titulo="Personas más que en sep–nov de 2025"
+  resumen="En un año, unas 176 mil personas más trabajan o buscan trabajo, y 32 mil más trabajan."
+  fuente="Boletín Estadístico: Empleo Trimestral n°338 (pp. 1 y 4). «Llegaron a la fila»: ocupados más desocupados nuevos, calculado con el total y el alza de los desocupados."
+/>
