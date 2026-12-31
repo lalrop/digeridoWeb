@@ -1,0 +1,330 @@
+{
+  "generado": "pipelines/empleo-son-2026",
+  "sha256": "7c6adfc2200895b993297a1a70947ead748f893200ea0d976a491e6d62e01913",
+  "sellos": [
+    {
+      "id": "siglas",
+      "texto": "ALTO EN SIGLAS",
+      "valor": 6,
+      "umbral": 10,
+      "activo": false,
+      "caeEn": "cocinar",
+      "detalle": "6 siglas sin definir"
+    },
+    {
+      "id": "jerga",
+      "texto": "ALTO EN JERGA",
+      "valor": 52,
+      "umbral": 50,
+      "activo": false,
+      "caeEn": "cocinar",
+      "detalle": "legibilidad 52 de 100"
+    },
+    {
+      "id": "paginas",
+      "texto": "ALTO EN PÁGINAS",
+      "valor": 13,
+      "umbral": 45,
+      "activo": false,
+      "caeEn": "etiqueta",
+      "detalle": "13 minutos de lectura"
+    },
+    {
+      "id": "remisiones",
+      "texto": "ALTO EN REMISIONES",
+      "valor": 1,
+      "umbral": 10,
+      "activo": false,
+      "caeEn": "cocinar",
+      "detalle": "1 remisiones a otras normas"
+    }
+  ],
+  "paginasOriginal": 6,
+  "palabrasOriginal": 2696,
+  "minutosOriginal": 13,
+  "legibilidadOriginal": 52,
+  "legibilidad": {
+    "indice": 52,
+    "nivel": "bastante difícil",
+    "palabras": 1605,
+    "frases": 81,
+    "silabas": 3609,
+    "silabasPorPalabra": 2.249,
+    "palabrasPorFrase": 19.81
+  },
+  "siglasSinDefinir": [
+    {
+      "sigla": "CISO",
+      "veces": 8
+    },
+    {
+      "sigla": "CISE",
+      "veces": 3
+    },
+    {
+      "sigla": "CIET",
+      "veces": 1
+    },
+    {
+      "sigla": "INE",
+      "veces": 1
+    },
+    {
+      "sigla": "NR",
+      "veces": 1
+    },
+    {
+      "sigla": "NS",
+      "veces": 1
+    }
+  ],
+  "remisiones": [
+    "artículo 40"
+  ],
+  "medidoEl": "2026-12-31",
+  "fondo": {
+    "pagina": 1,
+    "src": "/data/empleo-son-2026/crudo/p1-fondo.avif",
+    "ancho": 500,
+    "alto": 708
+  },
+  "graficos": {
+    "desempleo-trimestres-moviles": [
+      {
+        "trimestre": "sep-nov 2025",
+        "total": 8.4,
+        "mujeres": 8.8,
+        "hombres": 8.1
+      },
+      {
+        "trimestre": "oct-dic 2025",
+        "total": 8,
+        "mujeres": 8.5,
+        "hombres": 7.7
+      },
+      {
+        "trimestre": "nov-ene 2026",
+        "total": 8.3,
+        "mujeres": 8.7,
+        "hombres": 8
+      },
+      {
+        "trimestre": "dic-feb 2026",
+        "total": 8.3,
+        "mujeres": 9,
+        "hombres": 7.8
+      },
+      {
+        "trimestre": "ene-mar 2026",
+        "total": 8.9,
+        "mujeres": 10,
+        "hombres": 8.1
+      },
+      {
+        "trimestre": "feb-abr 2026",
+        "total": 9.1,
+        "mujeres": 10.5,
+        "hombres": 8
+      },
+      {
+        "trimestre": "mar-may 2026",
+        "total": 9.4,
+        "mujeres": 10.5,
+        "hombres": 8.6
+      },
+      {
+        "trimestre": "abr-jun 2026",
+        "total": 9.4,
+        "mujeres": 10.4,
+        "hombres": 8.7
+      },
+      {
+        "trimestre": "may-jul 2026",
+        "total": 9.5,
+        "mujeres": 10.3,
+        "hombres": 8.9
+      },
+      {
+        "trimestre": "jun-ago 2026",
+        "total": 9.6,
+        "mujeres": 10.3,
+        "hombres": 9.1
+      },
+      {
+        "trimestre": "jul-sep 2026",
+        "total": 9.8,
+        "mujeres": 10.5,
+        "hombres": 9.3
+      },
+      {
+        "trimestre": "ago-oct 2026",
+        "total": 10,
+        "mujeres": 10.7,
+        "hombres": 9.4
+      },
+      {
+        "trimestre": "sep-nov 2026",
+        "total": 9.7,
+        "mujeres": 10.2,
+        "hombres": 9.2
+      }
+    ],
+    "informalidad-trimestres-moviles": [
+      {
+        "trimestre": "sep-nov 2025",
+        "total": 22.2,
+        "mujeres": 23.4,
+        "hombres": 21.4
+      },
+      {
+        "trimestre": "oct-dic 2025",
+        "total": 22.4,
+        "mujeres": 23.6,
+        "hombres": 21.5
+      },
+      {
+        "trimestre": "nov-ene 2026",
+        "total": 22.5,
+        "mujeres": 23.4,
+        "hombres": 21.8
+      },
+      {
+        "trimestre": "dic-feb 2026",
+        "total": 22.3,
+        "mujeres": 23.3,
+        "hombres": 21.5
+      },
+      {
+        "trimestre": "ene-mar 2026",
+        "total": 22.3,
+        "mujeres": 23.2,
+        "hombres": 21.6
+      },
+      {
+        "trimestre": "feb-abr 2026",
+        "total": 22.4,
+        "mujeres": 23.6,
+        "hombres": 21.6
+      },
+      {
+        "trimestre": "mar-may 2026",
+        "total": 22.6,
+        "mujeres": 23.8,
+        "hombres": 21.7
+      },
+      {
+        "trimestre": "abr-jun 2026",
+        "total": 22.5,
+        "mujeres": 23.8,
+        "hombres": 21.5
+      },
+      {
+        "trimestre": "may-jul 2026",
+        "total": 21.9,
+        "mujeres": 23,
+        "hombres": 21.1
+      },
+      {
+        "trimestre": "jun-ago 2026",
+        "total": 21.5,
+        "mujeres": 22.5,
+        "hombres": 20.7
+      },
+      {
+        "trimestre": "jul-sep 2026",
+        "total": 21.5,
+        "mujeres": 22.5,
+        "hombres": 20.8
+      },
+      {
+        "trimestre": "ago-oct 2026",
+        "total": 22.1,
+        "mujeres": 23.7,
+        "hombres": 20.9
+      },
+      {
+        "trimestre": "sep-nov 2026",
+        "total": 22.6,
+        "mujeres": 24.4,
+        "hombres": 21.2
+      }
+    ],
+    "fila": [
+      {
+        "grupo": "fuerzaDeTrabajo",
+        "variacion12m": 1.7,
+        "total": 10442412
+      },
+      {
+        "grupo": "ocupados",
+        "variacion12m": 0.3,
+        "total": 9434054,
+        "personas12m": 32472
+      },
+      {
+        "grupo": "desocupados",
+        "variacion12m": 16.6,
+        "total": 1008358
+      }
+    ],
+    "sectores": [
+      {
+        "sector": "Transporte",
+        "variacion12m": 12.3
+      },
+      {
+        "sector": "Comercio",
+        "variacion12m": 3.3
+      },
+      {
+        "sector": "Enseñanza",
+        "variacion12m": 4.4
+      },
+      {
+        "sector": "Construcción",
+        "variacion12m": 2.4
+      },
+      {
+        "sector": "Otras actividades de servicios",
+        "variacion12m": -11.7
+      },
+      {
+        "sector": "Servicios administrativos y de apoyo",
+        "variacion12m": -11.1
+      },
+      {
+        "sector": "Agricultura y pesca",
+        "variacion12m": -7.3
+      }
+    ],
+    "resumen": [
+      {
+        "indicador": "desocupacionAjustada",
+        "valor": 9.8,
+        "cambioTrimestreAnterior": -0.1
+      },
+      {
+        "indicador": "participacionMujeres",
+        "valor": 54,
+        "cambio12m": 1
+      },
+      {
+        "indicador": "ocupadasMujeres",
+        "cambio12m": 1.3
+      },
+      {
+        "indicador": "ocupadosHombres",
+        "cambio12m": -0.4
+      },
+      {
+        "indicador": "ocupacionInformal",
+        "valor": 22.6,
+        "cambio12m": 0.4
+      },
+      {
+        "indicador": "informalesMujeres",
+        "cambio12m": 5.5
+      }
+    ]
+  }
+}

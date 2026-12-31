@@ -1,0 +1,24 @@
+---
+/** Paso 6 · Cuánto cambió el trabajo informal en un año, con la medición nueva (p. 3). */
+import medicion from '../medicion.json';
+import Barras, { type Fila } from './Barras.astro';
+
+const serie = medicion.graficos['informalidad-trimestres-moviles'];
+const [antes, ahora] = [serie[0]!, serie.at(-1)!];
+const cambio = (k: 'total' | 'mujeres' | 'hombres') =>
+  Math.round((ahora[k] - antes[k]) * 10) / 10;
+const filas: Fila[] = [
+  { etiqueta: 'Mujeres', valor: cambio('mujeres') },
+  { etiqueta: 'Hombres', valor: cambio('hombres') },
+  { etiqueta: 'Total', valor: cambio('total') },
+];
+---
+
+<Barras
+  {filas}
+  dominio={[-0.5, 1.2]}
+  unidad="puntos"
+  titulo="Cuántos puntos cambió el trabajo informal en un año"
+  resumen="Con la medición nueva, el trabajo informal subió 1,0 punto en las mujeres, bajó 0,2 en los hombres y subió 0,4 en total."
+  fuente="Boletín Estadístico: Empleo Trimestral n°338, tabla de trimestres móviles (p. 3). Medición nueva, también para 2025."
+/>

@@ -1,0 +1,17 @@
+---
+/** Paso 5 · Los sectores que nombra el boletín, en un año (pp. 1 y 3). */
+import medicion from '../medicion.json';
+import Barras, { type Fila } from './Barras.astro';
+
+const filas: Fila[] = [...medicion.graficos.sectores]
+  .sort((a, b) => b.variacion12m - a.variacion12m)
+  .map((s) => ({ etiqueta: s.sector, valor: s.variacion12m }));
+---
+
+<Barras
+  {filas}
+  dominio={[-13, 13]}
+  titulo="Cuánto cambió la gente que trabaja en cada sector, en un año"
+  resumen="Transporte sumó 12,3% más personas trabajando, enseñanza 4,4%, comercio 3,3% y construcción 2,4%. Otras actividades de servicios bajó 11,7%, servicios administrativos y de apoyo 11,1% y agricultura y pesca 7,3%."
+  fuente="Boletín Estadístico: Empleo Trimestral n°338 (p. 3). Solo los sectores que nombra el texto."
+/>
